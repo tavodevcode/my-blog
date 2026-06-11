@@ -1,0 +1,82 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { Avatar } from '@/components/ui/avatar'
+import { TagPill } from '@/components/ui/tag-pill'
+import { formatPostDate } from '@/lib/format-date'
+import { readingTimeLabel } from '@/lib/reading-time'
+
+// Fiel a W4saxa del frame Home (ogQAa): cover 220 radius-xl (fallback
+// surface-secondary), TagPill del topic, título Playfair 24/700, excerpt
+// Inter 14, meta con Avatar 28 + autor + "Jun 4 · 6 min read".
+// Estructura exacta en progress/explore_home_feed.md. Componente puro:
+// recibe el post por props, cero fetching.
+
+// Shape estructural mínimo del post (compatible con los listados de
+// lib/queries sin acoplar ui/ a los tipos de Supabase).
+export interface PostCardPost {
+  slug: string
+  title: string
+  excerpt: string | null
+  content: string
+  cover_image: string | null
+  published_at: string | null
+  author: {
+    name: string
+    avatar_url: string | null
+  }
+  topics: Array<{ name: string, slug: string }>
+}
+
+export interface PostCardProps {
+  post: PostCardPost
+}
+
+export function PostCard ({ post }: PostCardProps) {
+  const topic = post.topics[0]
+  const reading = readingTimeLabel(post.content)
+  const meta = post.published_at === null
+    ? reading
+    : `${formatPostDate(post.published_at)} · ${reading}`
+
+  return (
+    // La card entera navega a /post/[slug] vía el stretched link del título
+    // (after:inset-0): un solo link, nombre accesible = título, sin links
+    // anidados (el autor no es link dentro de la card en este diseño).
+    <article className='relative flex flex-col gap-4'>
+      <div className='relative h-[220px] w-full overflow-hidden rounded-xl bg-surface-secondary'>
+        {post.cover_image !== null && (
+          <Image
+            src={post.cover_image}
+            alt=''
+            fill
+            sizes='(max-width: 768px) 100vw, 373px'
+            className='object-cover'
+          />
+        )}
+      </div>
+
+      <div className='flex flex-col gap-2.5'>
+        {topic !== undefined && <TagPill className='self-start'>{topic.name}</TagPill>}
+        <h3 className='font-heading text-2xl font-bold leading-[1.2] text-text-primary'>
+          <Link href={`/post/${post.slug}`} className='after:absolute after:inset-0'>
+            {post.title}
+          </Link>
+        </h3>
+        {post.excerpt !== null && (
+          <p className='font-body text-sm leading-[1.55] text-text-secondary'>{post.excerpt}</p>
+        )}
+      </div>
+
+      <div className='flex items-center gap-2.5'>
+        {post.author.avatar_url !== null && (
+          <Avatar src={post.author.avatar_url} alt='' size={28} />
+        )}
+        <span className='font-caption text-[13px] font-medium text-text-primary'>
+          {post.author.name}
+        </span>
+        <span aria-hidden='true' className='h-[3px] w-[3px] rounded-full bg-text-muted' />
+        <span className='font-caption text-[13px] text-text-muted'>{meta}</span>
+      </div>
+    </article>
+  )
+}

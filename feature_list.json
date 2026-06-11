@@ -89,7 +89,7 @@
         "Verificación visual a 1440px contra pencil get_screenshot(ogQAa) registrada en el review",
         "./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 7,

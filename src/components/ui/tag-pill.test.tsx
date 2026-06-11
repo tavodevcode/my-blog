@@ -43,4 +43,11 @@ describe('TagPill', () => {
     const pill = screen.getByText('Design')
     expect(pill).toHaveClass('mt-2', 'bg-accent-secondary')
   })
+
+  it('tone="featured" usa fill accent-primary (Featured Card de Home)', () => {
+    render(<TagPill tone='featured'>Featured</TagPill>)
+    const pill = screen.getByText('Featured')
+    expect(pill).toHaveClass('bg-accent-primary', 'rounded-full', 'text-text-primary')
+    expect(pill).not.toHaveClass('bg-accent-secondary')
+  })
 })

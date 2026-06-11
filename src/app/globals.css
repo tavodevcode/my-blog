@@ -34,6 +34,9 @@
 
   /* Efecto crayon: sombra outer #5B463652 offset (2,3), sin blur */
   --shadow-crayon: 2px 3px 0 var(--color-crayon-shadow);
+
+  /* Doble sombra suave del Featured Card de Home (OCTnb del .pen) */
+  --shadow-featured: 0 2px 4px 0 #00000008, 0 12px 32px 0 #0000000f;
 }
 
 /*

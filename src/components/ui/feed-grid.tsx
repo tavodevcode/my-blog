@@ -1,0 +1,44 @@
+'use client'
+
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import type { PostCardPost } from '@/components/ui/post-card'
+import { PostCard } from '@/components/ui/post-card'
+
+// Post Grid n3OBEE + Load More Row del frame Home (ogQAa): 3 columnas,
+// gap 40/48, "Show more stories" centrado. Decisión registrada en
+// progress/explore_home_feed.md: sin paginación en la f6 — el botón expande
+// client-side los posts YA cargados por la page (de 6 en 6) y desaparece
+// cuando no queda nada más que mostrar. Nada decorativo sin efecto.
+
+const VISIBLE_STEP = 6
+
+export interface FeedGridProps {
+  posts: PostCardPost[]
+}
+
+export function FeedGrid ({ posts }: FeedGridProps) {
+  const [visibleCount, setVisibleCount] = useState(VISIBLE_STEP)
+  const visiblePosts = posts.slice(0, visibleCount)
+  const hasMore = posts.length > visibleCount
+
+  return (
+    <div className='flex flex-col gap-9'>
+      <div className='grid grid-cols-3 gap-x-10 gap-y-12'>
+        {visiblePosts.map((post) => (
+          <PostCard key={post.slug} post={post} />
+        ))}
+      </div>
+      {hasMore && (
+        <div className='flex justify-center pt-3'>
+          <Button
+            variant='secondary'
+            onClick={() => setVisibleCount((count) => count + VISIBLE_STEP)}
+          >
+            Show more stories
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}

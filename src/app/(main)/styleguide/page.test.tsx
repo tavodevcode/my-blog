@@ -81,8 +81,9 @@ describe('/styleguide', () => {
     expect(within(list).getByRole('button', { name: 'Start writing' })).toHaveClass('bg-accent-primary')
     expect(within(list).getByRole('button', { name: 'Read more' })).toHaveClass('bg-surface-card')
 
-    // Tag Pill (n2Hj0)
+    // Tag Pill (n2Hj0) + tone featured del Featured Card de Home (OCTnb)
     expect(within(list).getByText('Design')).toHaveClass('bg-accent-secondary')
+    expect(within(list).getByText('Featured')).toHaveClass('bg-accent-primary')
 
     // Avatar (fT0hS): base 36 y meta 28
     expect(within(list).getByRole('img', { name: 'Avatar 36px' })).toHaveAttribute('width', '36')

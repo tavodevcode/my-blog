@@ -114,10 +114,11 @@ export default function StyleguidePage () {
               </div>
             </li>
             <li className='flex flex-col gap-3'>
-              <span className='font-caption text-sm text-text-muted'>Tag Pill</span>
+              <span className='font-caption text-sm text-text-muted'>Tag Pill — default | featured</span>
               <div className='flex flex-wrap items-center gap-4'>
                 <TagPill>Design</TagPill>
                 <TagPill>Field Notes</TagPill>
+                <TagPill tone='featured'>Featured</TagPill>
               </div>
             </li>
             <li className='flex flex-col gap-3'>

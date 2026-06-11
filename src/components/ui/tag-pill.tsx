@@ -3,13 +3,25 @@ import type { HTMLAttributes } from 'react'
 // Fiel a n2Hj0 del frame Components (gd7Nc): fill accent-secondary,
 // radius-full, padding 5/14, label Geist 12 medium + trazo crayon.
 // Estructura exacta en progress/explore_ui_core_components.md.
+// `tone='featured'` es la variante del Featured Card de Home (OCTnb):
+// mismo pill con fill accent-primary (mismo patrón de extensión que el
+// `href` del Button — sin duplicar el componente).
 
-export type TagPillProps = HTMLAttributes<HTMLSpanElement>
+export type TagPillTone = 'default' | 'featured'
 
-export function TagPill ({ className = '', children, ...rest }: TagPillProps) {
+export interface TagPillProps extends HTMLAttributes<HTMLSpanElement> {
+  tone?: TagPillTone
+}
+
+const TONE_CLASSES: Record<TagPillTone, string> = {
+  default: 'bg-accent-secondary',
+  featured: 'bg-accent-primary',
+}
+
+export function TagPill ({ tone = 'default', className = '', children, ...rest }: TagPillProps) {
   return (
     <span
-      className={`relative inline-flex items-center rounded-full bg-accent-secondary px-3.5 py-[5px] font-caption text-xs font-medium text-text-primary ${className}`.trim()}
+      className={`relative inline-flex items-center rounded-full ${TONE_CLASSES[tone]} px-3.5 py-[5px] font-caption text-xs font-medium text-text-primary ${className}`.trim()}
       {...rest}
     >
       {children}
