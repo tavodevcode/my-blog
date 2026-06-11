@@ -1,0 +1,227 @@
+'use server'
+
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+
+import { deriveExcerpt } from '@/lib/excerpt'
+import { slugify } from '@/lib/slugify'
+import { createClient } from '@/lib/supabase/server'
+import type { TypedSupabaseClient } from '@/lib/supabase/server'
+
+// Server Actions del editor /write (feature 10). Mismo patrón que las de
+// auth (f8): errores tipados que el formulario muestra inline vía
+// useActionState; nunca pantalla rota. RLS (f4) restringe insert/update al
+// dueño: aquí solo se valida forma y se resuelve el slug único.
+
+export interface EditorFormState {
+  error: string | null
+  /** id del draft creado/actualizado: el form lo re-envía como hidden. */
+  draftId: string | null
+  /** ISO timestamp del último guardado, para el Draft Badge del Editor Bar. */
+  savedAt: string | null
+}
+
+// Código SQLSTATE de unique_violation: colisión con un slug que la RLS nos
+// ocultaba (draft de otro autor). Se reintenta una vez con sufijo aleatorio.
+const UNIQUE_VIOLATION = '23505'
+
+interface EditorFields {
+  draftId: string | null
+  title: string
+  content: string
+  coverImage: string | null
+  topicIds: string[]
+}
+
+function readFields (formData: FormData): EditorFields {
+  const draftId = String(formData.get('draftId') ?? '').trim()
+  const coverImage = String(formData.get('cover') ?? '').trim()
+  return {
+    draftId: draftId === '' ? null : draftId,
+    title: String(formData.get('title') ?? '').trim(),
+    content: String(formData.get('body') ?? '').trim(),
+    coverImage: coverImage === '' ? null : coverImage,
+    topicIds: formData.getAll('topicIds').map(String).filter((id) => id !== ''),
+  }
+}
+
+// Slug único: parte de slugify(title) y sufija -2, -3… contra los slugs ya
+// tomados que esta sesión puede VER (published de todos + propios). Los
+// drafts ajenos son invisibles por RLS: esa colisión residual la captura el
+// reintento por 23505 de quien llama.
+async function resolveUniqueSlug (
+  supabase: TypedSupabaseClient,
+  title: string,
+  excludeId: string | null
+): Promise<string> {
+  const base = slugify(title) === '' ? 'untitled' : slugify(title)
+
+  let query = supabase.from('posts').select('slug').like('slug', `${base}%`)
+  if (excludeId !== null) query = query.neq('id', excludeId)
+  const { data, error } = await query
+  if (error !== null) throw new Error(`resolveUniqueSlug: ${error.message}`)
+
+  const taken = new Set(data.map((row) => row.slug))
+  if (!taken.has(base)) return base
+  for (let suffix = 2; ; suffix++) {
+    const candidate = `${base}-${suffix}`
+    if (!taken.has(candidate)) return candidate
+  }
+}
+
+function randomSlugSuffix (slug: string): string {
+  return `${slug}-${Date.now().toString(36).slice(-4)}`
+}
+
+// Reemplaza los topics del post por los seleccionados (delete + insert:
+// la tabla puente no tiene updated_at ni nada que conservar).
+async function syncPostTopics (
+  supabase: TypedSupabaseClient,
+  postId: string,
+  topicIds: string[]
+): Promise<string | null> {
+  const { error: deleteError } = await supabase
+    .from('post_topics')
+    .delete()
+    .eq('post_id', postId)
+  if (deleteError !== null) return deleteError.message
+
+  if (topicIds.length === 0) return null
+  const { error: insertError } = await supabase
+    .from('post_topics')
+    .insert(topicIds.map((topicId) => ({ post_id: postId, topic_id: topicId })))
+  return insertError?.message ?? null
+}
+
+export async function saveDraft (
+  _prevState: EditorFormState,
+  formData: FormData
+): Promise<EditorFormState> {
+  const fields = readFields(formData)
+  const failed = (error: string): EditorFormState =>
+    ({ error, draftId: fields.draftId, savedAt: null })
+
+  if (fields.title === '') {
+    return failed('Give your story a title before saving the draft.')
+  }
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user === null) redirect('/signin')
+
+  const row = {
+    title: fields.title,
+    content: fields.content,
+    excerpt: deriveExcerpt(fields.content),
+    cover_image: fields.coverImage,
+  }
+
+  let postId = fields.draftId
+  if (postId === null) {
+    let slug = await resolveUniqueSlug(supabase, fields.title, null)
+    let inserted = await supabase
+      .from('posts')
+      .insert({ ...row, slug, author_id: user.id, status: 'draft' })
+      .select('id')
+      .single()
+    if (inserted.error?.code === UNIQUE_VIOLATION) {
+      slug = randomSlugSuffix(slug)
+      inserted = await supabase
+        .from('posts')
+        .insert({ ...row, slug, author_id: user.id, status: 'draft' })
+        .select('id')
+        .single()
+    }
+    if (inserted.error !== null) {
+      return failed('We couldn\'t save your draft right now. Try again in a moment.')
+    }
+    postId = inserted.data.id
+  } else {
+    // El slug del draft no se regenera al actualizar: se fija al crear y,
+    // definitivamente, al publicar (cuando el título ya es el final).
+    const { data, error } = await supabase
+      .from('posts')
+      .update(row)
+      .eq('id', postId)
+      .select('id')
+      .maybeSingle()
+    if (error !== null || data === null) {
+      return failed('We couldn\'t save your draft right now. Try again in a moment.')
+    }
+  }
+
+  const topicsError = await syncPostTopics(supabase, postId, fields.topicIds)
+  if (topicsError !== null) {
+    return failed('Your draft was saved, but the tags couldn\'t be updated. Try again.')
+  }
+
+  return { error: null, draftId: postId, savedAt: new Date().toISOString() }
+}
+
+export async function publishPost (
+  _prevState: EditorFormState,
+  formData: FormData
+): Promise<EditorFormState> {
+  const fields = readFields(formData)
+  const failed = (error: string): EditorFormState =>
+    ({ error, draftId: fields.draftId, savedAt: null })
+
+  if (fields.title === '') {
+    return failed('Your story needs a title before publishing.')
+  }
+  if (fields.content === '') {
+    return failed('Write your story before publishing it.')
+  }
+  if (fields.topicIds.length === 0) {
+    return failed('Pick at least one tag so readers can find your story.')
+  }
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user === null) redirect('/signin')
+
+  const writePost = async (slug: string) => {
+    const row = {
+      title: fields.title,
+      content: fields.content,
+      excerpt: deriveExcerpt(fields.content),
+      cover_image: fields.coverImage,
+      slug,
+      status: 'published' as const,
+      published_at: new Date().toISOString(),
+    }
+    if (fields.draftId === null) {
+      return await supabase
+        .from('posts')
+        .insert({ ...row, author_id: user.id })
+        .select('id')
+        .single()
+    }
+    return await supabase
+      .from('posts')
+      .update(row)
+      .eq('id', fields.draftId)
+      .select('id')
+      .single()
+  }
+
+  let slug = await resolveUniqueSlug(supabase, fields.title, fields.draftId)
+  let written = await writePost(slug)
+  if (written.error?.code === UNIQUE_VIOLATION) {
+    slug = randomSlugSuffix(slug)
+    written = await writePost(slug)
+  }
+  if (written.error !== null) {
+    return failed('We couldn\'t publish your story right now. Try again in a moment.')
+  }
+
+  const topicsError = await syncPostTopics(supabase, written.data.id, fields.topicIds)
+  if (topicsError !== null) {
+    return failed('Your story was saved, but the tags couldn\'t be updated. Try again.')
+  }
+
+  // El feed (/) y el reader leen de la DB en cada request, pero revalidamos
+  // por si alguna de esas rutas termina cacheada en producción.
+  revalidatePath('/', 'layout')
+  redirect(`/post/${slug}`)
+}

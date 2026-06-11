@@ -5,7 +5,11 @@ import { createAnonClient } from '@/lib/supabase/int-test-helpers'
 import { getFeedPosts } from './get-feed-posts'
 
 // Contra el seed local (21 posts published): el más reciente es
-// 'doce-horas-en-un-tren-nocturno' (2026-06-01).
+// 'doce-horas-en-un-tren-nocturno' (2026-06-01). Desde la f10,
+// e2e/write.spec.ts publica posts reales (slug con prefijo 'e2e-') con
+// published_at = now: el orden se verifica sobre TODO el feed, pero el "más
+// reciente del seed" se asserta ignorando los posts e2e para que la suite
+// siga verde sin db:reset.
 
 describe('getFeedPosts', () => {
   const anon = createAnonClient()
@@ -13,7 +17,9 @@ describe('getFeedPosts', () => {
   it('devuelve los posts published del seed ordenados por published_at desc', async () => {
     const posts = await getFeedPosts(anon, { limit: 50 })
     expect(posts.length).toBeGreaterThanOrEqual(20)
-    expect(posts[0].slug).toBe('doce-horas-en-un-tren-nocturno')
+
+    const seedPosts = posts.filter((post) => !post.slug.startsWith('e2e-'))
+    expect(seedPosts[0].slug).toBe('doce-horas-en-un-tren-nocturno')
 
     const dates = posts.map((post) => post.published_at ?? '')
     const newestFirst = [...dates].sort().reverse()

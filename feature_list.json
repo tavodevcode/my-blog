@@ -4,7 +4,12 @@
   "rules": {
     "one_feature_at_a_time": true,
     "require_tests_to_close": true,
-    "valid_status": ["pending", "in_progress", "done", "blocked"]
+    "valid_status": [
+      "pending",
+      "in_progress",
+      "done",
+      "blocked"
+    ]
   },
   "features": [
     {
@@ -144,7 +149,7 @@
         "E2E: signin -> write -> publish -> visible en el feed",
         "Verificación visual contra Mkyd0; ./init.sh verde y ./init.sh --full verde en el review"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 11,
