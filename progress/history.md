@@ -68,3 +68,12 @@
 - **Observaciones no bloqueantes:** el post 21 nunca es visible por el default 20 de `getFeedPosts` (revisitar con paginación real); `content` en listados se trae solo para el reading time (considerar precálculo); deuda f4: regenerar los 2-3 covers del seed con el damero pintado.
 - **Informes:** `progress/impl_home_feed.md` (implementer) y `progress/review_home_feed.md` (reviewer, veredicto APPROVED, sin cambios requeridos).
 - **Cierre:** feature 6 → `done` en feature_list.json. Próximo: feature 7 (`article_reader`).
+
+---
+
+## 2026-06-11 — Feature 7: article_reader — DONE
+- **Agentes:** leader → implementer → reviewer (APPROVED).
+- **Qué se hizo:** pantalla Article Reader completa fiel al frame `b7LwnQ`. Exploración del leader en `progress/explore_article_reader.md` con ref visual `progress/design-refs/b7LwnQ.jpeg` (el export PNG del frame falla, mismo workaround JPEG que la f6) y formato del seed verificado: párrafos `\n\n` sin markdown. Implementación: `format-date.ts` parametrizado con `withYear` + test; `lib/related-posts.ts` util pura de relacionados por primer topic con relleno sin duplicar + test unit; `components/ui/post-article.tsx` presentacional fiel a `ZVcG1` + test RTL; `app/(main)/post/[slug]/page.tsx` con getPostBySlug → `notFound()` + `generateMetadata` + More Stories vía getTopicWithPosts/getFeedPosts; `e2e/article.spec.ts` (home → card → h1; slug falso → 404); iconos byline `aria-hidden`, Follow disabled honesto, Browse all essays → `/#latest` hasta la f13.
+- **Verificación:** `./init.sh` verde (94 unit). El reviewer pasó `./init.sh --full` completo y además verificó contra la DB real el contenido del post renderizado, 404 real por curl, relacionados sin duplicados, y el skip mobile del E2E como legítimo y documentado (la home no es responsive hasta la f21). Fidelidad visual: comparación del reviewer vs `b7LwnQ.jpeg` + verificación final del leader vía pencil — APROBADA (composición idéntica; desviaciones aceptadas: pull quote/subheading demo del frame no reproducibles con seed plano, y footer global tras More Stories).
+- **Informes:** `progress/impl_article_reader.md` (implementer) y `progress/review_article_reader.md` (reviewer, veredicto APPROVED, sin cambios requeridos).
+- **Cierre:** feature 7 → `done` en feature_list.json. Próximo: feature 8 (`auth_sign_in_up`).

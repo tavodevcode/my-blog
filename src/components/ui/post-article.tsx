@@ -1,0 +1,139 @@
+import { Bookmark, Ellipsis, Share } from 'lucide-react'
+import Image from 'next/image'
+import { Avatar } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { TagPill } from '@/components/ui/tag-pill'
+import { formatPostDate } from '@/lib/format-date'
+import { readingTimeLabel } from '@/lib/reading-time'
+
+// Article Wrap ZVcG1 del frame Article Reader (b7LwnQ): header 720 centrado,
+// hero 860×460 con --shadow-featured, body 720 (Inter 17/1.7) y foot con
+// divider, tag row y Author Bio Card. Estructura exacta en
+// progress/explore_article_reader.md. Componente puro: recibe el post por
+// props, cero fetching. El More Stories full-bleed lo compone la page
+// (lleva PostCards y datos propios).
+
+// Shape estructural mínimo, compatible con PostDetail (getPostBySlug) sin
+// acoplar ui/ a los tipos de Supabase (mismo patrón que PostCardPost).
+export interface ArticlePost {
+  title: string
+  excerpt: string | null
+  content: string
+  cover_image: string | null
+  published_at: string | null
+  author: {
+    name: string
+    bio: string | null
+    avatar_url: string | null
+  }
+  topics: Array<{ name: string, slug: string }>
+}
+
+export interface PostArticleProps {
+  post: ArticlePost
+}
+
+export function PostArticle ({ post }: PostArticleProps) {
+  const topic = post.topics[0]
+  const reading = readingTimeLabel(post.content)
+  // Byline con año ("Jun 8, 2026"), a diferencia de las cards ("Jun 8").
+  const meta = post.published_at === null
+    ? reading
+    : `${formatPostDate(post.published_at, { withYear: true })} · ${reading}`
+  // El content del seed es texto plano con párrafos separados por línea en
+  // blanco (sin markdown): split directo, nada de parser.
+  const paragraphs = post.content
+    .split(/\n\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+
+  return (
+    <article className='flex flex-col items-center gap-10 pb-14 pt-14'>
+      {/* Article Header dd4hL */}
+      <header className='flex w-[720px] flex-col items-center gap-5'>
+        {topic !== undefined && <TagPill>{topic.name}</TagPill>}
+
+        <h1 className='text-center font-heading text-5xl font-bold leading-[1.15] text-text-primary'>
+          {post.title}
+        </h1>
+
+        {post.excerpt !== null && (
+          <p className='w-[600px] text-center font-body text-lg leading-[1.6] text-text-secondary'>
+            {post.excerpt}
+          </p>
+        )}
+
+        {/* Byline R8Oros */}
+        <div className='flex w-full items-center justify-between pt-3'>
+          <div className='flex items-center gap-3'>
+            {post.author.avatar_url !== null && (
+              <Avatar src={post.author.avatar_url} alt='' size={44} />
+            )}
+            <div className='flex flex-col gap-[3px]'>
+              <span className='font-caption text-sm font-semibold text-text-primary'>
+                {post.author.name}
+              </span>
+              <span className='font-caption text-[13px] text-text-muted'>{meta}</span>
+            </div>
+          </div>
+
+          {/* Decorativos en la f7 (sin interacción falsa); la f11 los hace acciones reales */}
+          <div aria-hidden='true' className='flex items-center gap-[18px] text-text-secondary'>
+            <Bookmark className='h-5 w-5' />
+            <Share className='h-5 w-5' />
+            <Ellipsis className='h-5 w-5' />
+          </div>
+        </div>
+      </header>
+
+      {/* Article Hero Image Pwp73 */}
+      <div className='relative h-[460px] w-[860px] overflow-hidden rounded-xl bg-surface-secondary shadow-featured'>
+        {post.cover_image !== null && (
+          <Image src={post.cover_image} alt='' fill sizes='860px' priority className='object-cover' />
+        )}
+      </div>
+
+      {/* Article Body f4XhV */}
+      <div className='flex w-[720px] flex-col gap-7'>
+        {paragraphs.map((paragraph) => (
+          <p key={paragraph} className='font-body text-[17px] leading-[1.7] text-text-secondary'>
+            {paragraph}
+          </p>
+        ))}
+      </div>
+
+      {/* Article Foot M364A6 */}
+      <footer className='flex w-[720px] flex-col gap-8 pt-2'>
+        <hr className='w-full border-t border-border-subtle' />
+
+        {/* Tag Row: pills de todos los topics, sin link en la f7 (la f13 los enlaza) */}
+        <div className='flex items-center gap-2.5'>
+          {post.topics.map((postTopic) => (
+            <TagPill key={postTopic.slug}>{postTopic.name}</TagPill>
+          ))}
+        </div>
+
+        {/* Author Bio Card Dl9kl */}
+        <div className='flex items-center gap-5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-8 py-7 shadow-featured'>
+          {post.author.avatar_url !== null && (
+            <Avatar src={post.author.avatar_url} alt='' size={64} />
+          )}
+          <div className='flex flex-1 flex-col gap-1.5'>
+            <h2 className='font-heading text-xl font-bold text-text-primary'>
+              {post.author.name}
+            </h2>
+            {post.author.bio !== null && (
+              <p className='font-body text-sm leading-[1.55] text-text-secondary'>
+                {post.author.bio}
+              </p>
+            )}
+          </div>
+          {/* Follow visual en la f7: deshabilitado honesto (mismo patrón que Subscribe, f6) */}
+          <Button variant='secondary' disabled title='Following authors is not available yet'>
+            Follow
+          </Button>
+        </div>
+      </footer>
+    </article>
+  )
+}

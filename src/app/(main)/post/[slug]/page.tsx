@@ -1,0 +1,90 @@
+import { ArrowRight } from 'lucide-react'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
+import { PostArticle } from '@/components/ui/post-article'
+import { PostCard } from '@/components/ui/post-card'
+import { getFeedPosts } from '@/lib/queries/get-feed-posts'
+import { getPostBySlug } from '@/lib/queries/get-post-by-slug'
+import { getTopicWithPosts } from '@/lib/queries/get-topic-with-posts'
+import { selectRelatedPosts } from '@/lib/related-posts'
+import { createClient } from '@/lib/supabase/server'
+import type { PostCardPost } from '@/components/ui/post-card'
+
+// Article Reader fiel al frame b7LwnQ: Article Wrap (PostArticle, ui pura)
+// + More Stories full-bleed sobre surface-card. El Nav y el Footer los pone
+// el layout del grupo (main) (f3). Estructura y decisiones en
+// progress/explore_article_reader.md.
+
+interface PostPageProps {
+  params: Promise<{ slug: string }>
+}
+
+export async function generateMetadata ({ params }: PostPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const supabase = await createClient()
+  const post = await getPostBySlug(supabase, slug)
+  if (!post) return { title: 'gusblog' }
+
+  return {
+    title: `${post.title} — gusblog`,
+    description: post.excerpt ?? undefined,
+  }
+}
+
+// Candidatos del feed para rellenar relacionados: 7 cubre el peor caso
+// (los 3 del topic + el post actual ya están entre los más recientes).
+const FEED_CANDIDATES = 7
+
+function MoreStories ({ posts }: { posts: PostCardPost[] }) {
+  return (
+    <section
+      aria-label='More stories like this'
+      className='flex flex-col gap-8 bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-[120px] pb-24 pt-10'
+    >
+      <div className='flex items-center justify-between'>
+        <h2 className='font-heading text-[30px] font-bold text-text-primary'>
+          More stories like this
+        </h2>
+        {/* /topic/[slug] llega en la f13; mientras, el link navega al feed */}
+        <Link
+          href='/#latest'
+          className='flex items-center gap-1.5 font-body text-[15px] font-medium text-accent-primary'
+        >
+          Browse all essays
+          <ArrowRight aria-hidden='true' className='h-4 w-4' />
+        </Link>
+      </div>
+
+      <div className='grid grid-cols-3 gap-10'>
+        {posts.map((post) => (
+          <PostCard key={post.slug} post={post} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default async function PostPage ({ params }: PostPageProps) {
+  const { slug } = await params
+  const supabase = await createClient()
+  const post = await getPostBySlug(supabase, slug)
+  if (!post) notFound()
+
+  const firstTopic = post.topics[0]
+  const [topic, feedPosts] = await Promise.all([
+    firstTopic !== undefined
+      ? getTopicWithPosts(supabase, firstTopic.slug)
+      : Promise.resolve(null),
+    getFeedPosts(supabase, { limit: FEED_CANDIDATES }),
+  ])
+  const topicPosts: PostCardPost[] = topic?.posts ?? []
+  const related = selectRelatedPosts<PostCardPost>(topicPosts, feedPosts, post.slug)
+
+  return (
+    <main className='flex flex-col'>
+      <PostArticle post={post} />
+      {related.length > 0 && <MoreStories posts={related} />}
+    </main>
+  )
+}

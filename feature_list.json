@@ -103,7 +103,7 @@
         "E2E: navegar de / a un post haciendo click en su PostCard",
         "Verificación visual contra b7LwnQ; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 8,
