@@ -1,0 +1,313 @@
+{
+  "project": "gusblog",
+  "description": "Blog literario estilo Medium. Next.js (App Router) + TypeScript estricto + Tailwind 4 + Supabase local. UI fiel al diseño Pencil (my-blog.ui.lib.pen, ver docs/design-map.md).",
+  "rules": {
+    "one_feature_at_a_time": true,
+    "require_tests_to_close": true,
+    "valid_status": ["pending", "in_progress", "done", "blocked"]
+  },
+  "features": [
+    {
+      "id": 1,
+      "name": "design_tokens_fonts",
+      "title": "Tokens del design system y tipografías",
+      "description": "Bloque @theme en src/app/globals.css con los 16 tokens exactos del .pen; fuentes Playfair Display, Inter y Geist vía next/font expuestas como --font-heading/--font-body/--font-caption; fondo global surface-primary con textura paper-grain.png (blend multiply); página /styleguide con swatches de todos los tokens.",
+      "acceptance": [
+        "globals.css define los 16 tokens con los valores exactos de docs/design-map.md (verificables contra pencil get_variables)",
+        "next/font expone --font-heading (Playfair Display), --font-body (Inter) y --font-caption (Geist) y se aplican en /styleguide",
+        "El body usa surface-primary con public/images/paper-grain.png como textura multiply",
+        "Test unit: /styleguide renderiza un swatch por cada token de color",
+        "./init.sh verde (incluye el check de cero hex fuera de globals.css)"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "name": "ui_core_components",
+      "title": "Componentes core: Button, Tag Pill, Avatar, Nav Link",
+      "description": "Componentes puros en src/components/ui replicando el frame Components (gd7Nc): Button Primary (EyXGJ) y Secondary (jMLFa) con efecto crayon (sombra #5B463652 offset 2,3 + stroke interior text-primary, radius-full), Tag Pill (n2Hj0), Avatar (fT0hS), Nav Link (Kfqg1) con variante activa (squiggle underline).",
+      "acceptance": [
+        "Button con variant primary|secondary, ambos con efecto crayon y radius-full, fieles a EyXGJ/jMLFa",
+        "TagPill (fondo accent-secondary, radius-full, padding 5/14), Avatar (circular, props src/size), NavLink (Inter 15, variante activa con squiggle SVG)",
+        "Cada componente tiene test RTL colocado al lado (render, variantes, accesibilidad por rol)",
+        "Los componentes aparecen en /styleguide y la comparación visual contra pencil get_screenshot(gd7Nc) queda registrada en progress/impl_ui_core_components.md",
+        "Cero hex fuera de globals.css; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 3,
+      "name": "top_nav_footer_layout",
+      "title": "Top Nav, Footer y layout raíz",
+      "description": "TopNav fiel al componente wcsxw (logo pluma + gusblog, links Stories/Topics/Authors/About con squiggle activo por ruta, search, Sign in / Get started) y Footer según los frames de página; root layout que compone Nav + children + Footer sobre el fondo texturizado.",
+      "acceptance": [
+        "TopNav fiel a wcsxw (padding 20/64, space-between) con estado activo por ruta (squiggle bajo el link activo)",
+        "Footer según la sección Footer de los frames desktop (columnas de links + copyright)",
+        "layout.tsx compone TopNav + children + Footer; las pantallas auth no muestran el footer si el diseño no lo tiene",
+        "Tests RTL: el nav renderiza los links y marca el activo según pathname",
+        "Verificación visual del nav contra el frame Home (ogQAa); ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "name": "supabase_schema_seed",
+      "title": "Esquema Supabase, RLS y seed",
+      "description": "Migraciones en supabase/migrations/: profiles (FK auth.users, username único, name, bio, avatar_url), topics (name, slug, description), posts (author_id, title, slug único, excerpt, content, cover_image, status draft|published, published_at), post_topics, claps, bookmarks. Trigger handle_new_user crea profile al registrarse. RLS completa. seed.sql con 6+ autores con password conocida, 8+ topics y 20+ posts publicados usando ilustraciones de public/images/.",
+      "acceptance": [
+        "pnpm db:reset termina verde aplicando migraciones + seed desde cero",
+        "RLS: anon solo lee posts published; insert/update/delete solo del dueño (un test de integración lo demuestra)",
+        "Los usuarios del seed pueden hacer sign-in con la password documentada en .env.example",
+        "pnpm exec supabase gen types typescript --local genera src/lib/supabase/database.types.ts y queda committeado",
+        "Tests de integración (*.int.test.ts) verifican conteos del seed y políticas RLS; pnpm test:int verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "name": "data_access_layer",
+      "title": "Capa de acceso a datos",
+      "description": "Clientes @supabase/ssr en src/lib/supabase/ (server.ts, client.ts, middleware.ts) y queries tipadas en src/lib/queries/: getFeedPosts, getFeaturedPosts, getPostBySlug, getAuthorByUsername, getAuthorPosts, getTopics, getTopicWithPosts, searchPosts.",
+      "acceptance": [
+        "lib/supabase/{server,client,middleware}.ts siguen el patrón @supabase/ssr",
+        "Todas las queries tipadas con database.types.ts; ningún componente importa @supabase/supabase-js directo (init.sh/reviewer lo verifica con grep)",
+        "Cada query tiene test de integración contra el seed local",
+        "El middleware refresca la sesión sin romper rutas públicas",
+        "./init.sh verde; pnpm test:int verde con el stack local arriba"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "name": "home_feed",
+      "title": "Pantalla Home Feed",
+      "description": "Ruta / fiel al frame ogQAa: Hero, Featured Section, Feed Section con Post Card (W4saxa), Newsletter y Footer, con datos reales del seed.",
+      "acceptance": [
+        "PostCard es un componente reutilizable fiel a W4saxa (cover, tag, título Playfair 24, excerpt, avatar+autor, meta fecha y tiempo de lectura)",
+        "/ renderiza hero, featured y feed con posts published del seed ordenados por published_at desc",
+        "Test RTL de PostCard; test E2E smoke: / responde y muestra al menos 3 posts",
+        "Verificación visual a 1440px contra pencil get_screenshot(ogQAa) registrada en el review",
+        "./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "name": "article_reader",
+      "title": "Pantalla Article Reader",
+      "description": "Ruta /post/[slug] fiel al frame b7LwnQ: cabecera del artículo (tags, título, autor, fecha, tiempo de lectura), cover, cuerpo tipografiado y posts relacionados.",
+      "acceptance": [
+        "/post/[slug] renderiza un post del seed con la tipografía del diseño (Playfair títulos, Inter cuerpo)",
+        "El tiempo de lectura se calcula con una util pura con test unit",
+        "Slug inexistente responde 404 vía notFound()",
+        "E2E: navegar de / a un post haciendo click en su PostCard",
+        "Verificación visual contra b7LwnQ; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "name": "auth_sign_in_up",
+      "title": "Autenticación: Sign In y Create Account",
+      "description": "Rutas /signin y /signup fieles a WLzu1 y c5vZ7X (panel ilustración izquierda + panel formulario derecha, citas de la guía de campo). Server Actions con Supabase Auth email/password; sesión refrescada en middleware; TopNav muestra avatar y Write cuando hay sesión.",
+      "acceptance": [
+        "Signup crea usuario + profile (trigger handle_new_user) e inicia sesión; signin y signout funcionan",
+        "Errores de credenciales se muestran en el formulario según el diseño (sin pantalla rota)",
+        "Rutas protegidas (/write, /library, /dashboard, /settings) redirigen a /signin sin sesión",
+        "E2E: signup con email único -> signout -> signin -> el nav muestra el avatar",
+        "Verificación visual de ambas pantallas; ./init.sh verde y ./init.sh --full verde en el review"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "name": "auth_reset_password",
+      "title": "Flujo reset password con mail local",
+      "description": "Rutas /reset-password (BBocL), /check-email (c7b1zI) y /new-password (r4RbTx). resetPasswordForEmail con redirectTo a /new-password; el email se captura en Mailpit local (http://127.0.0.1:54324).",
+      "acceptance": [
+        "Solicitar reset navega a /check-email y el correo aparece en Mailpit",
+        "El link del correo abre /new-password con sesión de recovery y permite cambiar la password",
+        "E2E: flujo completo leyendo el link vía la API REST de Mailpit y logueando con la nueva password",
+        "Verificación visual de las 3 pantallas; ./init.sh verde y ./init.sh --full verde en el review"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 10,
+      "name": "write_post",
+      "title": "Pantalla Write Post",
+      "description": "Ruta protegida /write fiel al frame Mkyd0: Editor Bar (estado draft, botón Publish), título grande, cuerpo, selección de topic y cover de public/images. Server Action que guarda draft o publica con slug único.",
+      "acceptance": [
+        "Un usuario autenticado crea un draft y lo publica; el slug se genera con una util slugify con test unit",
+        "El post publicado aparece en / y en /post/[slug]",
+        "Usuario anónimo en /write es redirigido a /signin",
+        "E2E: signin -> write -> publish -> visible en el feed",
+        "Verificación visual contra Mkyd0; ./init.sh verde y ./init.sh --full verde en el review"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 11,
+      "name": "post_engagement",
+      "title": "Claps y bookmarks",
+      "description": "Acciones de clap y bookmark en Article Reader y Post Card según el diseño; Server Actions con RLS; contadores reales desde la DB.",
+      "acceptance": [
+        "Clap incrementa el contador para usuario autenticado; anónimo es redirigido a /signin",
+        "Bookmark guarda/quita y persiste entre sesiones",
+        "Tests de integración de ambas acciones; E2E de clap en un artículo",
+        "./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 12,
+      "name": "author_profile",
+      "title": "Pantalla Author Profile",
+      "description": "Ruta /author/[username] fiel al frame n48PY: header (avatar grande, nombre, bio, stats, follow visual), tabs y grid de posts del autor.",
+      "acceptance": [
+        "El perfil de un autor del seed muestra su bio y sus posts publicados",
+        "Username inexistente responde 404",
+        "E2E: desde un artículo, click en el autor lleva a su perfil",
+        "Verificación visual contra n48PY; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 13,
+      "name": "topic_page",
+      "title": "Pantalla Topic Page",
+      "description": "Ruta /topic/[slug] fiel al frame G1iXn: header del topic con stats, featured, tabs y grid de posts del topic.",
+      "acceptance": [
+        "Un topic del seed lista sus posts vía post_topics",
+        "Los Tag Pill de cards y artículos enlazan a su topic",
+        "Slug inexistente responde 404; E2E de navegación por tag",
+        "Verificación visual contra G1iXn; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 14,
+      "name": "search",
+      "title": "Búsqueda con estado vacío",
+      "description": "Ruta /search?q= fiel a LA8cn y FKUgJ: búsqueda por título/excerpt (ilike), resultados con PostCard, estado vacío ilustrado.",
+      "acceptance": [
+        "searchPosts es case-insensitive y tiene test de integración",
+        "Una query sin resultados muestra el empty state del diseño (FKUgJ)",
+        "El icono search del nav lleva a la búsqueda; E2E de búsqueda con y sin resultados",
+        "Verificación visual de ambos estados; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 15,
+      "name": "authors_directory",
+      "title": "Pantalla Authors Directory",
+      "description": "Ruta /authors fiel al frame J27HlC: header, grid de autores con stats y CTA de escritores.",
+      "acceptance": [
+        "Lista todos los profiles del seed con su conteo de posts publicados",
+        "Cada card de autor enlaza a /author/[username]",
+        "Verificación visual contra J27HlC; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 16,
+      "name": "about_page",
+      "title": "Pantalla About",
+      "description": "Ruta /about fiel al frame m30S7a: hero, values, numbers row y CTA. Contenido estático.",
+      "acceptance": [
+        "Página estática fiel al frame, con About activo en el nav (squiggle)",
+        "Verificación visual contra m30S7a; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 17,
+      "name": "your_library",
+      "title": "Pantalla Your Library",
+      "description": "Ruta protegida /library fiel al frame N5LvLh: tabs y grid de posts guardados (bookmarks de la feature 11).",
+      "acceptance": [
+        "Muestra solo los bookmarks del usuario logueado; sin bookmarks muestra el estado vacío del diseño",
+        "E2E: bookmark desde un artículo -> aparece en /library",
+        "Verificación visual contra N5LvLh; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 18,
+      "name": "writer_dashboard",
+      "title": "Pantalla Writer Dashboard",
+      "description": "Ruta protegida /dashboard fiel al frame Vspox: stat cards (posts, claps recibidos, bookmarks recibidos), tabs y lista de stories con editar/borrar drafts.",
+      "acceptance": [
+        "Las stats se calculan de la DB para el usuario logueado",
+        "Los drafts se pueden editar (reabre /write) y borrar con confirmación",
+        "Test de integración de las queries de stats; E2E de borrar un draft",
+        "Verificación visual contra Vspox; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 19,
+      "name": "settings_page",
+      "title": "Pantalla Settings",
+      "description": "Ruta protegida /settings fiel al frame VgRWr: editar nombre, username, bio, avatar (de public/images) y cambio de password.",
+      "acceptance": [
+        "Los cambios de perfil persisten y se reflejan en el nav y el perfil público",
+        "El cambio de password funciona (E2E hace re-login con la nueva)",
+        "Username duplicado muestra error de validación en el formulario",
+        "Verificación visual contra VgRWr; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 20,
+      "name": "states_404",
+      "title": "404 y System States",
+      "description": "not-found.tsx fiel al frame iDUxR; estados loading (skeletons), error y empty globales según el frame System States (R13FeO); error.tsx raíz.",
+      "acceptance": [
+        "Una ruta inexistente muestra el 404 del diseño con CTA a Home",
+        "loading.tsx con skeletons en feed/perfil/topic; error boundary estilizado",
+        "Verificación visual contra iDUxR y R13FeO; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 21,
+      "name": "mobile_core",
+      "title": "Mobile: componentes y pantallas núcleo",
+      "description": "Responsive <768px según los frames Mobile/*: MobileNav (PvN67), TabBar (ggg9M) y adaptación de Home (rqTYe), Article (k2AKJQ), las 5 pantallas de auth (ksJo2, K06an, I9mwE, YPutl, B4FXp) y Write (P9L6xs).",
+      "acceptance": [
+        "A 390px: tab bar inferior fija, mobile nav y layouts según los frames Mobile/*",
+        "Desktop 1440 no sufre regresiones (E2E corre en ambos projects de Playwright)",
+        "E2E mobile-390: home -> artículo -> signin",
+        "Verificación visual a 390px contra rqTYe, k2AKJQ, ksJo2 y P9L6xs; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 22,
+      "name": "mobile_extended",
+      "title": "Mobile: resto de pantallas",
+      "description": "Adaptación responsive de Topic (i0dk9h), Authors (xUDZJ), About (E4IT27), Search (qadJm + Tyr47), Library (XUkWY), Dashboard (fXa3U), Settings (tjxYs), Author Profile (tC60Z) y 404 (Q2IWC) según sus frames Mobile/*.",
+      "acceptance": [
+        "Cada pantalla es usable y fiel a su frame mobile a 390px",
+        "Sin scroll horizontal en ninguna ruta a 390px (E2E lo verifica)",
+        "Verificación visual por muestreo (mínimo 4 pantallas) registrada en el review; ./init.sh verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 23,
+      "name": "release_readiness",
+      "title": "Endurecimiento final",
+      "description": "Pasada final: ./init.sh --full verde de punta a punta (build de producción incluido), suite E2E completa, revisión global de CHECKPOINTS.md y limpieza de progress/.",
+      "acceptance": [
+        "pnpm build sin errores",
+        "./init.sh --full verde de punta a punta con el stack local arriba",
+        "El reviewer recorre CHECKPOINTS.md completo con todos los boxes [x]",
+        "progress/history.md refleja las 23 features cerradas"
+      ],
+      "status": "pending"
+    }
+  ]
+}

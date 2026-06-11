@@ -24,5 +24,15 @@ coverage/
 # husky internals
 .husky/_/
 
+# claude code (config personal)
+.claude/settings.local.json
+
 # logs
 *.log
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# vercel
+.vercel
