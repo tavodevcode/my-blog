@@ -27,6 +27,7 @@ function makePost (overrides: Partial<ArticlePost> = {}): ArticlePost {
     cover_image: '/images/generated-1781129325239.png',
     published_at: '2026-06-08T09:00:00Z',
     author: {
+      username: 'martaellison',
       name: 'Marta Ellison',
       bio: 'Writes about remote places and the people who keep them running.',
       avatar_url: '/images/generated-1781140626268.png',
@@ -74,13 +75,23 @@ describe('PostArticle', () => {
 
   it('muestra el byline con fecha CON año ("Jun 8, 2026 · 1 min read") y avatar 44', () => {
     const { container } = renderArticle()
-    // El nombre aparece dos veces (byline + bio card): el del byline es el <span>.
+    // El nombre aparece dos veces (byline + bio card): el del byline es el
+    // link Geist; el de la bio card vive dentro del h2 Playfair.
     const bylineName = screen
-      .getAllByText('Marta Ellison')
-      .find((element) => element.tagName === 'SPAN')
-    expect(bylineName).toHaveClass('font-caption')
+      .getAllByRole('link', { name: 'Marta Ellison' })
+      .find((element) => element.classList.contains('font-caption'))
+    expect(bylineName).toBeDefined()
     expect(screen.getByText('Jun 8, 2026 · 1 min read')).toHaveClass('text-text-muted')
     expect(container.querySelector('img[width="44"]')).not.toBeNull()
+  })
+
+  it('byline y bio card enlazan al perfil del autor (/author/[username], f12)', () => {
+    renderArticle()
+    const authorLinks = screen.getAllByRole('link', { name: 'Marta Ellison' })
+    expect(authorLinks).toHaveLength(2)
+    for (const link of authorLinks) {
+      expect(link).toHaveAttribute('href', '/author/martaellison')
+    }
   })
 
   it('parte el content plano en párrafos Inter 17/1.7 por línea en blanco', () => {
@@ -97,7 +108,11 @@ describe('PostArticle', () => {
     // Essays aparece dos veces: header (topic principal) + tag row del foot.
     expect(screen.getAllByText('Essays')).toHaveLength(2)
     expect(screen.getByText('Slow living')).toBeInTheDocument()
-    expect(screen.queryAllByRole('link')).toHaveLength(0)
+    // Los únicos links del artículo son los del autor (f12): las pills
+    // siguen sin enlazar hasta la f13.
+    for (const link of screen.queryAllByRole('link')) {
+      expect(link).toHaveAttribute('href', '/author/martaellison')
+    }
   })
 
   it('la bio card muestra nombre (h2) y bio del autor', () => {

@@ -1,5 +1,6 @@
 import { Ellipsis, Share } from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { Avatar } from '@/components/ui/avatar'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { Button } from '@/components/ui/button'
@@ -24,6 +25,8 @@ export interface ArticlePost {
   cover_image: string | null
   published_at: string | null
   author: {
+    /** Entrada al Author Profile (f12): byline y bio card enlazan al perfil. */
+    username: string
     name: string
     bio: string | null
     avatar_url: string | null
@@ -78,14 +81,20 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
 
         {/* Byline R8Oros */}
         <div className='flex w-full items-center justify-between pt-3'>
-          <div className='flex items-center gap-3'>
+          {/* Avatar + nombre → /author/[username] (f12): stretched link del
+              nombre (after:inset-0) sobre el bloque izquierdo, mismo patrón
+              que el título de PostCard — un solo link, nombre accesible. */}
+          <div className='relative flex items-center gap-3'>
             {post.author.avatar_url !== null && (
               <Avatar src={post.author.avatar_url} alt='' size={44} />
             )}
             <div className='flex flex-col gap-[3px]'>
-              <span className='font-caption text-sm font-semibold text-text-primary'>
+              <Link
+                href={`/author/${post.author.username}`}
+                className='font-caption text-sm font-semibold text-text-primary after:absolute after:inset-0'
+              >
                 {post.author.name}
-              </span>
+              </Link>
               <span className='font-caption text-[13px] text-text-muted'>{meta}</span>
             </div>
           </div>
@@ -141,7 +150,7 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
           )}
           <div className='flex flex-1 flex-col gap-1.5'>
             <h2 className='font-heading text-xl font-bold text-text-primary'>
-              {post.author.name}
+              <Link href={`/author/${post.author.username}`}>{post.author.name}</Link>
             </h2>
             {post.author.bio !== null && (
               <p className='font-body text-sm leading-[1.55] text-text-secondary'>

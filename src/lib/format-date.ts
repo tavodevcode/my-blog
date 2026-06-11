@@ -17,6 +17,18 @@ const POST_DATE_WITH_YEAR_FORMAT = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 })
 
+// "Joined March 2024" del About Card del Author Profile (frame n48PY):
+// mes completo + año, sobre profiles.created_at.
+const MONTH_YEAR_FORMAT = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+export function formatMonthYear (isoDate: string): string {
+  return MONTH_YEAR_FORMAT.format(new Date(isoDate))
+}
+
 export interface FormatPostDateOptions {
   /** Incluye el año ("Jun 8, 2026"), como el byline del Article Reader. */
   withYear?: boolean

@@ -1,0 +1,79 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import type { AuthorProfileHeaderProps } from './author-profile-header'
+import { AuthorProfileHeader } from './author-profile-header'
+
+function makeProps (overrides: Partial<AuthorProfileHeaderProps> = {}): AuthorProfileHeaderProps {
+  return {
+    author: {
+      name: 'Maya Linde',
+      bio: 'Ensayista. Escribo sobre ríos, mapas y la memoria de los lugares.',
+      avatar_url: '/images/generated-1781140626268.png',
+    },
+    stats: { stories: 4, claps: 17 },
+    ...overrides,
+  }
+}
+
+describe('AuthorProfileHeader', () => {
+  it('renderiza el nombre como h1 Playfair 42 y la bio centrada w520', () => {
+    render(<AuthorProfileHeader {...makeProps()} />)
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Maya Linde' })
+    ).toHaveClass('font-heading', 'text-[42px]', 'font-bold')
+    expect(
+      screen.getByText('Ensayista. Escribo sobre ríos, mapas y la memoria de los lugares.')
+    ).toHaveClass('w-[520px]', 'text-center', 'font-body')
+  })
+
+  it('muestra stats REALES "4 stories · 17 claps" (sin followers/following fake)', () => {
+    render(<AuthorProfileHeader {...makeProps()} />)
+    const stats = screen.getByText(/4 stories/)
+    expect(stats).toHaveTextContent('4 stories')
+    expect(stats).toHaveTextContent('17 claps')
+    expect(stats).toHaveClass('font-caption', 'text-[13px]')
+    expect(screen.queryByText(/followers/)).toBeNull()
+    expect(screen.queryByText(/following/)).toBeNull()
+  })
+
+  it('pluraliza honesto: "1 story · 1 clap"', () => {
+    render(<AuthorProfileHeader {...makeProps({ stats: { stories: 1, claps: 1 } })} />)
+    const stats = screen.getByText(/1 story/)
+    expect(stats).toHaveTextContent('1 story')
+    expect(stats).toHaveTextContent('1 clap')
+    expect(stats).not.toHaveTextContent('claps')
+  })
+
+  it('Follow y Message son deshabilitados honestos con title', () => {
+    render(<AuthorProfileHeader {...makeProps()} />)
+    const follow = screen.getByRole('button', { name: 'Follow' })
+    expect(follow).toBeDisabled()
+    expect(follow).toHaveAttribute('title', 'Following authors is not available yet')
+
+    const message = screen.getByRole('button', { name: 'Message' })
+    expect(message).toBeDisabled()
+    expect(message).toHaveAttribute('title', 'Messaging authors is not available yet')
+  })
+
+  it('el avatar mide 116 con stroke crayon 2; sin avatar deja placeholder', () => {
+    const { container, rerender } = render(<AuthorProfileHeader {...makeProps()} />)
+    const avatar = container.querySelector('img[width="116"]')
+    expect(avatar).toHaveClass('border-2', 'border-crayon', 'shadow-crayon')
+
+    rerender(
+      <AuthorProfileHeader
+        {...makeProps({ author: { name: 'Maya Linde', bio: null, avatar_url: null } })}
+      />
+    )
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('span.bg-surface-secondary')).toHaveClass(
+      'h-[116px]', 'w-[116px]', 'rounded-full'
+    )
+  })
+
+  it('los 3 sparkles son decorativos (aria-hidden)', () => {
+    const { container } = render(<AuthorProfileHeader {...makeProps()} />)
+    const sparkles = container.querySelectorAll('svg.lucide-sparkle[aria-hidden="true"]')
+    expect(sparkles).toHaveLength(3)
+  })
+})

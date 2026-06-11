@@ -175,7 +175,7 @@
         "E2E: desde un artículo, click en el autor lleva a su perfil",
         "Verificación visual contra n48PY; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 13,
