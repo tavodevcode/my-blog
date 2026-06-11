@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# env
+.env.local
+.env*.local
+
+# OS
+.DS_Store
+
+# supabase
+supabase/.temp/
+supabase/.branches/
+
+# testing
+test-results/
+playwright-report/
+coverage/
+
+# husky internals
+.husky/_/
+
+# logs
+*.log
