@@ -1,7 +1,9 @@
-import { Bookmark, Ellipsis, Share } from 'lucide-react'
+import { Ellipsis, Share } from 'lucide-react'
 import Image from 'next/image'
 import { Avatar } from '@/components/ui/avatar'
+import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { Button } from '@/components/ui/button'
+import { ClapButton } from '@/components/ui/clap-button'
 import { TagPill } from '@/components/ui/tag-pill'
 import { formatPostDate } from '@/lib/format-date'
 import { readingTimeLabel } from '@/lib/reading-time'
@@ -29,11 +31,22 @@ export interface ArticlePost {
   topics: Array<{ name: string, slug: string }>
 }
 
-export interface PostArticleProps {
-  post: ArticlePost
+// Estado de engagement del byline (f11): contadores reales desde la DB
+// (lib/queries/get-post-engagement); los botones son client islands que
+// llaman a las Server Actions de lib/actions/engagement.
+export interface ArticleEngagement {
+  postId: string
+  totalClaps: number
+  userClaps: number
+  bookmarked: boolean
 }
 
-export function PostArticle ({ post }: PostArticleProps) {
+export interface PostArticleProps {
+  post: ArticlePost
+  engagement: ArticleEngagement
+}
+
+export function PostArticle ({ post, engagement }: PostArticleProps) {
   const topic = post.topics[0]
   const reading = readingTimeLabel(post.content)
   // Byline con año ("Jun 8, 2026"), a diferencia de las cards ("Jun 8").
@@ -77,11 +90,19 @@ export function PostArticle ({ post }: PostArticleProps) {
             </div>
           </div>
 
-          {/* Decorativos en la f7 (sin interacción falsa); la f11 los hace acciones reales */}
-          <div aria-hidden='true' className='flex items-center gap-[18px] text-text-secondary'>
-            <Bookmark className='h-5 w-5' />
-            <Share className='h-5 w-5' />
-            <Ellipsis className='h-5 w-5' />
+          {/* Fila de iconos 20px gap 18 de b7LwnQ: clap (extensión f11) +
+              bookmark reales; share y ellipsis siguen decorativos (sin feature) */}
+          <div className='flex items-center gap-[18px]'>
+            <ClapButton
+              postId={engagement.postId}
+              totalClaps={engagement.totalClaps}
+              userClaps={engagement.userClaps}
+            />
+            <BookmarkButton postId={engagement.postId} bookmarked={engagement.bookmarked} />
+            <span aria-hidden='true' className='flex items-center gap-[18px] text-text-secondary'>
+              <Share className='h-5 w-5' />
+              <Ellipsis className='h-5 w-5' />
+            </span>
           </div>
         </div>
       </header>

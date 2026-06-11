@@ -1,0 +1,90 @@
+import { expect, test } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
+
+// Claps y bookmarks (feature 11), contra pnpm dev + Supabase local seedeado.
+// Usuario e2e NUEVO por run (patrón f8): el tope de 50 claps por usuario
+// nunca interfiere y la suite es re-ejecutable sin db:reset. Las filas que
+// quedan no rompen los int tests (asserts acotados/relativos).
+
+const E2E_PASSWORD = 'gusblog-e2e-2026'
+// Artículo del seed; los asserts de claps son relativos al total que se lea.
+const ARTICLE_PATH = '/post/el-rio-recuerda'
+
+function clapButton (page: Page): Locator {
+  return page.getByRole('button', { name: /^Clap for this story/ })
+}
+
+// El total viaja en el nombre accesible: "Clap for this story (N claps, M yours)".
+async function readClapTotal (button: Locator): Promise<number> {
+  const label = await button.getAttribute('aria-label')
+  const total = /\((\d+) claps/.exec(label ?? '')?.[1]
+  if (total === undefined) throw new Error(`aria-label sin total de claps: ${label}`)
+  return Number(total)
+}
+
+test('clap incrementa y bookmark persiste para un usuario autenticado', async ({ page, isMobile }) => {
+  // El article reader y las pantallas auth responsive llegan en la f21.
+  test.skip(isMobile, 'responsive llega en la f21')
+
+  const email = `e2e+engagement-${Date.now()}@test.local`
+
+  // ── Usuario nuevo por run (signup ya cubierto a fondo por auth.spec) ──
+  await page.goto('/signup')
+  await page.getByLabel('Name', { exact: true }).fill('E2E Clapper')
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page).toHaveURL('/')
+
+  // ── Clap: el contador visible del byline incrementa con el total REAL ──
+  await page.goto(ARTICLE_PATH)
+  const clap = clapButton(page)
+  await expect(clap).toHaveAttribute('aria-pressed', 'false')
+  const initialTotal = await readClapTotal(clap)
+  // El contador visible junto al icono muestra el mismo total.
+  await expect(clap.locator('..').getByText(String(initialTotal), { exact: true })).toBeVisible()
+
+  await clap.click()
+  await expect(clap).toHaveAttribute(
+    'aria-label', `Clap for this story (${initialTotal + 1} claps, 1 yours)`
+  )
+  await expect(clap).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    clap.locator('..').getByText(String(initialTotal + 1), { exact: true })
+  ).toBeVisible()
+
+  // Segundo clap del mismo usuario: la fila única incrementa su count.
+  await clap.click()
+  await expect(clap).toHaveAttribute(
+    'aria-label', `Clap for this story (${initialTotal + 2} claps, 2 yours)`
+  )
+
+  // ── Bookmark del byline: toggle real ──
+  const bookmark = page.getByRole('button', { name: 'Bookmark this story' })
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'false')
+  await bookmark.click()
+  await expect(bookmark).toHaveAttribute('aria-pressed', 'true')
+
+  // ── Reload: claps y bookmark persisten (DB, no estado de cliente) ──
+  await page.reload()
+  await expect(clapButton(page)).toHaveAttribute(
+    'aria-label', `Clap for this story (${initialTotal + 2} claps, 2 yours)`
+  )
+  await expect(clapButton(page)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Bookmark this story' }))
+    .toHaveAttribute('aria-pressed', 'true')
+
+  // ── Signout para el tramo anónimo ──
+  await page.getByRole('button', { name: 'Account menu for E2E Clapper' }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
+
+  // ── Anónimo: clap y bookmark redirigen a /signin ──
+  await page.goto(ARTICLE_PATH)
+  await clapButton(page).click()
+  await expect(page).toHaveURL('/signin')
+
+  await page.goto(ARTICLE_PATH)
+  await page.getByRole('button', { name: 'Bookmark this story' }).click()
+  await expect(page).toHaveURL('/signin')
+})

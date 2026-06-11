@@ -162,7 +162,7 @@
         "Tests de integración de ambas acciones; E2E de clap en un artículo",
         "./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 12,

@@ -1,11 +1,18 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { PostCardPost } from './post-card'
 import { FeedGrid } from './feed-grid'
 
+// El BookmarkButton de cada card (f11) importa las Server Actions: mock.
+vi.mock('@/lib/actions/engagement', () => ({
+  clapPost: vi.fn(),
+  toggleBookmark: vi.fn(),
+}))
+
 function makePosts (count: number): PostCardPost[] {
   return Array.from({ length: count }, (_, i) => ({
+    id: `id-post-${i + 1}`,
     slug: `post-${i + 1}`,
     title: `Post ${i + 1}`,
     excerpt: `Excerpt del post ${i + 1}`,
@@ -41,5 +48,16 @@ describe('FeedGrid', () => {
     render(<FeedGrid posts={makePosts(3)} />)
     expect(screen.getAllByRole('article')).toHaveLength(3)
     expect(screen.queryByRole('button', { name: 'Show more stories' })).toBeNull()
+  })
+
+  it('bookmarkedPostIds marca como guardadas solo las cards correspondientes', () => {
+    render(<FeedGrid posts={makePosts(3)} bookmarkedPostIds={['id-post-2']} />)
+
+    expect(screen.getByRole('button', { name: 'Bookmark Post 2' }))
+      .toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Bookmark Post 1' }))
+      .toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Bookmark Post 3' }))
+      .toHaveAttribute('aria-pressed', 'false')
   })
 })

@@ -8,6 +8,7 @@ import { TagPill } from '@/components/ui/tag-pill'
 import { Avatar } from '@/components/ui/avatar'
 import { formatPostDate } from '@/lib/format-date'
 import { readingTimeLabel } from '@/lib/reading-time'
+import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
 import { getFeaturedPosts } from '@/lib/queries/get-featured-posts'
 import { getFeedPosts } from '@/lib/queries/get-feed-posts'
 import { createClient } from '@/lib/supabase/server'
@@ -222,6 +223,11 @@ export default async function HomePage () {
     getFeedPosts(supabase),
   ])
   const featured = featuredPosts[0]
+  // Batch único por los posts visibles (f11): el bookmark de cada card.
+  const bookmarkedPostIds = await getBookmarkedPostIds(
+    supabase,
+    feedPosts.map((post) => post.id)
+  )
 
   return (
     <main>
@@ -229,7 +235,7 @@ export default async function HomePage () {
       {featured !== undefined && <FeaturedSection post={featured} />}
       <section id='latest' aria-label='Latest stories' className='flex flex-col gap-9 px-[120px] pb-[72px]'>
         <FeedTabs />
-        <FeedGrid posts={feedPosts} />
+        <FeedGrid posts={feedPosts} bookmarkedPostIds={bookmarkedPostIds} />
       </section>
       <NewsletterSection />
     </main>

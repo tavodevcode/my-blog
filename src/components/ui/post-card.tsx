@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Avatar } from '@/components/ui/avatar'
+import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { TagPill } from '@/components/ui/tag-pill'
 import { formatPostDate } from '@/lib/format-date'
 import { readingTimeLabel } from '@/lib/reading-time'
@@ -12,8 +13,10 @@ import { readingTimeLabel } from '@/lib/reading-time'
 // recibe el post por props, cero fetching.
 
 // Shape estructural mínimo del post (compatible con los listados de
-// lib/queries sin acoplar ui/ a los tipos de Supabase).
+// lib/queries sin acoplar ui/ a los tipos de Supabase). `id` viaja desde la
+// f11: el bookmark de la card muta por post_id.
 export interface PostCardPost {
+  id: string
   slug: string
   title: string
   excerpt: string | null
@@ -29,9 +32,11 @@ export interface PostCardPost {
 
 export interface PostCardProps {
   post: PostCardPost
+  /** Estado inicial del bookmark del usuario (false para anon). */
+  bookmarked?: boolean
 }
 
-export function PostCard ({ post }: PostCardProps) {
+export function PostCard ({ post, bookmarked = false }: PostCardProps) {
   const topic = post.topics[0]
   const reading = readingTimeLabel(post.content)
   const meta = post.published_at === null
@@ -76,6 +81,15 @@ export function PostCard ({ post }: PostCardProps) {
         </span>
         <span aria-hidden='true' className='h-[3px] w-[3px] rounded-full bg-text-muted' />
         <span className='font-caption text-[13px] text-text-muted'>{meta}</span>
+        {/* Bookmark discreto (f11): único engagement de la card. Client
+            island; ml-auto lo alinea a la derecha de la fila Meta. */}
+        <BookmarkButton
+          postId={post.id}
+          bookmarked={bookmarked}
+          size='card'
+          label={`Bookmark ${post.title}`}
+          className='ml-auto'
+        />
       </div>
     </article>
   )

@@ -1,7 +1,14 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import type { ArticlePost } from './post-article'
+import { describe, expect, it, vi } from 'vitest'
+import type { ArticleEngagement, ArticlePost } from './post-article'
 import { PostArticle } from './post-article'
+
+// Los botones de engagement (f11) son client islands que importan las
+// Server Actions: aquí se mockean (su comportamiento tiene tests propios).
+vi.mock('@/lib/actions/engagement', () => ({
+  clapPost: vi.fn(),
+  toggleBookmark: vi.fn(),
+}))
 
 // 4 párrafos separados por línea en blanco, como el content plano del seed.
 const PARAGRAPHS = [
@@ -32,9 +39,31 @@ function makePost (overrides: Partial<ArticlePost> = {}): ArticlePost {
   }
 }
 
+function makeEngagement (overrides: Partial<ArticleEngagement> = {}): ArticleEngagement {
+  return {
+    postId: 'post-1',
+    totalClaps: 17,
+    userClaps: 0,
+    bookmarked: false,
+    ...overrides,
+  }
+}
+
+function renderArticle (
+  postOverrides: Partial<ArticlePost> = {},
+  engagementOverrides: Partial<ArticleEngagement> = {}
+) {
+  return render(
+    <PostArticle
+      post={makePost(postOverrides)}
+      engagement={makeEngagement(engagementOverrides)}
+    />
+  )
+}
+
 describe('PostArticle', () => {
   it('renderiza el artículo con el título como h1 Playfair 48 centrado', () => {
-    render(<PostArticle post={makePost()} />)
+    renderArticle()
     expect(screen.getByRole('article')).toBeInTheDocument()
     const title = screen.getByRole('heading', {
       level: 1,
@@ -44,7 +73,7 @@ describe('PostArticle', () => {
   })
 
   it('muestra el byline con fecha CON año ("Jun 8, 2026 · 1 min read") y avatar 44', () => {
-    const { container } = render(<PostArticle post={makePost()} />)
+    const { container } = renderArticle()
     // El nombre aparece dos veces (byline + bio card): el del byline es el <span>.
     const bylineName = screen
       .getAllByText('Marta Ellison')
@@ -55,7 +84,7 @@ describe('PostArticle', () => {
   })
 
   it('parte el content plano en párrafos Inter 17/1.7 por línea en blanco', () => {
-    render(<PostArticle post={makePost()} />)
+    renderArticle()
     for (const paragraph of PARAGRAPHS) {
       expect(screen.getByText(paragraph)).toHaveClass(
         'font-body', 'text-[17px]', 'leading-[1.7]'
@@ -64,7 +93,7 @@ describe('PostArticle', () => {
   })
 
   it('el foot muestra pills de TODOS los topics y ninguna es link', () => {
-    render(<PostArticle post={makePost()} />)
+    renderArticle()
     // Essays aparece dos veces: header (topic principal) + tag row del foot.
     expect(screen.getAllByText('Essays')).toHaveLength(2)
     expect(screen.getByText('Slow living')).toBeInTheDocument()
@@ -72,7 +101,7 @@ describe('PostArticle', () => {
   })
 
   it('la bio card muestra nombre (h2) y bio del autor', () => {
-    render(<PostArticle post={makePost()} />)
+    renderArticle()
     expect(
       screen.getByRole('heading', { level: 2, name: 'Marta Ellison' })
     ).toHaveClass('font-heading')
@@ -81,31 +110,49 @@ describe('PostArticle', () => {
     ).toBeInTheDocument()
   })
 
-  it('Follow es el único botón: deshabilitado honesto con title explicativo', () => {
-    render(<PostArticle post={makePost()} />)
+  it('Follow sigue deshabilitado honesto; clap y bookmark son los otros dos botones', () => {
+    renderArticle()
     const buttons = screen.getAllByRole('button')
-    expect(buttons).toHaveLength(1)
-    expect(buttons[0]).toHaveAccessibleName('Follow')
-    expect(buttons[0]).toBeDisabled()
-    expect(buttons[0]).toHaveAttribute('title', 'Following authors is not available yet')
+    expect(buttons).toHaveLength(3)
+
+    const follow = screen.getByRole('button', { name: 'Follow' })
+    expect(follow).toBeDisabled()
+    expect(follow).toHaveAttribute('title', 'Following authors is not available yet')
+
+    expect(
+      screen.getByRole('button', { name: 'Clap for this story (17 claps, 0 yours)' })
+    ).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Bookmark this story' })).toBeEnabled()
   })
 
-  it('los iconos bookmark/share/ellipsis del byline son decorativos (aria-hidden)', () => {
-    const { container } = render(<PostArticle post={makePost()} />)
-    const iconRow = container.querySelector('div[aria-hidden="true"].text-text-secondary')
+  it('el byline refleja el engagement: contador de claps y estados pressed', () => {
+    renderArticle({}, { totalClaps: 21, userClaps: 4, bookmarked: true })
+
+    const clap = screen.getByRole('button', { name: 'Clap for this story (21 claps, 4 yours)' })
+    expect(clap).toHaveAttribute('aria-pressed', 'true')
+    expect(clap).toHaveClass('text-accent-primary')
+    expect(screen.getByText('21')).toHaveClass('font-caption', 'text-[13px]')
+
+    const bookmark = screen.getByRole('button', { name: 'Bookmark this story' })
+    expect(bookmark).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('share y ellipsis del byline siguen decorativos (aria-hidden)', () => {
+    const { container } = renderArticle()
+    const iconRow = container.querySelector('span[aria-hidden="true"].text-text-secondary')
     expect(iconRow).not.toBeNull()
-    expect(iconRow?.querySelectorAll('svg')).toHaveLength(3)
+    expect(iconRow?.querySelectorAll('svg')).toHaveLength(2)
   })
 
   it('sin cover_image deja el placeholder surface-secondary con shadow-featured', () => {
-    const { container } = render(<PostArticle post={makePost({ cover_image: null })} />)
+    const { container } = renderArticle({ cover_image: null })
     const hero = container.querySelector('.shadow-featured')
     expect(hero).toHaveClass('h-[460px]', 'w-[860px]', 'rounded-xl', 'bg-surface-secondary')
     expect(hero?.querySelector('img')).toBeNull()
   })
 
   it('sin published_at el byline muestra solo el tiempo de lectura', () => {
-    render(<PostArticle post={makePost({ published_at: null })} />)
+    renderArticle({ published_at: null })
     expect(screen.getByText('1 min read')).toBeInTheDocument()
   })
 })

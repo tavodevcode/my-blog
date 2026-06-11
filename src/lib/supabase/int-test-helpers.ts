@@ -54,3 +54,40 @@ export async function signInAs (
   }
   return client
 }
+
+export interface IntTestUser {
+  id: string
+  email: string
+  client: TestClient
+}
+
+// Usuario desechable para tests que MUTAN datos (claps, bookmarks…): email
+// único por run para no chocar con topes/unique de runs anteriores ni con
+// los conteos del seed. El trigger handle_new_user le crea el profile.
+// Borrar SIEMPRE con deleteIntTestUser en afterAll (cascade limpia sus filas).
+export async function createIntTestUser (prefix: string): Promise<IntTestUser> {
+  const admin = createAdminClient()
+  const runTag = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`
+  const email = `${prefix}-${runTag}@test.local`
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password: SEED_USER_PASSWORD,
+    email_confirm: true,
+    // username corto y explícito: el derivado del email puede superar el
+    // CHECK de 39 chars del profile y abortar el signup en el trigger.
+    user_metadata: { name: 'Int Tester', username: `int-${runTag}` },
+  })
+  if (error !== null || data.user === null) {
+    throw new Error(`No se pudo crear el usuario de test ${email}: ${error?.message ?? 'sin user'}`)
+  }
+  const client = await signInAs(email)
+  return { id: data.user.id, email, client }
+}
+
+export async function deleteIntTestUser (userId: string): Promise<void> {
+  const admin = createAdminClient()
+  const { error } = await admin.auth.admin.deleteUser(userId)
+  if (error !== null) {
+    throw new Error(`No se pudo borrar el usuario de test ${userId}: ${error.message}`)
+  }
+}

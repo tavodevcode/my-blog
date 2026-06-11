@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { PostArticle } from '@/components/ui/post-article'
 import { PostCard } from '@/components/ui/post-card'
+import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
 import { getFeedPosts } from '@/lib/queries/get-feed-posts'
 import { getPostBySlug } from '@/lib/queries/get-post-by-slug'
+import { getPostEngagement } from '@/lib/queries/get-post-engagement'
 import { getTopicWithPosts } from '@/lib/queries/get-topic-with-posts'
 import { selectRelatedPosts } from '@/lib/related-posts'
 import { createClient } from '@/lib/supabase/server'
@@ -36,7 +38,10 @@ export async function generateMetadata ({ params }: PostPageProps): Promise<Meta
 // (los 3 del topic + el post actual ya están entre los más recientes).
 const FEED_CANDIDATES = 7
 
-function MoreStories ({ posts }: { posts: PostCardPost[] }) {
+function MoreStories ({ posts, bookmarkedPostIds }: {
+  posts: PostCardPost[]
+  bookmarkedPostIds: string[]
+}) {
   return (
     <section
       aria-label='More stories like this'
@@ -58,7 +63,11 @@ function MoreStories ({ posts }: { posts: PostCardPost[] }) {
 
       <div className='grid grid-cols-3 gap-10'>
         {posts.map((post) => (
-          <PostCard key={post.slug} post={post} />
+          <PostCard
+            key={post.slug}
+            post={post}
+            bookmarked={bookmarkedPostIds.includes(post.id)}
+          />
         ))}
       </div>
     </section>
@@ -81,10 +90,19 @@ export default async function PostPage ({ params }: PostPageProps) {
   const topicPosts: PostCardPost[] = topic?.posts ?? []
   const related = selectRelatedPosts<PostCardPost>(topicPosts, feedPosts, post.slug)
 
+  // Engagement real desde la DB (f11): byline + bookmarks de las cards
+  // relacionadas en un solo batch.
+  const [engagement, bookmarkedPostIds] = await Promise.all([
+    getPostEngagement(supabase, post.id),
+    getBookmarkedPostIds(supabase, related.map((relatedPost) => relatedPost.id)),
+  ])
+
   return (
     <main className='flex flex-col'>
-      <PostArticle post={post} />
-      {related.length > 0 && <MoreStories posts={related} />}
+      <PostArticle post={post} engagement={{ postId: post.id, ...engagement }} />
+      {related.length > 0 && (
+        <MoreStories posts={related} bookmarkedPostIds={bookmarkedPostIds} />
+      )}
     </main>
   )
 }

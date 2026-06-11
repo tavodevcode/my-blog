@@ -15,18 +15,21 @@ const VISIBLE_STEP = 6
 
 export interface FeedGridProps {
   posts: PostCardPost[]
+  /** Ids con bookmark del usuario (batch de getBookmarkedPostIds, f11). */
+  bookmarkedPostIds?: string[]
 }
 
-export function FeedGrid ({ posts }: FeedGridProps) {
+export function FeedGrid ({ posts, bookmarkedPostIds = [] }: FeedGridProps) {
   const [visibleCount, setVisibleCount] = useState(VISIBLE_STEP)
   const visiblePosts = posts.slice(0, visibleCount)
   const hasMore = posts.length > visibleCount
+  const bookmarked = new Set(bookmarkedPostIds)
 
   return (
     <div className='flex flex-col gap-9'>
       <div className='grid grid-cols-3 gap-x-10 gap-y-12'>
         {visiblePosts.map((post) => (
-          <PostCard key={post.slug} post={post} />
+          <PostCard key={post.slug} post={post} bookmarked={bookmarked.has(post.id)} />
         ))}
       </div>
       {hasMore && (

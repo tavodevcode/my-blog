@@ -17,6 +17,15 @@ vi.mock('@/lib/queries/get-feed-posts', () => ({
 vi.mock('@/lib/queries/get-featured-posts', () => ({
   getFeaturedPosts: vi.fn(),
 }))
+// f11: la Home pide el batch de bookmarks y las cards montan BookmarkButton
+// (que importa las Server Actions de engagement): ambos mockeados.
+vi.mock('@/lib/queries/get-bookmarked-post-ids', () => ({
+  getBookmarkedPostIds: vi.fn(async () => []),
+}))
+vi.mock('@/lib/actions/engagement', () => ({
+  clapPost: vi.fn(),
+  toggleBookmark: vi.fn(),
+}))
 
 function makeFeedPost (n: number): FeedPost {
   return {

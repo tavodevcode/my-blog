@@ -1,13 +1,20 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { PostCardPost } from './post-card'
 import { PostCard } from './post-card'
+
+// El BookmarkButton (f11) importa las Server Actions: mock (tiene tests propios).
+vi.mock('@/lib/actions/engagement', () => ({
+  clapPost: vi.fn(),
+  toggleBookmark: vi.fn(),
+}))
 
 // 440 palabras a 220 wpm -> "2 min read"
 const CONTENT_440_WORDS = Array.from({ length: 440 }, (_, i) => `palabra${i}`).join(' ')
 
 function makePost (overrides: Partial<PostCardPost> = {}): PostCardPost {
   return {
+    id: 'post-morning-pages',
     slug: 'the-quiet-craft-of-morning-pages',
     title: 'The quiet craft of morning pages',
     excerpt: 'How a daily writing ritual rewires the way you notice the world.',
@@ -72,5 +79,24 @@ describe('PostCard', () => {
   it('sin published_at muestra solo el tiempo de lectura', () => {
     render(<PostCard post={makePost({ published_at: null })} />)
     expect(screen.getByText('2 min read')).toBeInTheDocument()
+  })
+
+  it('la fila Meta lleva el bookmark discreto (18px, ml-auto) sin guardar por defecto', () => {
+    const { container } = render(<PostCard post={makePost()} />)
+    const bookmark = screen.getByRole('button', {
+      name: 'Bookmark The quiet craft of morning pages',
+    })
+    expect(bookmark).toHaveAttribute('aria-pressed', 'false')
+    expect(bookmark.parentElement).toHaveClass('ml-auto', 'relative')
+    expect(container.querySelector('button svg')).toHaveClass('h-[18px]', 'w-[18px]')
+  })
+
+  it('bookmarked=true pinta el bookmark guardado (pressed, accent, fill)', () => {
+    render(<PostCard post={makePost()} bookmarked />)
+    const bookmark = screen.getByRole('button', {
+      name: 'Bookmark The quiet craft of morning pages',
+    })
+    expect(bookmark).toHaveAttribute('aria-pressed', 'true')
+    expect(bookmark).toHaveClass('text-accent-primary')
   })
 })
