@@ -130,7 +130,7 @@
         "E2E: flujo completo leyendo el link vía la API REST de Mailpit y logueando con la nueva password",
         "Verificación visual de las 3 pantallas; ./init.sh verde y ./init.sh --full verde en el review"
       ],
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": 10,

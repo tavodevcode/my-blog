@@ -4,22 +4,32 @@ import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { CrayonFieldOutline } from '@/components/ui/crayon-field-outline'
 
-// Panel derecho de las pantallas auth (Auth Form Panel de WLzu1/c5vZ7X):
-// logo crayon 36 + gusblog Playfair 26/700, heading Playfair 34/700 + sub
-// Inter 14, toggle segmentado 360×44 (navegación real /signin ↔ /signup),
-// el formulario (children), divider "or", Google secondary deshabilitado
-// honesto (OAuth no está en el backlog) y legal Geist 11.
-// Estructura exacta en progress/explore_auth_sign_in_up.md.
+// Panel derecho de las pantallas auth (Auth Form Panel de WLzu1/c5vZ7X y de
+// las pantallas de reset BBocL/c7b1zI/r4RbTx): logo crayon 36 + gusblog
+// Playfair 26/700, badge opcional (Mail Mark de /check-email), heading
+// Playfair 34/700 + sub Inter 14, toggle segmentado 360×44 (solo
+// signin/signup), el formulario (children), divider "or" + Google secondary
+// deshabilitado honesto (solo si hay googleLabel) y legal Geist 11
+// configurable. Estructura exacta en progress/explore_auth_sign_in_up.md y
+// progress/explore_auth_reset_password.md.
 
 export type AuthRoute = 'signin' | 'signup'
 
 export interface AuthFormPanelProps {
   heading: string
   subheading: string
-  active: AuthRoute
-  googleLabel: string
+  /** Pantalla activa del toggle Sign in / Create account; sin él no hay toggle (pantallas de reset). */
+  active?: AuthRoute
+  /** Label del botón de Google; sin él no se renderizan divider ni botón (pantallas de reset). */
+  googleLabel?: string
+  /** Slot entre el logo y el heading (p. ej. el Mail Mark 64 de /check-email). */
+  badge?: ReactNode
+  /** Nota legal Geist 11; por defecto los quiet terms de signin/signup. */
+  legal?: string
   children: ReactNode
 }
+
+const DEFAULT_LEGAL = 'By continuing you agree to gusblog\'s quiet terms: be kind, write honestly, no noise.'
 
 // Crayon circle del Logo Mark (misma geometry 32×32 del nav, aquí a 36px).
 function AuthLogo () {
@@ -85,27 +95,32 @@ function AuthDivider () {
   )
 }
 
-export function AuthFormPanel ({ heading, subheading, active, googleLabel, children }: AuthFormPanelProps) {
+export function AuthFormPanel ({ heading, subheading, active, googleLabel, badge, legal, children }: AuthFormPanelProps) {
   return (
     <section className='flex min-w-0 flex-1 flex-col items-center justify-center gap-5 px-10 py-16'>
       <AuthLogo />
+      {badge}
       <div className='flex flex-col items-center gap-2 text-center'>
         <h1 className='font-heading text-[34px] font-bold text-text-primary'>{heading}</h1>
         <p className='font-body text-sm text-text-secondary'>{subheading}</p>
       </div>
-      <AuthToggle active={active} />
+      {active !== undefined && <AuthToggle active={active} />}
       {children}
-      <AuthDivider />
-      <Button
-        variant='secondary'
-        disabled
-        title='Google sign-in is not available yet'
-        className='h-[42px] w-[360px]'
-      >
-        {googleLabel}
-      </Button>
+      {googleLabel !== undefined && (
+        <>
+          <AuthDivider />
+          <Button
+            variant='secondary'
+            disabled
+            title='Google sign-in is not available yet'
+            className='h-[42px] w-[360px]'
+          >
+            {googleLabel}
+          </Button>
+        </>
+      )}
       <p className='w-[360px] text-center font-caption text-[11px] leading-normal text-text-muted'>
-        By continuing you agree to gusblog&apos;s quiet terms: be kind, write honestly, no noise.
+        {legal ?? DEFAULT_LEGAL}
       </p>
     </section>
   )

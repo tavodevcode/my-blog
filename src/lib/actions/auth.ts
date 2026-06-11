@@ -1,14 +1,15 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 import { createClient } from '@/lib/supabase/server'
 
-// Server Actions de autenticación (feature 8). Devuelven errores tipados que
-// el formulario muestra inline vía useActionState; nunca lanzan al usuario.
-// En éxito revalidan el layout (el TopNav lee la sesión server-side) y
-// redirigen a /.
+// Server Actions de autenticación (features 8 y 9). Devuelven errores
+// tipados que el formulario muestra inline vía useActionState; nunca lanzan
+// al usuario. En éxito revalidan el layout (el TopNav lee la sesión
+// server-side) y redirigen.
 
 export interface AuthFormState {
   error: string | null
@@ -76,6 +77,73 @@ export async function signUp (
 
   // Con el autoconfirm local (enable_confirmations = false) el signUp deja
   // la sesión iniciada: el redirect aterriza en / ya con avatar en el nav.
+  revalidatePath('/', 'layout')
+  redirect('/')
+}
+
+// Pide a Supabase el correo de reset (feature 9). El link del correo vuelve
+// a <origin>/new-password con ?code= (flujo PKCE de @supabase/ssr); el
+// origin sale del request para que funcione igual en local y desplegado.
+// Anti-enumeración: con un email desconocido Supabase responde OK sin enviar
+// nada, así que navegamos a /check-email igual y no revelamos si existe.
+export async function requestPasswordReset (
+  _prevState: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const email = String(formData.get('email') ?? '').trim()
+
+  if (email === '') {
+    return { error: 'Enter the email address you signed up with.' }
+  }
+
+  const headerList = await headers()
+  const origin = headerList.get('origin') ?? 'http://localhost:3000'
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/new-password`,
+  })
+
+  if (error !== null) {
+    // Único error esperable aquí: el rate limit de envío (max_frequency).
+    if (error.code === 'over_email_send_rate_limit') {
+      return { error: 'We just sent you an email — give it a minute before asking for another.' }
+    }
+    return { error: 'We couldn\'t send the email right now. Try again in a moment.' }
+  }
+
+  redirect(`/check-email?email=${encodeURIComponent(email)}`)
+}
+
+// Guarda la nueva password con la sesión de recovery ya canjeada por
+// /auth/recovery (o con una sesión normal). El usuario queda logueado en
+// este dispositivo, tal como promete la pantalla ("You'll stay signed in…").
+export async function updatePassword (
+  _prevState: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const password = String(formData.get('password') ?? '')
+  const repeat = String(formData.get('repeat') ?? '')
+
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return { error: 'Your password needs at least 8 characters.' }
+  }
+  if (password !== repeat) {
+    return { error: 'Those passwords don\'t match — type the same one twice.' }
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.updateUser({ password })
+
+  if (error !== null) {
+    if (error.code === 'same_password') {
+      return { error: 'Choose a password different from the last one.' }
+    }
+    // Sin sesión de recovery (link caducado o ya usado) updateUser falla:
+    // mensaje honesto que apunta de vuelta al inicio del flujo.
+    return { error: 'Your reset link expired or was already used. Request a new one from the reset page.' }
+  }
+
   revalidatePath('/', 'layout')
   redirect('/')
 }
