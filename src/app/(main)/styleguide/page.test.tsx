@@ -1,6 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import StyleguidePage from './page'
+
+// El showcase de TopNav usa usePathname (client hook) bajo el capó.
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/styleguide',
+}))
 
 // Los 9 tokens de color del .pen (docs/design-map.md, verificados en
 // progress/explore_design_tokens.md). Se listan aquí a mano para que el test
@@ -86,5 +91,31 @@ describe('/styleguide', () => {
     // Nav Link (Kfqg1 / tGju3): el activo lleva aria-current
     expect(within(list).getByRole('link', { name: 'Stories' })).toHaveAttribute('aria-current', 'page')
     expect(within(list).getByRole('link', { name: 'Topics' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('muestra la sección Top Nav con ambos estados (sin sesión y con sesión)', () => {
+    render(<StyleguidePage />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Top Nav' })).toBeInTheDocument()
+
+    const signedOut = screen.getByTestId('topnav-signed-out')
+    expect(within(signedOut).getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    expect(within(signedOut).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/signin')
+    expect(within(signedOut).getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/signup')
+
+    const signedIn = screen.getByTestId('topnav-signed-in')
+    expect(within(signedIn).getByRole('link', { name: 'Write' })).toHaveAttribute('href', '/write')
+    expect(within(signedIn).getByRole('img', { name: 'Margaret Finch' })).toBeInTheDocument()
+
+    // currentPath='/' fuerza Stories activo en ambos showcases, como en wcsxw
+    expect(within(signedIn).getByRole('link', { name: 'Stories' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('muestra la sección Footer con sus links y copyright', () => {
+    render(<StyleguidePage />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Footer' })).toBeInTheDocument()
+    const showcase = screen.getByTestId('footer-showcase')
+    expect(within(showcase).getByRole('contentinfo')).toBeInTheDocument()
+    expect(within(showcase).getByRole('navigation', { name: 'Footer' })).toBeInTheDocument()
+    expect(within(showcase).getByText('© 2026 gusblog')).toBeInTheDocument()
   })
 })

@@ -1,13 +1,29 @@
-import type { ButtonHTMLAttributes } from 'react'
+import Link from 'next/link'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react'
 
 // Fiel a EyXGJ (primary) / jMLFa (secondary) del frame Components (gd7Nc).
 // Estructura exacta en progress/explore_ui_core_components.md.
 
 export type ButtonVariant = 'primary' | 'secondary'
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonStyleProps {
   variant?: ButtonVariant
 }
+
+export interface ButtonAsButtonProps
+  extends ButtonStyleProps, ButtonHTMLAttributes<HTMLButtonElement> {
+  href?: undefined
+}
+
+// Con `href` el botón navega (<Link>) conservando el mismo efecto crayon:
+// el diseño usa botones-enlace en el Top Nav (Write / Sign in / Get started)
+// y la convención prohíbe duplicar el crayon ad hoc.
+export interface ButtonAsLinkProps
+  extends ButtonStyleProps, Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
+  href: string
+}
+
+export type ButtonProps = ButtonAsButtonProps | ButtonAsLinkProps
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-accent-primary text-text-inverse',
@@ -43,12 +59,23 @@ function CrayonStrokes () {
   )
 }
 
-export function Button ({ variant = 'primary', className = '', children, ...rest }: ButtonProps) {
+export function Button (props: ButtonProps) {
+  const variant = props.variant ?? 'primary'
+  const classes = `relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-text-primary px-6 py-3 font-body text-[15px] font-semibold shadow-crayon ${VARIANT_CLASSES[variant]} ${props.className ?? ''}`.trim()
+
+  if (props.href !== undefined) {
+    const { variant: _variant, className: _className, href, children, ...rest } = props
+    return (
+      <Link href={href} className={classes} {...rest}>
+        {children}
+        <CrayonStrokes />
+      </Link>
+    )
+  }
+
+  const { variant: _variant, className: _className, href: _href, children, ...rest } = props
   return (
-    <button
-      className={`relative inline-flex items-center justify-center gap-2 rounded-full border border-text-primary px-6 py-3 font-body text-[15px] font-semibold shadow-crayon ${VARIANT_CLASSES[variant]} ${className}`.trim()}
-      {...rest}
-    >
+    <button className={classes} {...rest}>
       {children}
       <CrayonStrokes />
     </button>

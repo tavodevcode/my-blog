@@ -17,7 +17,7 @@ describe('Button', () => {
       'text-text-inverse',
       'rounded-full',
       'shadow-crayon',
-      'border-text-primary',
+      'border-text-primary'
     )
   })
 
@@ -29,7 +29,7 @@ describe('Button', () => {
       'text-text-primary',
       'rounded-full',
       'shadow-crayon',
-      'border-text-primary',
+      'border-text-primary'
     )
     expect(button).not.toHaveClass('bg-accent-primary')
   })
@@ -67,5 +67,28 @@ describe('Button', () => {
     expect(button).toBeDisabled()
     await user.click(button)
     expect(onClick).not.toHaveBeenCalled()
+  })
+
+  it('con href se renderiza como link manteniendo el mismo estilo crayon', () => {
+    render(<Button href='/signup'>Get started</Button>)
+    expect(screen.queryByRole('button')).toBeNull()
+    const link = screen.getByRole('link', { name: 'Get started' })
+    expect(link).toHaveAttribute('href', '/signup')
+    expect(link).toHaveClass(
+      'bg-accent-primary',
+      'text-text-inverse',
+      'rounded-full',
+      'shadow-crayon',
+      'border-text-primary'
+    )
+    const svg = link.querySelector('svg')
+    expect(svg).toHaveAttribute('viewBox', '0 0 200 48')
+  })
+
+  it('con href acepta variante secondary', () => {
+    render(<Button variant='secondary' href='/signin'>Sign in</Button>)
+    const link = screen.getByRole('link', { name: 'Sign in' })
+    expect(link).toHaveAttribute('href', '/signin')
+    expect(link).toHaveClass('bg-surface-card', 'text-text-primary')
   })
 })

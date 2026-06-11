@@ -17,7 +17,7 @@ describe('TagPill', () => {
       'font-caption',
       'text-xs',
       'font-medium',
-      'text-text-primary',
+      'text-text-primary'
     )
   })
 

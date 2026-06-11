@@ -47,7 +47,7 @@
         "Tests RTL: el nav renderiza los links y marca el activo según pathname",
         "Verificación visual del nav contra el frame Home (ogQAa); ./init.sh verde"
       ],
-      "status": "blocked"
+      "status": "done"
     },
     {
       "id": 4,
