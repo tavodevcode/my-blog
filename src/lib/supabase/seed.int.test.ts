@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+
+import { createAnonClient } from './int-test-helpers'
+
+// Verifica los contenidos mínimos del seed (supabase/seed.sql) tal y como los
+// ve un visitante anónimo. Requiere el stack local arriba y `pnpm db:reset`.
+
+describe('seed: contenidos mínimos visibles para anon', () => {
+  const anon = createAnonClient()
+
+  it('expone al menos 6 autores con username, nombre y avatar', async () => {
+    const { data, error } = await anon
+      .from('profiles')
+      .select('username, name, avatar_url')
+    expect(error).toBeNull()
+    const profiles = data ?? []
+    expect(profiles.length).toBeGreaterThanOrEqual(6)
+    for (const profile of profiles) {
+      expect(profile.username).toBeTruthy()
+      expect(profile.name).toBeTruthy()
+      expect(profile.avatar_url).toMatch(/^\/images\//)
+    }
+  })
+
+  it('expone al menos 8 topics con nombre, slug y descripción', async () => {
+    const { data, error } = await anon
+      .from('topics')
+      .select('name, slug, description')
+    expect(error).toBeNull()
+    const topics = data ?? []
+    expect(topics.length).toBeGreaterThanOrEqual(8)
+    for (const topic of topics) {
+      expect(topic.name).toBeTruthy()
+      expect(topic.slug).toMatch(/^[a-z0-9-]+$/)
+      expect(topic.description).toBeTruthy()
+    }
+  })
+
+  it('expone al menos 20 posts published completos con cover de public/images', async () => {
+    const { data, error } = await anon
+      .from('posts')
+      .select('title, slug, excerpt, content, cover_image, status, published_at')
+      .eq('status', 'published')
+    expect(error).toBeNull()
+    const posts = data ?? []
+    expect(posts.length).toBeGreaterThanOrEqual(20)
+    for (const post of posts) {
+      expect(post.title).toBeTruthy()
+      expect(post.slug).toMatch(/^[a-z0-9-]+$/)
+      expect(post.excerpt).toBeTruthy()
+      expect(post.content).toBeTruthy()
+      expect(post.cover_image).toMatch(/^\/images\//)
+      expect(post.published_at).not.toBeNull()
+    }
+  })
+
+  it('cada post published tiene al menos un topic en post_topics', async () => {
+    const { data: posts, error: postsError } = await anon
+      .from('posts')
+      .select('id')
+      .eq('status', 'published')
+    expect(postsError).toBeNull()
+
+    const { data: postTopics, error: topicsError } = await anon
+      .from('post_topics')
+      .select('post_id')
+    expect(topicsError).toBeNull()
+
+    const taggedPostIds = new Set((postTopics ?? []).map((row) => row.post_id))
+    for (const post of posts ?? []) {
+      expect(taggedPostIds.has(post.id)).toBe(true)
+    }
+  })
+
+  it('expone claps de ejemplo (contadores públicos)', async () => {
+    const { data, error } = await anon.from('claps').select('post_id, count')
+    expect(error).toBeNull()
+    const claps = data ?? []
+    expect(claps.length).toBeGreaterThanOrEqual(1)
+    for (const clap of claps) {
+      expect(clap.count).toBeGreaterThanOrEqual(1)
+    }
+  })
+})

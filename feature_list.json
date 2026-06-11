@@ -33,7 +33,7 @@
         "Los componentes aparecen en /styleguide y la comparación visual contra pencil get_screenshot(gd7Nc) queda registrada en progress/impl_ui_core_components.md",
         "Cero hex fuera de globals.css; ./init.sh verde"
       ],
-      "status": "in_progress"
+      "status": "done"
     },
     {
       "id": 3,
@@ -47,7 +47,7 @@
         "Tests RTL: el nav renderiza los links y marca el activo según pathname",
         "Verificación visual del nav contra el frame Home (ogQAa); ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "blocked"
     },
     {
       "id": 4,
@@ -61,7 +61,7 @@
         "pnpm exec supabase gen types typescript --local genera src/lib/supabase/database.types.ts y queda committeado",
         "Tests de integración (*.int.test.ts) verifican conteos del seed y políticas RLS; pnpm test:int verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 5,
@@ -75,7 +75,7 @@
         "El middleware refresca la sesión sin romper rutas públicas",
         "./init.sh verde; pnpm test:int verde con el stack local arriba"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 6,

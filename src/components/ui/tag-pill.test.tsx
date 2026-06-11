@@ -1,0 +1,46 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { TagPill } from './tag-pill'
+
+describe('TagPill', () => {
+  it('renderiza el label del tag', () => {
+    render(<TagPill>Design</TagPill>)
+    expect(screen.getByText('Design')).toBeInTheDocument()
+  })
+
+  it('usa fondo accent-secondary, radius-full y tipografía caption 12 medium', () => {
+    render(<TagPill>Design</TagPill>)
+    const pill = screen.getByText('Design')
+    expect(pill).toHaveClass(
+      'bg-accent-secondary',
+      'rounded-full',
+      'font-caption',
+      'text-xs',
+      'font-medium',
+      'text-text-primary',
+    )
+  })
+
+  it('aplica el padding 5/14 del .pen', () => {
+    render(<TagPill>Design</TagPill>)
+    const pill = screen.getByText('Design')
+    expect(pill).toHaveClass('px-3.5', 'py-[5px]')
+  })
+
+  it('incluye el trazo crayon del .pen como SVG decorativo (aria-hidden)', () => {
+    render(<TagPill>Design</TagPill>)
+    const pill = screen.getByText('Design')
+    const svg = pill.querySelector('svg')
+    expect(svg).not.toBeNull()
+    expect(svg).toHaveAttribute('aria-hidden', 'true')
+    expect(svg).toHaveAttribute('viewBox', '0 0 100 26')
+    expect(svg).toHaveAttribute('preserveAspectRatio', 'none')
+    expect(svg?.querySelector('path')).toHaveAttribute('stroke-width', '1.2')
+  })
+
+  it('acepta className adicional sin perder las clases base', () => {
+    render(<TagPill className='mt-2'>Design</TagPill>)
+    const pill = screen.getByText('Design')
+    expect(pill).toHaveClass('mt-2', 'bg-accent-secondary')
+  })
+})

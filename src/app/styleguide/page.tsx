@@ -1,4 +1,8 @@
 import type { Metadata } from 'next'
+import { Avatar } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { NavLink } from '@/components/ui/nav-link'
+import { TagPill } from '@/components/ui/tag-pill'
 
 export const metadata: Metadata = {
   title: 'Styleguide — gusblog',
@@ -33,6 +37,8 @@ const FONT_TOKENS = [
 ] as const
 
 const SAMPLE_TEXT = 'The quick brown fox jumps over the lazy dog'
+
+const AVATAR_SRC = '/images/generated-1781129325239.png'
 
 export default function StyleguidePage () {
   return (
@@ -89,6 +95,43 @@ export default function StyleguidePage () {
               <p className={`text-2xl text-text-primary ${token.sampleClass}`}>{SAMPLE_TEXT}</p>
             </li>
           ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby='components-heading' className='mt-12'>
+        <h2 id='components-heading' className='font-heading text-2xl text-text-primary'>
+          Componentes
+        </h2>
+        <ul aria-label='Core components' className='mt-6 flex flex-col gap-8'>
+          <li className='flex flex-col gap-3'>
+            <span className='font-caption text-sm text-text-muted'>Button — primary | secondary</span>
+            <div className='flex flex-wrap items-center gap-6'>
+              <Button>Start writing</Button>
+              <Button variant='secondary'>Read more</Button>
+            </div>
+          </li>
+          <li className='flex flex-col gap-3'>
+            <span className='font-caption text-sm text-text-muted'>Tag Pill</span>
+            <div className='flex flex-wrap items-center gap-4'>
+              <TagPill>Design</TagPill>
+              <TagPill>Field Notes</TagPill>
+            </div>
+          </li>
+          <li className='flex flex-col gap-3'>
+            <span className='font-caption text-sm text-text-muted'>Avatar — 36 | 28 | outlined</span>
+            <div className='flex flex-wrap items-center gap-4'>
+              <Avatar src={AVATAR_SRC} alt='Avatar 36px' />
+              <Avatar src={AVATAR_SRC} alt='Avatar 28px' size={28} />
+              <Avatar src={AVATAR_SRC} alt='Avatar con stroke crayon' outlined />
+            </div>
+          </li>
+          <li className='flex flex-col gap-3'>
+            <span className='font-caption text-sm text-text-muted'>Nav Link — activo | inactivo</span>
+            <div className='flex flex-wrap items-center gap-8'>
+              <NavLink href='/' active>Stories</NavLink>
+              <NavLink href='/topics'>Topics</NavLink>
+            </div>
+          </li>
         </ul>
       </section>
     </main>

@@ -1,0 +1,44 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { Avatar } from './avatar'
+
+const SRC = '/images/generated-1781129325239.png'
+
+describe('Avatar', () => {
+  it('renderiza una imagen accesible por rol con su alt', () => {
+    render(<Avatar src={SRC} alt='June Okafor' />)
+    expect(screen.getByRole('img', { name: 'June Okafor' })).toBeInTheDocument()
+  })
+
+  it('es circular (rounded-full) y recorta la imagen (object-cover)', () => {
+    render(<Avatar src={SRC} alt='June Okafor' />)
+    const img = screen.getByRole('img', { name: 'June Okafor' })
+    expect(img).toHaveClass('rounded-full', 'object-cover')
+  })
+
+  it('mide 36×36 por defecto (tamaño base del .pen)', () => {
+    render(<Avatar src={SRC} alt='June Okafor' />)
+    const img = screen.getByRole('img', { name: 'June Okafor' })
+    expect(img).toHaveAttribute('width', '36')
+    expect(img).toHaveAttribute('height', '36')
+    expect(img).toHaveStyle({ width: '36px', height: '36px' })
+  })
+
+  it('acepta un size custom (28 en la meta de Post Card)', () => {
+    render(<Avatar src={SRC} alt='June Okafor' size={28} />)
+    const img = screen.getByRole('img', { name: 'June Okafor' })
+    expect(img).toHaveAttribute('width', '28')
+    expect(img).toHaveAttribute('height', '28')
+    expect(img).toHaveStyle({ width: '28px', height: '28px' })
+  })
+
+  it('sin outlined no lleva borde; con outlined añade el stroke crayon 1.5', () => {
+    const { rerender } = render(<Avatar src={SRC} alt='June Okafor' />)
+    let img = screen.getByRole('img', { name: 'June Okafor' })
+    expect(img).not.toHaveClass('border-crayon')
+
+    rerender(<Avatar src={SRC} alt='June Okafor' outlined />)
+    img = screen.getByRole('img', { name: 'June Okafor' })
+    expect(img).toHaveClass('border-[1.5px]', 'border-crayon')
+  })
+})

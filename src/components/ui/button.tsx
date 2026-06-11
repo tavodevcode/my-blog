@@ -1,0 +1,56 @@
+import type { ButtonHTMLAttributes } from 'react'
+
+// Fiel a EyXGJ (primary) / jMLFa (secondary) del frame Components (gd7Nc).
+// Estructura exacta en progress/explore_ui_core_components.md.
+
+export type ButtonVariant = 'primary' | 'secondary'
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant
+}
+
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  primary: 'bg-accent-primary text-text-inverse',
+  secondary: 'bg-surface-card text-text-primary',
+}
+
+// Trazos decorativos del efecto crayon: dos paths del .pen (viewBox 200×48)
+// que se estiran al tamaño del botón (preserveAspectRatio="none").
+function CrayonStrokes () {
+  return (
+    <svg
+      aria-hidden='true'
+      viewBox='0 0 200 48'
+      preserveAspectRatio='none'
+      className='pointer-events-none absolute inset-0 h-full w-full overflow-visible text-crayon'
+      fill='none'
+    >
+      <path
+        d='M26 3.5c44-2 99 1.5 146-0.5 16-0.8 25.5 9 25 21-0.5 12-8 21.5-24 20.8-45 2.7-101-1.3-145 0.7-15 0.8-25.5-8.5-24.8-21 0.6-12.5 8.8-20 22.8-21z'
+        stroke='currentColor'
+        strokeWidth={2}
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+      <path
+        d='M30 6c45-2 95 1 138-1m-136 37.5c48 3 96-1 138 1m25.5-26.5c1.3 5 0.8 13-3 19.5m-187-6c-1.5-4.5-1-13 3-19.5'
+        stroke='currentColor'
+        strokeWidth={1.2}
+        strokeLinecap='round'
+        opacity={0.25}
+      />
+    </svg>
+  )
+}
+
+export function Button ({ variant = 'primary', className = '', children, ...rest }: ButtonProps) {
+  return (
+    <button
+      className={`relative inline-flex items-center justify-center gap-2 rounded-full border border-text-primary px-6 py-3 font-body text-[15px] font-semibold shadow-crayon ${VARIANT_CLASSES[variant]} ${className}`.trim()}
+      {...rest}
+    >
+      {children}
+      <CrayonStrokes />
+    </button>
+  )
+}

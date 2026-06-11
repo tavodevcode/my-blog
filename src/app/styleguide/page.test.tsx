@@ -66,4 +66,25 @@ describe('/styleguide', () => {
     const heading = screen.getByRole('heading', { level: 1, name: 'Styleguide' })
     expect(heading).toHaveClass('font-heading')
   })
+
+  it('muestra la sección Componentes con Button (2 variantes), TagPill, Avatar y NavLink', () => {
+    render(<StyleguidePage />)
+    expect(screen.getByRole('heading', { level: 2, name: 'Componentes' })).toBeInTheDocument()
+    const list = screen.getByRole('list', { name: /core components/i })
+
+    // Button: ambas variantes del frame Components (EyXGJ / jMLFa)
+    expect(within(list).getByRole('button', { name: 'Start writing' })).toHaveClass('bg-accent-primary')
+    expect(within(list).getByRole('button', { name: 'Read more' })).toHaveClass('bg-surface-card')
+
+    // Tag Pill (n2Hj0)
+    expect(within(list).getByText('Design')).toHaveClass('bg-accent-secondary')
+
+    // Avatar (fT0hS): base 36 y meta 28
+    expect(within(list).getByRole('img', { name: 'Avatar 36px' })).toHaveAttribute('width', '36')
+    expect(within(list).getByRole('img', { name: 'Avatar 28px' })).toHaveAttribute('width', '28')
+
+    // Nav Link (Kfqg1 / tGju3): el activo lleva aria-current
+    expect(within(list).getByRole('link', { name: 'Stories' })).toHaveAttribute('aria-current', 'page')
+    expect(within(list).getByRole('link', { name: 'Topics' })).not.toHaveAttribute('aria-current')
+  })
 })

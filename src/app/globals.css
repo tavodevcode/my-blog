@@ -22,6 +22,18 @@
   --radius-lg: 8px;
   --radius-xl: 12px;
   --radius-full: 9999px;
+
+  /*
+   * Colores adicionales del frame Components (gd7Nc) NO tokenizados en el
+   * .pen (ver progress/explore_ui_core_components.md). No forman parte de
+   * los 16 tokens de la feature 1.
+   */
+  --color-crayon: #5b4636; /* trazos crayon de Button/TagPill y stroke de Avatar */
+  --color-crayon-shadow: #5b463652; /* sombra outer offset (2,3) de los botones */
+  --color-text-inverse: #ffffff; /* label del Button Primary */
+
+  /* Efecto crayon: sombra outer #5B463652 offset (2,3), sin blur */
+  --shadow-crayon: 2px 3px 0 var(--color-crayon-shadow);
 }
 
 /*
