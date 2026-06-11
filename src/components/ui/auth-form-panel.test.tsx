@@ -57,4 +57,31 @@ describe('AuthFormPanel', () => {
     expect(screen.getByText('gusblog')).toHaveClass('font-heading')
     expect(screen.getByText(/quiet terms/)).toHaveClass('font-caption')
   })
+
+  it('sin active ni googleLabel no renderiza toggle, divider ni botón Google (pantallas de reset)', () => {
+    render(
+      <AuthFormPanel heading='Reset your password' subheading='Un subtítulo'>
+        <form aria-label='Reset your password'>el formulario</form>
+      </AuthFormPanel>
+    )
+    expect(screen.queryByRole('navigation', { name: 'Authentication' })).toBeNull()
+    expect(screen.queryByText('or')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('renderiza el badge entre el logo y el heading, y la legal por props sustituye a los quiet terms', () => {
+    render(
+      <AuthFormPanel
+        heading='Check your inbox'
+        subheading='Un subtítulo'
+        badge={<span data-testid='mail-mark-badge'>el badge</span>}
+        legal={'Didn\'t get it? Check your spam folder.'}
+      >
+        <form aria-label='Resend reset email'>el formulario</form>
+      </AuthFormPanel>
+    )
+    expect(screen.getByTestId('mail-mark-badge')).toBeInTheDocument()
+    expect(screen.getByText(/Check your spam folder/)).toHaveClass('font-caption', 'text-text-muted')
+    expect(screen.queryByText(/quiet terms/)).toBeNull()
+  })
 })

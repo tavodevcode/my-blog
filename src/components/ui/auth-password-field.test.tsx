@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { LockKeyhole } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 import { AuthPasswordField } from './auth-password-field'
 
@@ -51,5 +52,22 @@ describe('AuthPasswordField', () => {
 
     renderField('new-password')
     expect(screen.getByLabelText('Password')).toHaveAttribute('name', 'new-password')
+  })
+
+  it('icono lock por defecto, configurable a lock-keyhole para el Repeat de /new-password', () => {
+    const first = renderField()
+    expect(first.container.querySelector('svg.lucide-lock')).not.toBeNull()
+    first.unmount()
+
+    const { container } = render(
+      <AuthPasswordField
+        id='repeat'
+        label='Repeat new password'
+        placeholder='Repeat new password'
+        autoComplete='new-password'
+        icon={LockKeyhole}
+      />
+    )
+    expect(container.querySelector('svg.lucide-lock-keyhole')).not.toBeNull()
   })
 })

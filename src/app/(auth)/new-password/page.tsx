@@ -1,0 +1,54 @@
+import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
+import { AuthFormPanel } from '@/components/ui/auth-form-panel'
+import { AuthIllustrationPanel } from '@/components/ui/auth-illustration-panel'
+import { NewPasswordForm } from '@/components/ui/new-password-form'
+import { RecoveryLinkExpired } from '@/components/ui/recovery-link-expired'
+import { createClient } from '@/lib/supabase/server'
+
+// Pantalla New Password, fiel al frame r4RbTx (1440×900). El link del correo
+// llega con ?code= (PKCE de @supabase/ssr): se delega a /auth/recovery, que
+// SÍ puede escribir las cookies del exchangeCodeForSession, y vuelve aquí
+// con la URL limpia. Sin sesión (visita directa, link caducado o ya usado)
+// se muestra el estado honesto con CTA a /reset-password; el legal cambia
+// porque "You'll stay signed in…" solo tiene sentido con el formulario.
+// Referencia visual: progress/design-refs/r4RbTx.jpeg.
+
+export const metadata: Metadata = {
+  title: 'Choose a new password — gusblog',
+  description: 'Almost there — choose a new password for your gusblog account.',
+}
+
+interface NewPasswordPageProps {
+  searchParams: Promise<{ code?: string }>
+}
+
+export default async function NewPasswordPage ({ searchParams }: NewPasswordPageProps) {
+  const params = await searchParams
+
+  if (typeof params.code === 'string' && params.code !== '') {
+    redirect(`/auth/recovery?code=${encodeURIComponent(params.code)}`)
+  }
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  const hasSession = user !== null
+
+  return (
+    <main className='flex min-h-dvh w-full'>
+      <AuthIllustrationPanel
+        quote='“A fresh key for an old door.”'
+        caption='— The gusblog field guide, page four'
+      />
+      <AuthFormPanel
+        heading='Choose a new password'
+        subheading='Almost there — make this one memorable.'
+        legal={hasSession
+          ? 'You\'ll stay signed in on this device after saving.'
+          : 'Reset links work once and expire after 24 hours.'}
+      >
+        {hasSession ? <NewPasswordForm /> : <RecoveryLinkExpired />}
+      </AuthFormPanel>
+    </main>
+  )
+}
