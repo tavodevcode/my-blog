@@ -1,0 +1,85 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { Avatar } from '@/components/ui/avatar'
+import { signOut } from '@/lib/actions/auth'
+
+// Avatar del Top Nav con sesión (componente wcsxw): en reposo es
+// visualmente idéntico al diseño (avatar 36 con stroke crayon), pero es un
+// botón con un menú accesible mínimo — único item "Sign out" que dispara la
+// Server Action. Extensión documentada en el explore de la f8: el diseño no
+// trae menú y el acceptance exige signout.
+
+export interface UserMenuProps {
+  name: string
+  avatarUrl: string | null
+}
+
+export function UserMenu ({ name, avatarUrl }: UserMenuProps) {
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    function onPointerDown (event: PointerEvent) {
+      const container = containerRef.current
+      if (container !== null && event.target instanceof Node && !container.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    function onKeyDown (event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  return (
+    <div ref={containerRef} className='relative'>
+      <button
+        type='button'
+        aria-label={`Account menu for ${name}`}
+        aria-haspopup='menu'
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className='flex rounded-full'
+      >
+        {avatarUrl !== null
+          ? <Avatar src={avatarUrl} alt={name} outlined />
+          : (
+            // Usuarios nuevos sin avatar (el trigger deja avatar_url null):
+            // monograma sobre accent-secondary con el mismo stroke crayon.
+            <span
+              aria-hidden='true'
+              className='flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-crayon bg-accent-secondary font-heading text-base font-bold text-text-primary'
+            >
+              {name.charAt(0).toUpperCase()}
+            </span>
+            )}
+      </button>
+      {open && (
+        <div
+          role='menu'
+          aria-label='Account'
+          className='absolute right-0 top-[calc(100%+8px)] z-10 min-w-36 rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-crayon'
+        >
+          <form action={signOut}>
+            <button
+              type='submit'
+              role='menuitem'
+              className='w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
+            >
+              Sign out
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  )
+}

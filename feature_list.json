@@ -117,7 +117,7 @@
         "E2E: signup con email único -> signout -> signin -> el nav muestra el avatar",
         "Verificación visual de ambas pantallas; ./init.sh verde y ./init.sh --full verde en el review"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 9,

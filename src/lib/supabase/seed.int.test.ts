@@ -5,16 +5,29 @@ import { createAnonClient } from './int-test-helpers'
 // Verifica los contenidos mínimos del seed (supabase/seed.sql) tal y como los
 // ve un visitante anónimo. Requiere el stack local arriba y `pnpm db:reset`.
 
+// Usernames deterministas de supabase/seed.sql. Las aserciones de profiles
+// se acotan a esta lista porque `pnpm e2e` crea usuarios reales sin avatar
+// (e2e+<ts>@test.local) y la suite debe seguir verde sin db:reset.
+const SEED_USERNAMES = [
+  'mayalinde',
+  'eliasvera',
+  'junokade',
+  'irisokafor',
+  'tomasrey',
+  'saralowe',
+]
+
 describe('seed: contenidos mínimos visibles para anon', () => {
   const anon = createAnonClient()
 
-  it('expone al menos 6 autores con username, nombre y avatar', async () => {
+  it('expone los 6 autores del seed con username, nombre y avatar', async () => {
     const { data, error } = await anon
       .from('profiles')
       .select('username, name, avatar_url')
+      .in('username', SEED_USERNAMES)
     expect(error).toBeNull()
     const profiles = data ?? []
-    expect(profiles.length).toBeGreaterThanOrEqual(6)
+    expect(profiles).toHaveLength(SEED_USERNAMES.length)
     for (const profile of profiles) {
       expect(profile.username).toBeTruthy()
       expect(profile.name).toBeTruthy()

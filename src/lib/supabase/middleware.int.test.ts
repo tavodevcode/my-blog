@@ -123,6 +123,36 @@ describe('updateSession (middleware @supabase/ssr)', () => {
     }
   })
 
+  it('sin sesión, las rutas protegidas redirigen a /signin (antes del 404)', async () => {
+    for (const path of ['/write', '/library', '/dashboard', '/settings', '/settings/profile']) {
+      const response = await updateSession(new NextRequest(`http://localhost:3000${path}`))
+      expect(response.status).toBe(307)
+      expect(response.headers.get('location')).toBe('http://localhost:3000/signin')
+    }
+  })
+
+  it('con sesión, una ruta protegida pasa sin redirección', async () => {
+    const jar = await signInJar('sara.lowe@gusblog.dev')
+    const response = await updateSession(requestWithCookies(jar, 'http://localhost:3000/write'))
+    expect(response.status).toBe(200)
+  })
+
+  it('con sesión, /signin y /signup redirigen a /', async () => {
+    const jar = await signInJar('sara.lowe@gusblog.dev')
+    for (const path of ['/signin', '/signup']) {
+      const response = await updateSession(requestWithCookies(jar, `http://localhost:3000${path}`))
+      expect(response.status).toBe(307)
+      expect(response.headers.get('location')).toBe('http://localhost:3000/')
+    }
+  })
+
+  it('sin sesión, /signin y /signup pasan limpios', async () => {
+    for (const path of ['/signin', '/signup']) {
+      const response = await updateSession(new NextRequest(`http://localhost:3000${path}`))
+      expect(response.status).toBe(200)
+    }
+  })
+
   it('refresca una sesión caducada y escribe la renovada en la respuesta', async () => {
     const jar = await signInJar('sara.lowe@gusblog.dev')
     const baseKey = findAuthBaseKey(jar)

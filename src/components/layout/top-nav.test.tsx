@@ -10,6 +10,11 @@ vi.mock('next/navigation', () => ({
   usePathname: usePathnameMock,
 }))
 
+// El UserMenu del nav importa la Server Action de signout; en jsdom se mockea.
+vi.mock('@/lib/actions/auth', () => ({
+  signOut: vi.fn(),
+}))
+
 const USER = { name: 'Margaret Finch', avatarUrl: '/images/generated-1781129325239.png' }
 
 describe('TopNav', () => {
@@ -100,6 +105,13 @@ describe('TopNav', () => {
     expect(avatar).toHaveClass('border-crayon')
     expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Get started' })).toBeNull()
+  })
+
+  it('con usuario: el avatar es un botón con menú accesible (Sign out, f8)', () => {
+    render(<TopNav user={USER} />)
+    const menuButton = screen.getByRole('button', { name: `Account menu for ${USER.name}` })
+    expect(menuButton).toHaveAttribute('aria-haspopup', 'menu')
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('dibuja la Nav Wavy Rule como SVG decorativo estirado al ancho', () => {

@@ -1,0 +1,58 @@
+import { render, screen } from '@testing-library/react'
+import { Mail } from 'lucide-react'
+import { describe, expect, it } from 'vitest'
+import { AuthTextField } from './auth-text-field'
+
+function renderField (overrides: Partial<Parameters<typeof AuthTextField>[0]> = {}) {
+  return render(
+    <AuthTextField
+      id='email'
+      name='email'
+      label='Email'
+      placeholder='you@example.com'
+      icon={Mail}
+      {...overrides}
+    />
+  )
+}
+
+describe('AuthTextField', () => {
+  it('asocia el label sr-only al input (accesible aunque invisible)', () => {
+    renderField()
+    const input = screen.getByLabelText('Email')
+    expect(input).toHaveAttribute('id', 'email')
+    expect(input).toHaveAttribute('name', 'email')
+    expect(input).toHaveAttribute('placeholder', 'you@example.com')
+    expect(screen.getByText('Email')).toHaveClass('sr-only')
+  })
+
+  it('por defecto es type text, opcional y con autocomplete sin definir', () => {
+    renderField()
+    const input = screen.getByLabelText('Email')
+    expect(input).toHaveAttribute('type', 'text')
+    expect(input).not.toBeRequired()
+    expect(input).not.toHaveAttribute('autocomplete')
+  })
+
+  it('acepta type, autoComplete y required del consumidor', () => {
+    renderField({ type: 'email', autoComplete: 'email', required: true })
+    const input = screen.getByLabelText('Email')
+    expect(input).toHaveAttribute('type', 'email')
+    expect(input).toHaveAttribute('autocomplete', 'email')
+    expect(input).toBeRequired()
+  })
+
+  it('el icono es decorativo y el campo respeta la geometry 360×46 del diseño', () => {
+    const { container } = renderField()
+    const icon = container.querySelector('svg.lucide-mail')
+    expect(icon).toHaveAttribute('aria-hidden', 'true')
+    expect(icon).toHaveClass('text-text-muted')
+    const wrapper = container.firstElementChild
+    expect(wrapper).toHaveClass('h-[46px]', 'w-[360px]', 'rounded-full', 'bg-text-inverse')
+  })
+
+  it('renderiza el slot trailing al final del campo', () => {
+    renderField({ trailing: <button type='button'>toggle</button> })
+    expect(screen.getByRole('button', { name: 'toggle' })).toBeInTheDocument()
+  })
+})

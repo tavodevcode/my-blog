@@ -3,7 +3,7 @@
 import { Feather, Search } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Avatar } from '@/components/ui/avatar'
+import { UserMenu } from '@/components/layout/user-menu'
 import { Button } from '@/components/ui/button'
 import { NavLink } from '@/components/ui/nav-link'
 
@@ -14,14 +14,15 @@ import { NavLink } from '@/components/ui/nav-link'
 
 export interface TopNavUser {
   name: string
-  avatarUrl: string
+  /** Los usuarios recién registrados no tienen avatar (trigger → null). */
+  avatarUrl: string | null
 }
 
 export interface TopNavProps {
   /**
-   * Usuario de la sesión. La f3 no implementa auth: el layout raíz pasa
-   * `null` (Sign in / Get started) y la feature 8 conectará Supabase Auth.
-   * Con usuario, el nav es el del diseño: Write + Avatar con stroke crayon.
+   * Usuario de la sesión (lo lee el layout (main) server-side desde la f8).
+   * Sin usuario: Sign in / Get started. Con usuario: Write + avatar con
+   * stroke crayon, que es un botón con menú accesible mínimo (Sign out).
    */
   user?: TopNavUser | null
   /**
@@ -166,7 +167,7 @@ export function TopNav ({ user = null, currentPath }: TopNavProps) {
           : (
             <>
               <Button href='/write'>Write</Button>
-              <Avatar src={user.avatarUrl} alt={user.name} outlined />
+              <UserMenu name={user.name} avatarUrl={user.avatarUrl} />
             </>
             )}
       </div>

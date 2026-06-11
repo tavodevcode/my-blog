@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test'
+
+// Auth (feature 8), contra pnpm dev + Supabase local. El signup crea
+// usuarios reales: email único por run para que la suite sea re-ejecutable.
+
+const E2E_PASSWORD = 'gusblog-e2e-2026'
+
+test('signup -> signout -> signin: el nav refleja la sesión en cada paso', async ({ page, isMobile }) => {
+  // Las pantallas auth y el nav desktop aún no son responsive a 390
+  // (llegan en la f21 con ksJo2/K06an): el flujo con clicks no es estable.
+  test.skip(isMobile, 'pantallas auth responsive llegan en la f21')
+
+  const email = `e2e+${Date.now()}@test.local`
+
+  // ── Signup ──
+  await page.goto('/signup')
+  await page.getByLabel('Name', { exact: true }).fill('E2E Tester')
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Create account' }).click()
+
+  // Autoconfirm local: aterriza en / ya con sesión (Write + avatar).
+  // exact: el Home tiene un CTA "Become a writer" que también contiene Write.
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('link', { name: 'Write', exact: true })).toBeVisible()
+  const accountMenu = page.getByRole('button', { name: 'Account menu for E2E Tester' })
+  await expect(accountMenu).toBeVisible()
+
+  // ── Signout (menú accesible del avatar) ──
+  await accountMenu.click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Write', exact: true })).toHaveCount(0)
+
+  // ── Signin con el mismo usuario ──
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click()
+  await expect(page).toHaveURL('/signin')
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+
+  await expect(page).toHaveURL('/')
+  await expect(accountMenu).toBeVisible()
+})
+
+test('credenciales malas muestran el error inline sin romper la pantalla', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'pantallas auth responsive llegan en la f21')
+
+  await page.goto('/signin')
+  await page.getByLabel('Email', { exact: true }).fill('nadie@test.local')
+  await page.getByLabel('Password', { exact: true }).fill('password-incorrecta')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+
+  // Scoped al form: el route announcer de Next también tiene role=alert.
+  await expect(
+    page.getByRole('form', { name: 'Sign in' }).getByRole('alert')
+  ).toContainText(/don't match our records/)
+  await expect(page).toHaveURL('/signin')
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
+})
+
+test('una ruta protegida sin sesión redirige a /signin', async ({ page }) => {
+  await page.goto('/write')
+  await expect(page).toHaveURL('/signin')
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
+})

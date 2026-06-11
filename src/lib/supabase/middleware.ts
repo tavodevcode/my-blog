@@ -4,10 +4,40 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config'
 import type { Database } from './database.types'
 
+// Rutas que exigen sesión (docs/architecture.md). Aunque algunas aún no
+// existan (f10/17/18/19), la redirección a /signin ocurre ANTES del 404.
+const PROTECTED_PREFIXES = ['/write', '/library', '/dashboard', '/settings'] as const
+
+// Con sesión, las pantallas de auth no aportan nada: vuelven a /.
+const AUTH_ROUTES = ['/signin', '/signup'] as const
+
+function isProtectedPath (pathname: string): boolean {
+  return PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  )
+}
+
+// Redirección que conserva las cookies de sesión ya escritas en la
+// respuesta del middleware (patrón oficial @supabase/ssr: al crear una
+// respuesta nueva hay que copiar las cookies de la original).
+function redirectKeepingCookies (
+  request: NextRequest,
+  supabaseResponse: NextResponse,
+  pathname: string
+): NextResponse {
+  const url = request.nextUrl.clone()
+  url.pathname = pathname
+  url.search = ''
+  const redirectResponse = NextResponse.redirect(url)
+  supabaseResponse.cookies.getAll().forEach((cookie) => {
+    redirectResponse.cookies.set(cookie)
+  })
+  return redirectResponse
+}
+
 // Refresca la sesión de Supabase en cada request (patrón oficial
-// @supabase/ssr para Next.js). NO protege rutas: las rutas públicas pasan
-// intactas (sin sesión no se escribe ninguna cookie) y la redirección de
-// rutas privadas a /signin llega con la feature auth_sign_in_up.
+// @supabase/ssr para Next.js) y protege las rutas privadas: sin sesión
+// redirigen a /signin; con sesión, /signin y /signup vuelven a /.
 export async function updateSession (request: NextRequest): Promise<NextResponse> {
   let supabaseResponse = NextResponse.next({ request })
 
@@ -31,7 +61,17 @@ export async function updateSession (request: NextRequest): Promise<NextResponse
   // dispara el refresh; el setAll de arriba escribe la sesión renovada
   // tanto en la request (para este render) como en la respuesta (cookies
   // del navegador).
-  await supabase.auth.getUser()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  const { pathname } = request.nextUrl
+
+  if (user === null && isProtectedPath(pathname)) {
+    return redirectKeepingCookies(request, supabaseResponse, '/signin')
+  }
+
+  if (user !== null && AUTH_ROUTES.some((route) => pathname === route)) {
+    return redirectKeepingCookies(request, supabaseResponse, '/')
+  }
 
   return supabaseResponse
 }
