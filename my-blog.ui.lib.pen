@@ -3549,7 +3549,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "./images/generated-1781140626268.png",
+                "url": "images/generated-1781140626268.png",
                 "mode": "fill"
               },
               "width": 116,
@@ -3806,7 +3806,8 @@
                   "fill": "$text-muted",
                   "content": "About",
                   "fontFamily": "$font-caption",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -3838,7 +3839,8 @@
                   "fill": "$text-muted",
                   "content": "Saved",
                   "fontFamily": "$font-caption",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -3919,7 +3921,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "./images/generated-1781140662736.png",
+                            "url": "images/generated-1781140662736.png",
                             "mode": "fill"
                           }
                         },
@@ -3962,7 +3964,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "./images/generated-1781140662700.png",
+                            "url": "images/generated-1781140662700.png",
                             "mode": "fill"
                           }
                         },
@@ -4014,7 +4016,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "./images/generated-1781140665306.png",
+                            "url": "images/generated-1781140665306.png",
                             "mode": "fill"
                           }
                         },
@@ -4054,7 +4056,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "./images/generated-1781140663987.png",
+                            "url": "images/generated-1781140663987.png",
                             "mode": "fill"
                           }
                         },
@@ -4318,7 +4320,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "./images/generated-1781140666323.png",
+                    "url": "images/generated-1781140666323.png",
                     "mode": "fill"
                   },
                   "cornerRadius": "$radius-lg",
@@ -4507,7 +4509,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "./images/generated-1781140858526.png",
+                "url": "images/generated-1781140858526.png",
                 "mode": "fill"
               },
               "cornerRadius": "$radius-xl",
@@ -5076,7 +5078,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "./images/generated-1781140858526.png",
+                "url": "images/generated-1781140858526.png",
                 "mode": "fill"
               },
               "cornerRadius": "$radius-xl",
@@ -5326,7 +5328,8 @@
                       "fill": "$text-muted",
                       "content": "Sign in",
                       "fontFamily": "$font-body",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -5791,7 +5794,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "./images/generated-1781141265594.png",
+                "url": "images/generated-1781141265594.png",
                 "mode": "fill"
               },
               "cornerRadius": "$radius-xl",
@@ -6094,7 +6097,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "./images/generated-1781141329710.png",
+                    "url": "images/generated-1781141329710.png",
                     "mode": "fill"
                   }
                 },
@@ -6319,7 +6322,8 @@
                   "fill": "$text-muted",
                   "content": "Latest",
                   "fontFamily": "$font-caption",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -6351,7 +6355,8 @@
                   "fill": "$text-muted",
                   "content": "Best of the month",
                   "fontFamily": "$font-caption",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -6425,7 +6430,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781141299484.png",
+                        "url": "images/generated-1781141299484.png",
                         "mode": "fill"
                       }
                     },
@@ -6457,7 +6462,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781141300965.png",
+                        "url": "images/generated-1781141300965.png",
                         "mode": "fill"
                       }
                     },
@@ -6489,7 +6494,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781141301066.png",
+                        "url": "images/generated-1781141301066.png",
                         "mode": "fill"
                       }
                     },
@@ -6530,7 +6535,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781141299630.png",
+                        "url": "images/generated-1781141299630.png",
                         "mode": "fill"
                       }
                     },
@@ -6562,7 +6567,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781141301034.png",
+                        "url": "images/generated-1781141301034.png",
                         "mode": "fill"
                       }
                     },
@@ -6594,7 +6599,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781141299397.png",
+                        "url": "images/generated-1781141299397.png",
                         "mode": "fill"
                       }
                     },
@@ -6812,7 +6817,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "./images/generated-1781140858526.png",
+                "url": "images/generated-1781140858526.png",
                 "mode": "fill"
               },
               "cornerRadius": "$radius-xl",
@@ -7423,7 +7428,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "./images/generated-1781140858526.png",
+                "url": "images/generated-1781140858526.png",
                 "mode": "fill"
               },
               "cornerRadius": "$radius-xl",
@@ -8411,7 +8416,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781142915642.png",
+                        "url": "images/generated-1781142915642.png",
                         "mode": "fill"
                       },
                       "width": 76,
@@ -8527,7 +8532,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781142913112.png",
+                        "url": "images/generated-1781142913112.png",
                         "mode": "fill"
                       },
                       "width": 76,
@@ -8652,7 +8657,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781142914642.png",
+                        "url": "images/generated-1781142914642.png",
                         "mode": "fill"
                       },
                       "width": 76,
@@ -8768,7 +8773,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781142915744.png",
+                        "url": "images/generated-1781142915744.png",
                         "mode": "fill"
                       },
                       "width": 76,
@@ -8884,7 +8889,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "./images/generated-1781142915392.png",
+                        "url": "images/generated-1781142915392.png",
                         "mode": "fill"
                       },
                       "width": 76,
@@ -9307,7 +9312,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "./images/generated-1781142970070.png",
+                "url": "images/generated-1781142970070.png",
                 "mode": "fill"
               },
               "cornerRadius": "$radius-xl",
@@ -10937,7 +10942,7 @@
                   "fill": {
                     "type": "image",
                     "enabled": true,
-                    "url": "./images/generated-1781143267902.png",
+                    "url": "images/generated-1781143267902.png",
                     "mode": "fill"
                   },
                   "cornerRadius": "$radius-xl",
@@ -11212,7 +11217,8 @@
                   "fill": "$text-muted",
                   "content": "Reading history",
                   "fontFamily": "$font-caption",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -11244,7 +11250,8 @@
                   "fill": "$text-muted",
                   "content": "Highlights",
                   "fontFamily": "$font-caption",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -12026,7 +12033,8 @@
                   "fill": "$text-muted",
                   "content": "Drafts (2)",
                   "fontFamily": "$font-caption",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -12058,7 +12066,8 @@
                   "fill": "$text-muted",
                   "content": "Archived",
                   "fontFamily": "$font-caption",
-                  "fontSize": 14
+                  "fontSize": 14,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -12629,7 +12638,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "./images/generated-1781140858526.png",
+                "url": "images/generated-1781140858526.png",
                 "mode": "fill"
               },
               "cornerRadius": "$radius-xl",
@@ -13291,7 +13300,7 @@
               "fill": {
                 "type": "image",
                 "enabled": true,
-                "url": "./images/generated-1781143385295.png",
+                "url": "images/generated-1781143385295.png",
                 "mode": "fill"
               },
               "cornerRadius": "$radius-xl",
@@ -13596,7 +13605,8 @@
                       "fill": "$text-secondary",
                       "content": "Account",
                       "fontFamily": "$font-body",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -13631,7 +13641,8 @@
                       "fill": "$text-secondary",
                       "content": "Notifications",
                       "fontFamily": "$font-body",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -13666,7 +13677,8 @@
                       "fill": "$text-secondary",
                       "content": "Newsletter",
                       "fontFamily": "$font-body",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -13701,7 +13713,8 @@
                       "fill": "$text-secondary",
                       "content": "Sign out",
                       "fontFamily": "$font-body",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -15331,7 +15344,8 @@
                   "fill": "$text-muted",
                   "content": "Popular",
                   "fontFamily": "$font-caption",
-                  "fontSize": 13
+                  "fontSize": 13,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -15363,7 +15377,8 @@
                   "fill": "$text-muted",
                   "content": "Following",
                   "fontFamily": "$font-caption",
-                  "fontSize": 13
+                  "fontSize": 13,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -16695,7 +16710,8 @@
                   "fill": "$text-muted",
                   "content": "About",
                   "fontFamily": "$font-caption",
-                  "fontSize": 13
+                  "fontSize": 13,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -16727,7 +16743,8 @@
                   "fill": "$text-muted",
                   "content": "Saved",
                   "fontFamily": "$font-caption",
-                  "fontSize": 13
+                  "fontSize": 13,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -20757,7 +20774,8 @@
                   "fill": "$text-muted",
                   "content": "History",
                   "fontFamily": "$font-caption",
-                  "fontSize": 13
+                  "fontSize": 13,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
@@ -20789,7 +20807,8 @@
                   "fill": "$text-muted",
                   "content": "Highlights",
                   "fontFamily": "$font-caption",
-                  "fontSize": 13
+                  "fontSize": 13,
+                  "fontWeight": "normal"
                 },
                 {
                   "type": "rectangle",
