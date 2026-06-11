@@ -19,7 +19,7 @@
         "Test unit: /styleguide renderiza un swatch por cada token de color",
         "./init.sh verde (incluye el check de cero hex fuera de globals.css)"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 2,
@@ -33,7 +33,7 @@
         "Los componentes aparecen en /styleguide y la comparación visual contra pencil get_screenshot(gd7Nc) queda registrada en progress/impl_ui_core_components.md",
         "Cero hex fuera de globals.css; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "id": 3,

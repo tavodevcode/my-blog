@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens — fuente de verdad: my-blog.ui.lib.pen (pencil get_variables).
+ * 16 tokens exactos, ver docs/design-map.md y progress/explore_design_tokens.md.
+ * Único archivo del repo donde se permiten literales hex de color.
+ */
+@theme {
+  /* Colores (9) */
+  --color-accent-primary: #d4916e;
+  --color-accent-secondary: #c4cfde;
+  --color-surface-primary: #f3ebe2;
+  --color-surface-card: #fbf6ef;
+  --color-surface-secondary: #c5beb6;
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #3d3d3d;
+  --color-text-muted: #6b6b6b;
+  --color-border-subtle: #c5beb6;
+
+  /* Radios (4) */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
 }
 
+/*
+ * Fuentes (3) — cargadas con next/font en src/app/layout.tsx.
+ * `inline` para que las utilidades resuelvan la variable de next/font
+ * definida en <html> (var() se resuelve donde se declara, no donde se usa).
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-playfair-display), serif;
+  --font-body: var(--font-inter), sans-serif;
+  --font-caption: var(--font-geist), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/*
+ * Fondo global: surface-primary + textura de papel en multiply
+ * (componente Paper Texture Swatch TaE0U del .pen).
+ */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-surface-primary);
+  background-image: url('/images/paper-grain.png');
+  background-blend-mode: multiply;
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
 }
