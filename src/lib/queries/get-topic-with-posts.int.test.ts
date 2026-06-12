@@ -26,6 +26,21 @@ describe('getTopicWithPosts', () => {
     ])
   })
 
+  it('cada post viaja con clapTotal real (f13: featured y orden Trending)', async () => {
+    const topic = await getTopicWithPosts(anon, 'poetry')
+    if (!topic) throw new Error('poetry no está en el seed')
+
+    const clapsBySlug = Object.fromEntries(
+      topic.posts.map((post) => [post.slug, post.clapTotal])
+    )
+    // Seed: 'esquinas' acumula 20 claps; el resto de poetry no tiene ninguno.
+    // Poetry no se toca en otros E2E (clapean el-rio-recuerda), exactitud segura.
+    expect(clapsBySlug.esquinas).toBe(20)
+    expect(clapsBySlug['sobre-el-ritmo']).toBe(0)
+    expect(clapsBySlug['la-ciudad-a-las-seis']).toBe(0)
+    expect(clapsBySlug['poemas-para-leer-de-pie']).toBe(0)
+  })
+
   it('los posts del topic mantienen el shape de listado (autor y topics)', async () => {
     const topic = await getTopicWithPosts(anon, 'fiction')
     if (!topic) throw new Error('fiction no está en el seed')

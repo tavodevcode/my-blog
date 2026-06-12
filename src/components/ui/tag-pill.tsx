@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { HTMLAttributes } from 'react'
 
 // Fiel a n2Hj0 del frame Components (gd7Nc): fill accent-secondary,
@@ -6,11 +7,15 @@ import type { HTMLAttributes } from 'react'
 // `tone='featured'` es la variante del Featured Card de Home (OCTnb):
 // mismo pill con fill accent-primary (mismo patrón de extensión que el
 // `href` del Button — sin duplicar el componente).
+// Con `href` el pill navega a su topic (f13: /topic/[slug]) conservando el
+// mismo trazo crayon; sobre cards con stretched-link, el caller lo eleva
+// con z-10 (link hermano, nunca anidado).
 
 export type TagPillTone = 'default' | 'featured'
 
-export interface TagPillProps extends HTMLAttributes<HTMLSpanElement> {
+export interface TagPillProps extends HTMLAttributes<HTMLElement> {
   tone?: TagPillTone
+  href?: string
 }
 
 const TONE_CLASSES: Record<TagPillTone, string> = {
@@ -18,28 +23,42 @@ const TONE_CLASSES: Record<TagPillTone, string> = {
   featured: 'bg-accent-primary',
 }
 
-export function TagPill ({ tone = 'default', className = '', children, ...rest }: TagPillProps) {
+function CrayonStroke () {
   return (
-    <span
-      className={`relative inline-flex items-center rounded-full ${TONE_CLASSES[tone]} px-3.5 py-[5px] font-caption text-xs font-medium text-text-primary ${className}`.trim()}
-      {...rest}
+    <svg
+      aria-hidden='true'
+      viewBox='0 0 100 26'
+      preserveAspectRatio='none'
+      className='pointer-events-none absolute inset-0 h-full w-full overflow-visible text-crayon'
+      fill='none'
     >
+      <path
+        d='M14 1.8c21-1 51 0.8 73-0.2 8-0.4 11.8 4.4 11.4 11.4-0.4 6.5-3.9 11.6-12.4 11.2-24 1.4-50-0.6-71 0.4-8 0.5-13.6-4.1-13.2-11.4 0.3-6.7 4.7-11 12.2-11.4z'
+        stroke='currentColor'
+        strokeWidth={1.2}
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+    </svg>
+  )
+}
+
+export function TagPill ({ tone = 'default', href, className = '', children, ...rest }: TagPillProps) {
+  const classes = `relative inline-flex items-center rounded-full ${TONE_CLASSES[tone]} px-3.5 py-[5px] font-caption text-xs font-medium text-text-primary ${className}`.trim()
+
+  if (href !== undefined) {
+    return (
+      <Link href={href} className={classes} {...rest}>
+        {children}
+        <CrayonStroke />
+      </Link>
+    )
+  }
+
+  return (
+    <span className={classes} {...rest}>
       {children}
-      <svg
-        aria-hidden='true'
-        viewBox='0 0 100 26'
-        preserveAspectRatio='none'
-        className='pointer-events-none absolute inset-0 h-full w-full overflow-visible text-crayon'
-        fill='none'
-      >
-        <path
-          d='M14 1.8c21-1 51 0.8 73-0.2 8-0.4 11.8 4.4 11.4 11.4-0.4 6.5-3.9 11.6-12.4 11.2-24 1.4-50-0.6-71 0.4-8 0.5-13.6-4.1-13.2-11.4 0.3-6.7 4.7-11 12.2-11.4z'
-          stroke='currentColor'
-          strokeWidth={1.2}
-          strokeLinecap='round'
-          strokeLinejoin='round'
-        />
-      </svg>
+      <CrayonStroke />
     </span>
   )
 }

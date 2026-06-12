@@ -45,10 +45,22 @@ describe('PostCard', () => {
 
   it('enlaza a /post/[slug] con el título como nombre accesible, sin links anidados', () => {
     render(<PostCard post={makePost()} />)
+    // Dos links hermanos desde la f13: el título (stretched, navega al post)
+    // y el TagPill (navega al topic). Nunca uno dentro del otro.
     const links = screen.getAllByRole('link')
-    expect(links).toHaveLength(1)
-    expect(links[0]).toHaveAccessibleName('The quiet craft of morning pages')
-    expect(links[0]).toHaveAttribute('href', '/post/the-quiet-craft-of-morning-pages')
+    expect(links).toHaveLength(2)
+    const titleLink = screen.getByRole('link', { name: 'The quiet craft of morning pages' })
+    expect(titleLink).toHaveAttribute('href', '/post/the-quiet-craft-of-morning-pages')
+    const pillLink = screen.getByRole('link', { name: 'Design' })
+    expect(titleLink.contains(pillLink)).toBe(false)
+    expect(pillLink.contains(titleLink)).toBe(false)
+  })
+
+  it('el TagPill enlaza a /topic/[slug] elevado con z-10 sobre el stretched link', () => {
+    render(<PostCard post={makePost()} />)
+    const pillLink = screen.getByRole('link', { name: 'Design' })
+    expect(pillLink).toHaveAttribute('href', '/topic/design')
+    expect(pillLink).toHaveClass('z-10', 'relative', 'bg-accent-secondary')
   })
 
   it('muestra la meta del diseño: autor + "Jun 4 · 2 min read" con avatar 28', () => {

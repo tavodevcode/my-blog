@@ -6,6 +6,8 @@ import { POST_SUMMARY_SELECT } from './post-summary'
 // al más antiguo. Slug inexistente devuelve null (la página responde
 // notFound()). Dos queries en vez de un embed anidado: el filtro
 // post_topics!inner mantiene el shape de post igual al del resto de listados.
+// Cada post viaja con `clapTotal` (suma en memoria, patrón getFeaturedPosts):
+// la Topic Page (f13) elige el featured y ordena el grid Trending por claps.
 export async function getTopicWithPosts (
   supabase: TypedSupabaseClient,
   slug: string
@@ -21,14 +23,20 @@ export async function getTopicWithPosts (
 
   const { data: posts, error: postsError } = await supabase
     .from('posts')
-    .select(`${POST_SUMMARY_SELECT}, post_topics!inner ()`)
+    .select(`${POST_SUMMARY_SELECT}, post_topics!inner (), claps (count)`)
     .eq('post_topics.topic_id', topic.id)
     .eq('status', 'published')
     .order('published_at', { ascending: false })
 
   if (postsError) throw new Error(`getTopicWithPosts: ${postsError.message}`)
 
-  return { ...topic, posts }
+  return {
+    ...topic,
+    posts: posts.map(({ claps, ...post }) => ({
+      ...post,
+      clapTotal: claps.reduce((total, clap) => total + clap.count, 0),
+    })),
+  }
 }
 
 export type TopicWithPosts = NonNullable<Awaited<ReturnType<typeof getTopicWithPosts>>>

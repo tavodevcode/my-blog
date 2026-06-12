@@ -61,7 +61,14 @@ export function PostCard ({ post, bookmarked = false }: PostCardProps) {
       </div>
 
       <div className='flex flex-col gap-2.5'>
-        {topic !== undefined && <TagPill className='self-start'>{topic.name}</TagPill>}
+        {/* Pill → /topic/[slug] (f13): link hermano elevado con z-10 sobre el
+            stretched-link del título — click en el pill va al topic, click en
+            el resto de la card va al post. Nunca links anidados. */}
+        {topic !== undefined && (
+          <TagPill href={`/topic/${topic.slug}`} className='z-10 self-start'>
+            {topic.name}
+          </TagPill>
+        )}
         <h3 className='font-heading text-2xl font-bold leading-[1.2] text-text-primary'>
           <Link href={`/post/${post.slug}`} className='after:absolute after:inset-0'>
             {post.title}

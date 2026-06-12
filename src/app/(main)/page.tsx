@@ -2,12 +2,9 @@ import { Feather, Mail, Sparkle, Sparkles } from 'lucide-react'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { Button } from '@/components/ui/button'
+import { FeaturedStoryCard } from '@/components/ui/featured-story-card'
 import { FeedGrid } from '@/components/ui/feed-grid'
 import { NewsletterForm } from '@/components/ui/newsletter-form'
-import { TagPill } from '@/components/ui/tag-pill'
-import { Avatar } from '@/components/ui/avatar'
-import { formatPostDate } from '@/lib/format-date'
-import { readingTimeLabel } from '@/lib/reading-time'
 import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
 import { getFeaturedPosts } from '@/lib/queries/get-featured-posts'
 import { getFeedPosts } from '@/lib/queries/get-feed-posts'
@@ -79,54 +76,12 @@ function Hero () {
   )
 }
 
+// La card vive en FeaturedStoryCard (extraída en la f13 para compartirla
+// con /topic/[slug]); aquí solo queda la section wrapper del frame Home.
 function FeaturedSection ({ post }: { post: FeaturedPost }) {
-  const topic = post.topics[0]
-  const reading = readingTimeLabel(post.content)
-  const meta = post.published_at === null
-    ? reading
-    : `${formatPostDate(post.published_at)} · ${reading}`
-
   return (
     <section aria-label='Featured story' className='px-[120px] pb-16 pt-6'>
-      <article className='flex overflow-hidden rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply shadow-featured'>
-        <div className='relative h-[414px] w-[560px] shrink-0 bg-surface-secondary'>
-          {post.cover_image !== null && (
-            <Image src={post.cover_image} alt='' fill sizes='560px' className='object-cover' />
-          )}
-        </div>
-
-        <div className='flex flex-1 flex-col justify-center gap-4 px-12 py-10'>
-          <div className='flex items-center gap-2.5'>
-            <TagPill tone='featured'>Featured</TagPill>
-            {topic !== undefined && <TagPill>{topic.name}</TagPill>}
-          </div>
-
-          <h2 className='font-heading text-4xl font-bold leading-[1.18] text-text-primary'>
-            {post.title}
-          </h2>
-
-          {post.excerpt !== null && (
-            <p className='font-body text-base leading-[1.6] text-text-secondary'>
-              {post.excerpt}
-            </p>
-          )}
-
-          <div className='flex items-center gap-2.5'>
-            {post.author.avatar_url !== null && (
-              <Avatar src={post.author.avatar_url} alt='' size={32} />
-            )}
-            <span className='font-caption text-[13px] font-medium text-text-primary'>
-              {post.author.name}
-            </span>
-            <span aria-hidden='true' className='h-[3px] w-[3px] rounded-full bg-text-muted' />
-            <span className='font-caption text-[13px] text-text-muted'>{meta}</span>
-          </div>
-
-          <div className='pt-2'>
-            <Button variant='secondary' href={`/post/${post.slug}`}>Read the story</Button>
-          </div>
-        </div>
-      </article>
+      <FeaturedStoryCard post={post} />
     </section>
   )
 }

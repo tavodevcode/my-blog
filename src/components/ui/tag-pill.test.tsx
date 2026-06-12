@@ -50,4 +50,18 @@ describe('TagPill', () => {
     expect(pill).toHaveClass('bg-accent-primary', 'rounded-full', 'text-text-primary')
     expect(pill).not.toHaveClass('bg-accent-secondary')
   })
+
+  it('sin href no es link: se renderiza como span sin rol de navegación', () => {
+    render(<TagPill>Design</TagPill>)
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByText('Design').tagName).toBe('SPAN')
+  })
+
+  it('con href navega al topic (f13) conservando las clases y el trazo crayon', () => {
+    render(<TagPill href='/topic/design'>Design</TagPill>)
+    const pill = screen.getByRole('link', { name: 'Design' })
+    expect(pill).toHaveAttribute('href', '/topic/design')
+    expect(pill).toHaveClass('bg-accent-secondary', 'rounded-full', 'font-caption', 'relative')
+    expect(pill.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+  })
 })

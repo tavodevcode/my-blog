@@ -103,15 +103,21 @@ describe('PostArticle', () => {
     }
   })
 
-  it('el foot muestra pills de TODOS los topics y ninguna es link', () => {
+  it('las pills del header y del foot enlazan a su topic (/topic/[slug], f13)', () => {
     renderArticle()
-    // Essays aparece dos veces: header (topic principal) + tag row del foot.
-    expect(screen.getAllByText('Essays')).toHaveLength(2)
-    expect(screen.getByText('Slow living')).toBeInTheDocument()
-    // Los únicos links del artículo son los del autor (f12): las pills
-    // siguen sin enlazar hasta la f13.
-    for (const link of screen.queryAllByRole('link')) {
-      expect(link).toHaveAttribute('href', '/author/martaellison')
+    // Essays aparece dos veces: header (topic principal) + tag row del foot,
+    // ambas como link a su topic.
+    const essaysPills = screen.getAllByRole('link', { name: 'Essays' })
+    expect(essaysPills).toHaveLength(2)
+    for (const pill of essaysPills) {
+      expect(pill).toHaveAttribute('href', '/topic/essays')
+    }
+    expect(screen.getByRole('link', { name: 'Slow living' })).toHaveAttribute(
+      'href', '/topic/slow-living'
+    )
+    // El resto de links del artículo siguen siendo los del autor (f12).
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.getAttribute('href')).toMatch(/^\/(topic\/|author\/martaellison$)/)
     }
   })
 

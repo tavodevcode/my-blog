@@ -188,7 +188,7 @@
         "Slug inexistente responde 404; E2E de navegación por tag",
         "Verificación visual contra G1iXn; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 14,

@@ -89,6 +89,12 @@ describe('Home (/)', () => {
       'href',
       '/post/lighthouse-keeper'
     )
+    // f13: el pill del topic enlaza a su topic; el pill "Featured" no es link.
+    expect(within(featured).getByRole('link', { name: 'Essays' })).toHaveAttribute(
+      'href',
+      '/topic/essays'
+    )
+    expect(within(featured).queryByRole('link', { name: 'Featured' })).toBeNull()
   })
 
   it('el feed muestra los posts de getFeedPosts (6 iniciales + Show more honesto)', async () => {

@@ -31,9 +31,12 @@ test('el artículo del seed muestra byline con año, cuerpo y More stories', asy
   await expect(
     page.getByRole('heading', { level: 2, name: 'More stories like this' })
   ).toBeVisible()
-  await expect(page.getByRole('link', { name: /Browse all essays/ })).toHaveAttribute(
-    'href', '/#latest'
-  )
+  // "Browse all {topic}" navega al topic real del post desde la f13
+  // (el-rio-recuerda pertenece a nature y essays; el orden del embed de
+  // PostgREST no está garantizado, de ahí la alternancia).
+  await expect(
+    page.getByRole('link', { name: /Browse all (nature|essays)/ })
+  ).toHaveAttribute('href', /^\/topic\/(nature|essays)$/)
 })
 
 test('un slug inexistente responde 404 vía notFound()', async ({ page }) => {

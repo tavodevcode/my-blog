@@ -67,7 +67,8 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
     <article className='flex flex-col items-center gap-10 pb-14 pt-14'>
       {/* Article Header dd4hL */}
       <header className='flex w-[720px] flex-col items-center gap-5'>
-        {topic !== undefined && <TagPill>{topic.name}</TagPill>}
+        {/* Pill del topic principal → /topic/[slug] (f13) */}
+        {topic !== undefined && <TagPill href={`/topic/${topic.slug}`}>{topic.name}</TagPill>}
 
         <h1 className='text-center font-heading text-5xl font-bold leading-[1.15] text-text-primary'>
           {post.title}
@@ -136,10 +137,12 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
       <footer className='flex w-[720px] flex-col gap-8 pt-2'>
         <hr className='w-full border-t border-border-subtle' />
 
-        {/* Tag Row: pills de todos los topics, sin link en la f7 (la f13 los enlaza) */}
+        {/* Tag Row: pills de todos los topics → /topic/[slug] (f13) */}
         <div className='flex items-center gap-2.5'>
           {post.topics.map((postTopic) => (
-            <TagPill key={postTopic.slug}>{postTopic.name}</TagPill>
+            <TagPill key={postTopic.slug} href={`/topic/${postTopic.slug}`}>
+              {postTopic.name}
+            </TagPill>
           ))}
         </div>
 

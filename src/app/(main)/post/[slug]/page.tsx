@@ -38,10 +38,18 @@ export async function generateMetadata ({ params }: PostPageProps): Promise<Meta
 // (los 3 del topic + el post actual ya están entre los más recientes).
 const FEED_CANDIDATES = 7
 
-function MoreStories ({ posts, bookmarkedPostIds }: {
+function MoreStories ({ posts, bookmarkedPostIds, topic }: {
   posts: PostCardPost[]
   bookmarkedPostIds: string[]
+  /** Primer topic del post: destino real de "Browse all" desde la f13. */
+  topic: { name: string, slug: string } | null
 }) {
+  // Copy del diseño ("Browse all essays" = "Browse all " + topic en
+  // minúscula); sin topic, fallback honesto al feed de la Home.
+  const browse = topic === null
+    ? { href: '/#latest', label: 'Browse all stories' }
+    : { href: `/topic/${topic.slug}`, label: `Browse all ${topic.name.toLowerCase()}` }
+
   return (
     <section
       aria-label='More stories like this'
@@ -51,12 +59,11 @@ function MoreStories ({ posts, bookmarkedPostIds }: {
         <h2 className='font-heading text-[30px] font-bold text-text-primary'>
           More stories like this
         </h2>
-        {/* /topic/[slug] llega en la f13; mientras, el link navega al feed */}
         <Link
-          href='/#latest'
+          href={browse.href}
           className='flex items-center gap-1.5 font-body text-[15px] font-medium text-accent-primary'
         >
-          Browse all essays
+          {browse.label}
           <ArrowRight aria-hidden='true' className='h-4 w-4' />
         </Link>
       </div>
@@ -101,7 +108,11 @@ export default async function PostPage ({ params }: PostPageProps) {
     <main className='flex flex-col'>
       <PostArticle post={post} engagement={{ postId: post.id, ...engagement }} />
       {related.length > 0 && (
-        <MoreStories posts={related} bookmarkedPostIds={bookmarkedPostIds} />
+        <MoreStories
+          posts={related}
+          bookmarkedPostIds={bookmarkedPostIds}
+          topic={firstTopic ?? null}
+        />
       )}
     </main>
   )
