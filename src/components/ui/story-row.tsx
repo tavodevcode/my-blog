@@ -1,0 +1,31 @@
+import { StoryRowMenu } from '@/components/ui/story-row-menu'
+import { TagPill } from '@/components/ui/tag-pill'
+import { writerStoryMeta } from '@/lib/story-meta'
+import type { WriterStory } from '@/lib/queries/get-writer-stories'
+
+// Fila de la Story List del Writer Dashboard (frame Vspox): padding [18,28],
+// texto fill (título Playfair 19/700 + meta Geist 12 muted con datos REALES,
+// ver story-meta), pill de estado (n2Hj0: Published accent-secondary, Draft
+// surface-secondary) y el menú ellipsis (client island). Server Component:
+// solo el menú es interactivo.
+
+export interface StoryRowProps {
+  story: WriterStory
+}
+
+export function StoryRow ({ story }: StoryRowProps) {
+  return (
+    <li className='flex items-center gap-4 px-7 py-[18px]'>
+      <div className='flex min-w-0 flex-1 flex-col gap-1'>
+        <h3 className='truncate font-heading text-[19px] font-bold leading-[1.3] text-text-primary'>
+          {story.title}
+        </h3>
+        <p className='font-caption text-xs text-text-muted'>{writerStoryMeta(story)}</p>
+      </div>
+      <TagPill tone={story.status === 'published' ? 'default' : 'muted'}>
+        {story.status === 'published' ? 'Published' : 'Draft'}
+      </TagPill>
+      <StoryRowMenu story={story} />
+    </li>
+  )
+}

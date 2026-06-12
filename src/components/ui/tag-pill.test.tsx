@@ -44,6 +44,13 @@ describe('TagPill', () => {
     expect(pill).toHaveClass('mt-2', 'bg-accent-secondary')
   })
 
+  it('tone="muted" usa fill surface-secondary (pill Draft del dashboard, Vspox)', () => {
+    render(<TagPill tone='muted'>Draft</TagPill>)
+    const pill = screen.getByText('Draft')
+    expect(pill).toHaveClass('bg-surface-secondary', 'rounded-full', 'text-text-primary')
+    expect(pill).not.toHaveClass('bg-accent-secondary')
+  })
+
   it('tone="featured" usa fill accent-primary (Featured Card de Home)', () => {
     render(<TagPill tone='featured'>Featured</TagPill>)
     const pill = screen.getByText('Featured')

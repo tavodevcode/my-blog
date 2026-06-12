@@ -249,7 +249,7 @@
         "Test de integración de las queries de stats; E2E de borrar un draft",
         "Verificación visual contra Vspox; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 19,

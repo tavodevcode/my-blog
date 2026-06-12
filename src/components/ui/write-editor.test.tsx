@@ -137,6 +137,50 @@ describe('WriteEditor', () => {
     expect(formData?.get('draftId')).toBe('draft-1')
   }, 15000)
 
+  it('con initialDraft precarga título, cuerpo, cover y tags, y el hidden draftId apunta al draft', async () => {
+    saveDraftMock.mockResolvedValue({
+      error: null,
+      draftId: 'draft-9',
+      savedAt: '2026-06-12T10:00:00.000Z',
+    })
+    const user = userEvent.setup()
+    render(
+      <WriteEditor
+        user={USER}
+        topics={TOPICS}
+        coverOptions={COVERS}
+        initialDraft={{
+          id: 'draft-9',
+          title: 'La panadería del búho',
+          body: 'El primer horneado es para los conductores.',
+          cover: '/images/generated-2.png',
+          topics: [TOPICS[1]],
+        }}
+      />
+    )
+
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('La panadería del búho')
+    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveValue(
+      'El primer horneado es para los conductores.'
+    )
+    expect(screen.getByRole('img', { name: 'Cover image' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove tag Food' })).toBeInTheDocument()
+
+    // Guardar SIN tocar nada actualiza el draft existente, no crea otro.
+    await user.click(screen.getByRole('button', { name: 'Save draft' }))
+    await screen.findByText(/Draft saved/)
+    const formData = saveDraftMock.mock.calls[0]?.[1]
+    expect(formData?.get('draftId')).toBe('draft-9')
+    expect(formData?.get('title')).toBe('La panadería del búho')
+    expect(formData?.getAll('topicIds')).toEqual([TOPICS[1].id])
+  }, 15000)
+
+  it('sin initialDraft el editor arranca vacío (flujo f10 intacto)', () => {
+    renderEditor()
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('')
+    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveValue('')
+  })
+
   it('el error de publicar se muestra inline con role alert (patrón f8)', async () => {
     publishPostMock.mockResolvedValue({
       error: 'Your story needs a title before publishing.',

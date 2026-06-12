@@ -4,14 +4,16 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { deriveExcerpt } from '@/lib/excerpt'
+import { deleteDraftRow } from '@/lib/actions/posts-core'
 import { slugify } from '@/lib/slugify'
 import { createClient } from '@/lib/supabase/server'
 import type { TypedSupabaseClient } from '@/lib/supabase/server'
 
-// Server Actions del editor /write (feature 10). Mismo patrón que las de
-// auth (f8): errores tipados que el formulario muestra inline vía
-// useActionState; nunca pantalla rota. RLS (f4) restringe insert/update al
-// dueño: aquí solo se valida forma y se resuelve el slug único.
+// Server Actions del editor /write (feature 10) y del dashboard (f18).
+// Mismo patrón que las de auth (f8): errores tipados que el formulario
+// muestra inline vía useActionState; nunca pantalla rota. RLS (f4)
+// restringe insert/update/delete al dueño: aquí solo se valida forma y se
+// resuelve el slug único.
 
 export interface EditorFormState {
   error: string | null
@@ -224,4 +226,26 @@ export async function publishPost (
   // por si alguna de esas rutas termina cacheada en producción.
   revalidatePath('/', 'layout')
   redirect(`/post/${slug}`)
+}
+
+export type DeleteDraftResult = { ok: true } | { ok: false, error: string }
+
+// Borrar un draft desde el dashboard (f18). El núcleo (posts-core) filtra
+// status='draft' y la RLS impide tocar posts ajenos: si nada se borró, el
+// error es honesto en vez de un éxito fantasma.
+export async function deleteDraft (postId: string): Promise<DeleteDraftResult> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user === null) redirect('/signin')
+
+  try {
+    const deleted = await deleteDraftRow(supabase, postId)
+    if (!deleted) {
+      return { ok: false, error: 'Only your own drafts can be deleted.' }
+    }
+    revalidatePath('/dashboard')
+    return { ok: true }
+  } catch {
+    return { ok: false, error: 'We couldn\'t delete your draft right now. Try again in a moment.' }
+  }
 }

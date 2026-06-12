@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatSavedLabel } from './saved-date'
+import { formatEditedLabel, formatSavedLabel, relativeDayLabel } from './saved-date'
 
 // `now` fijo: los tramos relativos no dependen del día en que corra la suite.
 const NOW = new Date('2026-06-12T10:00:00Z')
@@ -31,5 +31,23 @@ describe('formatSavedLabel', () => {
 
   it('una fecha futura (reloj desincronizado) no rompe: "Saved today"', () => {
     expect(formatSavedLabel('2026-06-13T10:00:00Z', NOW)).toBe('Saved today')
+  })
+})
+
+describe('relativeDayLabel', () => {
+  it('expone el núcleo relativo sin prefijo, con el mismo corte por días UTC', () => {
+    expect(relativeDayLabel('2026-06-12T01:00:00Z', NOW)).toBe('today')
+    expect(relativeDayLabel('2026-06-11T23:00:00Z', NOW)).toBe('yesterday')
+    expect(relativeDayLabel('2026-06-08T10:00:00Z', NOW)).toBe('4 days ago')
+    expect(relativeDayLabel('2026-06-01T10:00:00Z', NOW)).toBe('last week')
+    expect(relativeDayLabel('2026-05-20T10:00:00Z', NOW)).toBe('May 20')
+  })
+})
+
+describe('formatEditedLabel', () => {
+  it('prefija "edited" para la meta de drafts del dashboard (frame Vspox)', () => {
+    expect(formatEditedLabel('2026-06-12T09:00:00Z', NOW)).toBe('edited today')
+    expect(formatEditedLabel('2026-06-11T22:00:00Z', NOW)).toBe('edited yesterday')
+    expect(formatEditedLabel('2026-05-25T10:00:00Z', NOW)).toBe('edited May 25')
   })
 })

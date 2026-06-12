@@ -1,9 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { readingTimeLabel, readingTimeMinutes } from './reading-time'
+import { readingTimeLabel, readingTimeMinutes, wordCount } from './reading-time'
 
 function words (count: number): string {
   return Array.from({ length: count }, (_, i) => `palabra${i}`).join(' ')
 }
+
+describe('wordCount', () => {
+  it('cuenta palabras separadas por cualquier whitespace', () => {
+    expect(wordCount('uno dos  tres\ncuatro\t cinco')).toBe(5)
+    expect(wordCount(words(412))).toBe(412)
+  })
+
+  it('contenido vacío o solo whitespace son 0 palabras', () => {
+    expect(wordCount('')).toBe(0)
+    expect(wordCount('   \n\n  ')).toBe(0)
+  })
+})
 
 describe('readingTimeMinutes', () => {
   it('devuelve 1 minuto para un texto de hasta 220 palabras', () => {

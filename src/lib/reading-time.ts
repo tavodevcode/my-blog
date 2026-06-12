@@ -5,9 +5,14 @@
 
 const WORDS_PER_MINUTE = 220
 
+// Palabras del cuerpo (whitespace-separated). También la usan el sidebar
+// del editor (f10) y la meta de drafts del dashboard (f18): "412 words".
+export function wordCount (content: string): number {
+  return content.split(/\s+/).filter(Boolean).length
+}
+
 export function readingTimeMinutes (content: string): number {
-  const words = content.split(/\s+/).filter(Boolean).length
-  return Math.max(1, Math.round(words / WORDS_PER_MINUTE))
+  return Math.max(1, Math.round(wordCount(content) / WORDS_PER_MINUTE))
 }
 
 // Etiqueta tal cual la muestra el diseño: "6 min read".

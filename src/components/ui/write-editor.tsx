@@ -25,10 +25,23 @@ export interface WriteEditorUser {
   avatarUrl: string | null
 }
 
+// Draft existente precargado por /write?draft= (f18, "Edit draft" del
+// dashboard): el editor arranca con sus valores y el hidden draftId apunta
+// a él desde el primer render, así Save draft/Publish actualizan en vez de
+// crear un post nuevo.
+export interface WriteEditorInitialDraft {
+  id: string
+  title: string
+  body: string
+  cover: string | null
+  topics: Topic[]
+}
+
 export interface WriteEditorProps {
   user: WriteEditorUser
   topics: Topic[]
   coverOptions: string[]
+  initialDraft?: WriteEditorInitialDraft
 }
 
 const INITIAL_STATE: EditorFormState = { error: null, draftId: null, savedAt: null }
@@ -72,17 +85,17 @@ function SettingsLabel ({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function WriteEditor ({ user, topics, coverOptions }: WriteEditorProps) {
+export function WriteEditor ({ user, topics, coverOptions, initialDraft }: WriteEditorProps) {
   const [saveState, saveAction, savePending] = useActionState(saveDraft, INITIAL_STATE)
   const [publishState, publishAction, publishPending] = useActionState(publishPost, INITIAL_STATE)
 
   // Título y cuerpo CONTROLADOS a propósito: al completar una form action,
   // React 19 resetea los campos no controlados y "Save draft" vaciaría el
   // editor. Controlados, el texto sobrevive al guardado y a los errores.
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const [cover, setCover] = useState<string | null>(null)
-  const [selectedTopics, setSelectedTopics] = useState<Topic[]>([])
+  const [title, setTitle] = useState(initialDraft?.title ?? '')
+  const [body, setBody] = useState(initialDraft?.body ?? '')
+  const [cover, setCover] = useState<string | null>(initialDraft?.cover ?? null)
+  const [selectedTopics, setSelectedTopics] = useState<Topic[]>(initialDraft?.topics ?? [])
 
   const pending = savePending || publishPending
   const error = publishState.error ?? saveState.error
@@ -90,7 +103,7 @@ export function WriteEditor ({ user, topics, coverOptions }: WriteEditorProps) {
 
   return (
     <form action={publishAction} aria-label='Write a story' className='flex min-h-dvh flex-col'>
-      <input type='hidden' name='draftId' value={saveState.draftId ?? ''} />
+      <input type='hidden' name='draftId' value={saveState.draftId ?? initialDraft?.id ?? ''} />
       <input type='hidden' name='cover' value={cover ?? ''} />
       {selectedTopics.map((topic) => (
         <input key={topic.id} type='hidden' name='topicIds' value={topic.id} />

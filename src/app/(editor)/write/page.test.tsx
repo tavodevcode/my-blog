@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getDraftForEdit } from '@/lib/queries/get-draft-for-edit'
 import { getSessionProfile } from '@/lib/queries/get-session-profile'
 import { getTopics } from '@/lib/queries/get-topics'
+import type { DraftForEdit } from '@/lib/queries/get-draft-for-edit'
 import type { SessionProfile } from '@/lib/queries/get-session-profile'
 import WritePage from './page'
 
@@ -16,6 +18,9 @@ vi.mock('@/lib/queries/get-session-profile', () => ({
 }))
 vi.mock('@/lib/queries/get-topics', () => ({
   getTopics: vi.fn(),
+}))
+vi.mock('@/lib/queries/get-draft-for-edit', () => ({
+  getDraftForEdit: vi.fn(),
 }))
 const { readdirMock } = vi.hoisted(() => ({
   readdirMock: vi.fn(async () => [
@@ -35,13 +40,17 @@ vi.mock('@/lib/actions/posts', () => ({
   publishPost: vi.fn(),
 }))
 
-const { redirectMock } = vi.hoisted(() => ({
+const { redirectMock, notFoundMock } = vi.hoisted(() => ({
   redirectMock: vi.fn((destination: string) => {
     throw new Error(`redirect:${destination}`)
+  }),
+  notFoundMock: vi.fn(() => {
+    throw new Error('NEXT_NOT_FOUND')
   }),
 }))
 vi.mock('next/navigation', () => ({
   redirect: redirectMock,
+  notFound: notFoundMock,
 }))
 
 const PROFILE: SessionProfile = {
@@ -51,6 +60,10 @@ const PROFILE: SessionProfile = {
   avatar_url: '/images/generated-1781140626268.png',
 }
 
+function pageProps (params: { draft?: string } = {}) {
+  return { searchParams: Promise.resolve(params) }
+}
+
 describe('/write (page)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -58,7 +71,7 @@ describe('/write (page)', () => {
 
   it('sin sesión redirige a /signin (cinturón además del middleware f8)', async () => {
     vi.mocked(getSessionProfile).mockResolvedValue(null)
-    await expect(WritePage()).rejects.toThrow('redirect:/signin')
+    await expect(WritePage(pageProps())).rejects.toThrow('redirect:/signin')
     expect(redirectMock).toHaveBeenCalledWith('/signin')
   })
 
@@ -68,7 +81,7 @@ describe('/write (page)', () => {
       { id: '00000000-0000-4000-a000-000000000002', name: 'Essays', slug: 'essays', description: 'x' },
     ])
 
-    render(await WritePage())
+    render(await WritePage(pageProps()))
 
     expect(screen.getByRole('form', { name: 'Write a story' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Maya Linde' })).toBeInTheDocument()
@@ -79,5 +92,33 @@ describe('/write (page)', () => {
     await user.click(screen.getByRole('button', { name: /Add a cover image/ }))
     expect(screen.getAllByRole('button', { name: /^Use cover generated-/ })).toHaveLength(2)
     expect(screen.queryByRole('button', { name: /paper-grain/ })).toBeNull()
+  })
+
+  it('con ?draft= precarga el draft propio en el editor (f18: Edit draft)', async () => {
+    vi.mocked(getSessionProfile).mockResolvedValue(PROFILE)
+    vi.mocked(getTopics).mockResolvedValue([])
+    vi.mocked(getDraftForEdit).mockResolvedValue({
+      id: '00000000-0000-4000-a000-000000000009',
+      title: 'Borrador reabierto',
+      content: 'El texto guardado del borrador.',
+      cover_image: null,
+      topics: [],
+    } as DraftForEdit)
+
+    render(await WritePage(pageProps({ draft: '00000000-0000-4000-a000-000000000009' })))
+
+    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Borrador reabierto')
+    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveValue(
+      'El texto guardado del borrador.'
+    )
+  })
+
+  it('con ?draft= inválido (ajeno, published o inexistente) responde notFound', async () => {
+    vi.mocked(getSessionProfile).mockResolvedValue(PROFILE)
+    vi.mocked(getTopics).mockResolvedValue([])
+    vi.mocked(getDraftForEdit).mockResolvedValue(null)
+
+    await expect(WritePage(pageProps({ draft: 'ajeno' }))).rejects.toThrow('NEXT_NOT_FOUND')
+    expect(notFoundMock).toHaveBeenCalled()
   })
 })

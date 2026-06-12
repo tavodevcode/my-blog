@@ -245,7 +245,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_my_bookmark_counts: {
+        Args: never
+        Returns: {
+          bookmark_count: number
+          post_id: string
+        }[]
+      }
     }
     Enums: {
       post_status: 'draft' | 'published'

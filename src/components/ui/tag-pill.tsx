@@ -6,12 +6,13 @@ import type { HTMLAttributes } from 'react'
 // Estructura exacta en progress/explore_ui_core_components.md.
 // `tone='featured'` es la variante del Featured Card de Home (OCTnb):
 // mismo pill con fill accent-primary (mismo patrón de extensión que el
-// `href` del Button — sin duplicar el componente).
+// `href` del Button — sin duplicar el componente). `tone='muted'` es el
+// pill "Draft" del Writer Dashboard (Vspox): fill surface-secondary.
 // Con `href` el pill navega a su topic (f13: /topic/[slug]) conservando el
 // mismo trazo crayon; sobre cards con stretched-link, el caller lo eleva
 // con z-10 (link hermano, nunca anidado).
 
-export type TagPillTone = 'default' | 'featured'
+export type TagPillTone = 'default' | 'featured' | 'muted'
 
 export interface TagPillProps extends HTMLAttributes<HTMLElement> {
   tone?: TagPillTone
@@ -21,6 +22,7 @@ export interface TagPillProps extends HTMLAttributes<HTMLElement> {
 const TONE_CLASSES: Record<TagPillTone, string> = {
   default: 'bg-accent-secondary',
   featured: 'bg-accent-primary',
+  muted: 'bg-surface-secondary',
 }
 
 function CrayonStroke () {
