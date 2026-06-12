@@ -1,0 +1,110 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getSettingsProfile } from '@/lib/queries/get-settings-profile'
+import type { SettingsProfile } from '@/lib/queries/get-settings-profile'
+import SettingsPage, { metadata } from './page'
+
+// Server Component: se mockea la capa de datos (patrón del test de /write)
+// más el listado de ilustraciones del filesystem y el redirect de Next.
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: vi.fn(async () => ({})),
+}))
+vi.mock('@/lib/queries/get-settings-profile', () => ({
+  getSettingsProfile: vi.fn(),
+}))
+const { readdirMock } = vi.hoisted(() => ({
+  readdirMock: vi.fn(async () => [
+    'generated-1781129325239.png',
+    'generated-1781129667390.png',
+    'paper-grain.png',
+  ]),
+}))
+vi.mock('node:fs/promises', () => ({
+  readdir: readdirMock,
+  default: { readdir: readdirMock },
+}))
+// Las server actions no se ejecutan aquí, pero los forms y el menú importan
+// next/cache vía lib/actions/{settings,auth}: se aíslan.
+vi.mock('@/lib/actions/settings', () => ({
+  updateProfile: vi.fn(),
+  changePassword: vi.fn(),
+}))
+vi.mock('@/lib/actions/auth', () => ({
+  signOut: vi.fn(),
+}))
+
+const { redirectMock } = vi.hoisted(() => ({
+  redirectMock: vi.fn((destination: string) => {
+    throw new Error(`redirect:${destination}`)
+  }),
+}))
+vi.mock('next/navigation', () => ({
+  redirect: redirectMock,
+}))
+
+const PROFILE: SettingsProfile = {
+  id: '00000000-0000-4000-a000-000000000001',
+  username: 'june-okafor',
+  name: 'June Okafor',
+  bio: 'Editor by day, eraser by night.',
+  avatar_url: '/images/generated-1781129325239.png',
+  email: 'june@example.com',
+}
+
+function pageProps (params: { section?: string } = {}) {
+  return { searchParams: Promise.resolve(params) }
+}
+
+describe('/settings (page)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getSettingsProfile).mockResolvedValue(PROFILE)
+  })
+
+  it('sin sesión redirige a /signin (cinturón además del middleware f8)', async () => {
+    vi.mocked(getSettingsProfile).mockResolvedValue(null)
+    await expect(SettingsPage(pageProps())).rejects.toThrow('redirect:/signin')
+    expect(redirectMock).toHaveBeenCalledWith('/signin')
+  })
+
+  it('por defecto renderiza header, menú con Profile activo y el form Public profile', async () => {
+    render(await SettingsPage(pageProps()))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
+    expect(screen.getByText('Your corner, your rules.')).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Settings sections' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('form', { name: 'Public profile' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Display name')).toHaveValue('June Okafor')
+    expect(screen.getByLabelText('Email')).toBeDisabled()
+    expect(screen.queryByRole('form', { name: 'Account' })).toBeNull()
+  })
+
+  it('?section=account renderiza el form de password con Account activo', async () => {
+    render(await SettingsPage(pageProps({ section: 'account' })))
+
+    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('form', { name: 'Account' })).toBeInTheDocument()
+    expect(screen.getByLabelText('New password')).toBeInTheDocument()
+    expect(screen.queryByRole('form', { name: 'Public profile' })).toBeNull()
+  })
+
+  it('el selector de avatar ofrece solo las ilustraciones generated-*', async () => {
+    const user = userEvent.setup()
+    render(await SettingsPage(pageProps()))
+
+    await user.click(screen.getByRole('button', { name: 'Change photo' }))
+    expect(screen.getAllByRole('button', { name: /^Use portrait generated-/ })).toHaveLength(2)
+    expect(screen.queryByRole('button', { name: /paper-grain/ })).toBeNull()
+  })
+
+  it('una sección desconocida cae en Profile (sin secciones fantasma)', async () => {
+    render(await SettingsPage(pageProps({ section: 'notifications' })))
+    expect(screen.getByRole('form', { name: 'Public profile' })).toBeInTheDocument()
+  })
+
+  it('expone el metadata del documento', () => {
+    expect(metadata.title).toBe('Settings — gusblog')
+  })
+})

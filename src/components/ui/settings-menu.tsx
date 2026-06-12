@@ -1,0 +1,68 @@
+import { Bell, KeyRound, LogOut, Mail, UserRound, type LucideIcon } from 'lucide-react'
+import Link from 'next/link'
+import { signOut } from '@/lib/actions/auth'
+import type { SettingsSection } from '@/lib/settings-section'
+
+// Settings Menu del frame VgRWr (B5fgE, w260): ítem [12,16] radius-lg gap 12
+// con icono lucide 17 + label Inter 15. Activo: fill accent-secondary,
+// icono+texto text-primary 600; inactivos: icono muted, texto secondary.
+// Profile y Account son links reales por ?section= (patrón tabs f18);
+// Notifications y Newsletter quedan presentacionales muted (sin feature
+// detrás, sin links muertos — decisión 1 del explore); Sign out dispara la
+// Server Action real de la f8.
+
+export interface SettingsMenuProps {
+  active: SettingsSection
+}
+
+const ITEM_CLASSES = 'flex items-center gap-3 rounded-lg px-4 py-3'
+
+interface SectionLinkProps {
+  href: string
+  label: string
+  icon: LucideIcon
+  active: boolean
+}
+
+function SectionLink ({ href, label, icon: Icon, active }: SectionLinkProps) {
+  if (active) {
+    return (
+      <Link href={href} aria-current='page' className={`${ITEM_CLASSES} bg-accent-secondary`}>
+        <Icon aria-hidden='true' className='h-[17px] w-[17px] text-text-primary' />
+        <span className='font-body text-[15px] font-semibold text-text-primary'>{label}</span>
+      </Link>
+    )
+  }
+  return (
+    <Link href={href} className={ITEM_CLASSES}>
+      <Icon aria-hidden='true' className='h-[17px] w-[17px] text-text-muted' />
+      <span className='font-body text-[15px] text-text-secondary'>{label}</span>
+    </Link>
+  )
+}
+
+function PresentationalItem ({ label, icon: Icon }: { label: string, icon: LucideIcon }) {
+  return (
+    <div className={ITEM_CLASSES}>
+      <Icon aria-hidden='true' className='h-[17px] w-[17px] text-text-muted' />
+      <span className='font-body text-[15px] text-text-secondary'>{label}</span>
+    </div>
+  )
+}
+
+export function SettingsMenu ({ active }: SettingsMenuProps) {
+  return (
+    <nav aria-label='Settings sections' className='flex w-[260px] shrink-0 flex-col gap-1'>
+      <SectionLink href='/settings' label='Profile' icon={UserRound} active={active === 'profile'} />
+      <SectionLink href='/settings?section=account' label='Account' icon={KeyRound} active={active === 'account'} />
+      <PresentationalItem label='Notifications' icon={Bell} />
+      <PresentationalItem label='Newsletter' icon={Mail} />
+      <form action={signOut}>
+        <button type='submit' className={`${ITEM_CLASSES} w-full text-left`}>
+          <LogOut aria-hidden='true' className='h-[17px] w-[17px] text-text-muted' />
+          <span className='font-body text-[15px] text-text-secondary'>Sign out</span>
+        </button>
+      </form>
+    </nav>
+  )
+}

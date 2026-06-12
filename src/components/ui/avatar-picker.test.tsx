@@ -1,0 +1,66 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { AvatarPicker } from './avatar-picker'
+
+const OPTIONS = [
+  '/images/generated-1781129325239.png',
+  '/images/generated-1781129667390.png',
+]
+
+describe('AvatarPicker', () => {
+  it('con avatar muestra el retrato actual con stroke crayon', () => {
+    render(
+      <AvatarPicker options={OPTIONS} value={OPTIONS[0]} onChange={vi.fn()} name='June Okafor' />
+    )
+    expect(screen.getByRole('img', { name: 'June Okafor' })).toHaveClass('border-crayon')
+  })
+
+  it('sin avatar muestra el monograma (usuarios nuevos, avatar_url null)', () => {
+    render(<AvatarPicker options={OPTIONS} value={null} onChange={vi.fn()} name='Nova Reyes' />)
+    expect(screen.queryByRole('img')).toBeNull()
+    expect(screen.getByText('N')).toBeInTheDocument()
+  })
+
+  it('muestra la copy honesta de galería (aquí no hay upload)', () => {
+    render(<AvatarPicker options={OPTIONS} value={null} onChange={vi.fn()} name='June' />)
+    expect(
+      screen.getByText('Pick an illustrated portrait from the gusblog gallery.')
+    ).toBeInTheDocument()
+  })
+
+  it('Change photo abre el selector y elegir un retrato llama onChange y cierra', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    render(<AvatarPicker options={OPTIONS} value={null} onChange={onChange} name='June' />)
+
+    const trigger = screen.getByRole('button', { name: 'Change photo' })
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(screen.queryByRole('dialog')).toBeNull()
+
+    await user.click(trigger)
+    const dialog = screen.getByRole('dialog', { name: 'Choose a profile photo' })
+    expect(dialog).toBeInTheDocument()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Use portrait generated-1781129667390.png' })
+    )
+    expect(onChange).toHaveBeenCalledWith('/images/generated-1781129667390.png')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('el retrato ya elegido queda marcado con aria-pressed en el selector', async () => {
+    const user = userEvent.setup()
+    render(
+      <AvatarPicker options={OPTIONS} value={OPTIONS[1]} onChange={vi.fn()} name='June' />
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Change photo' }))
+    expect(
+      screen.getByRole('button', { name: 'Use portrait generated-1781129667390.png' })
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      screen.getByRole('button', { name: 'Use portrait generated-1781129325239.png' })
+    ).toHaveAttribute('aria-pressed', 'false')
+  })
+})
