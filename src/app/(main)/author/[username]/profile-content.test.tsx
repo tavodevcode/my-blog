@@ -1,0 +1,79 @@
+import { render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getAuthorPosts } from '@/lib/queries/get-author-posts'
+import { getAuthorStats } from '@/lib/queries/get-author-stats'
+import type { Author } from '@/lib/queries/get-author-by-username'
+import { AuthorProfileContent } from './profile-content'
+
+// AuthorProfileContent es el Server Component pesado que la page streamea
+// dentro de <Suspense> (f20): se mockea la capa de datos (patrón del test
+// de TopicContent) y se renderiza el árbol ya resuelto con `await`.
+vi.mock('@/lib/supabase/server', () => ({
+  createClient: vi.fn(async () => ({})),
+}))
+vi.mock('@/lib/queries/get-author-posts', () => ({
+  getAuthorPosts: vi.fn(),
+}))
+vi.mock('@/lib/queries/get-author-stats', () => ({
+  getAuthorStats: vi.fn(),
+}))
+vi.mock('@/lib/queries/get-bookmarked-post-ids', () => ({
+  getBookmarkedPostIds: vi.fn(async () => []),
+}))
+// Las cards montan BookmarkButton (client island de la f11): mock de acciones.
+vi.mock('@/lib/actions/engagement', () => ({
+  clapPost: vi.fn(),
+  toggleBookmark: vi.fn(),
+}))
+
+type AuthorPost = Awaited<ReturnType<typeof getAuthorPosts>>[number]
+
+const AUTHOR = {
+  id: '00000000-0000-4000-a000-000000000001',
+  username: 'mayalinde',
+  name: 'Maya Linde',
+  bio: 'Escribe despacio.',
+  avatar_url: '/images/generated-1781140626268.png',
+  created_at: '2025-11-02T09:00:00Z',
+} as Author
+
+function makeAuthorPost (n: number): AuthorPost {
+  return {
+    id: `00000000-0000-4000-a000-00000000000${n}`,
+    title: `Historia ${n}`,
+    slug: `historia-${n}`,
+    excerpt: `Excerpt de la historia ${n}`,
+    content: 'palabra '.repeat(200),
+    cover_image: null,
+    published_at: `2026-05-${String(10 + n)}T09:00:00Z`,
+    author: {
+      username: 'mayalinde',
+      name: 'Maya Linde',
+      avatar_url: null,
+    },
+    topics: [{ name: 'Poetry', slug: 'poetry' }],
+  } as AuthorPost
+}
+
+describe('AuthorProfileContent (/author/[username])', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getAuthorPosts).mockResolvedValue([makeAuthorPost(1), makeAuthorPost(2)])
+    vi.mocked(getAuthorStats).mockResolvedValue({ stories: 2, claps: 20 })
+  })
+
+  it('renderiza header (nombre, bio, stats), stories y about card del autor', async () => {
+    render(await AuthorProfileContent({ author: AUTHOR }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Maya Linde' })).toBeInTheDocument()
+    expect(screen.getByText('Escribe despacio.')).toBeInTheDocument()
+    expect(screen.getByText(/2 stories/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Historia 1' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Historia 2' })).toBeInTheDocument()
+    // WRITES ABOUT con los topics distinct de sus posts (el link "Poetry"
+    // aparece también como pill en cada card: se validan todos).
+    expect(screen.getByText('WRITES ABOUT')).toBeInTheDocument()
+    for (const link of screen.getAllByRole('link', { name: 'Poetry' })) {
+      expect(link).toHaveAttribute('href', '/topic/poetry')
+    }
+  })
+})

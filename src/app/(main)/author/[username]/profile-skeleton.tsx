@@ -1,0 +1,33 @@
+import { PostCardSkeleton } from '@/components/ui/post-card-skeleton'
+import { Skeleton } from '@/components/ui/skeleton'
+
+// Skeleton de /author/[username] (LOADING — SKELETON de R13FeO) con la
+// geometría real de la página (f12): header centrado (avatar 116, nombre,
+// bio w520, stats) + grid de stories 2 col + about card 332 a la derecha.
+// Es el fallback del <Suspense> de la page — NO un loading.tsx de segmento:
+// un loading.tsx haría flush con HTTP 200 antes de que el notFound() del
+// username inexistente pudiera responder un 404 honesto (f20).
+
+export function AuthorProfileSkeleton () {
+  return (
+    <main aria-busy='true'>
+      <p role='status' className='sr-only'>Loading author profile…</p>
+
+      <div className='flex flex-col items-center gap-[18px] px-[120px] pb-10 pt-14'>
+        <Skeleton className='h-[116px] w-[116px] rounded-full' />
+        <Skeleton className='h-10 w-[320px] rounded-md' />
+        <Skeleton className='h-4 w-[520px] rounded-md' />
+        <Skeleton className='h-3.5 w-[180px] rounded-md' />
+      </div>
+
+      <div className='flex items-start gap-12 px-[120px] pb-[72px] pt-10'>
+        <div className='grid flex-1 grid-cols-2 gap-x-10 gap-y-12'>
+          {Array.from({ length: 4 }, (_, i) => (
+            <PostCardSkeleton key={i} />
+          ))}
+        </div>
+        <Skeleton className='h-[280px] w-[332px] shrink-0 rounded-xl' />
+      </div>
+    </main>
+  )
+}

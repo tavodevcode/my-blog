@@ -1,0 +1,50 @@
+import { AuthorAboutCard } from '@/components/ui/author-about-card'
+import { AuthorProfileHeader } from '@/components/ui/author-profile-header'
+import { AuthorProfileTabs } from '@/components/ui/author-profile-tabs'
+import { AuthorStoriesGrid } from '@/components/ui/author-stories-grid'
+import { getAuthorPosts } from '@/lib/queries/get-author-posts'
+import { getAuthorStats } from '@/lib/queries/get-author-stats'
+import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
+import { createClient } from '@/lib/supabase/server'
+import type { Author } from '@/lib/queries/get-author-by-username'
+
+// Contenido pesado de /author/[username] (f12): se streamea dentro del
+// <Suspense> de la page (fallback: AuthorProfileSkeleton, f20). El autor
+// llega ya resuelto desde la page — su existencia se comprobó antes del
+// primer flush para que el 404 sea un HTTP 404 real.
+
+export async function AuthorProfileContent ({ author }: { author: Author }) {
+  const supabase = await createClient()
+  const [posts, stats] = await Promise.all([
+    getAuthorPosts(supabase, author.id),
+    getAuthorStats(supabase, author.id),
+  ])
+  // Batch único por los posts del autor (f11): el bookmark de cada card.
+  const bookmarkedPostIds = await getBookmarkedPostIds(
+    supabase,
+    posts.map((post) => post.id)
+  )
+
+  // WRITES ABOUT: topics distinct de sus posts published, en orden de
+  // aparición (post más reciente primero).
+  const topics = [
+    ...new Map(
+      posts.flatMap((post) => post.topics).map((topic) => [topic.slug, topic])
+    ).values(),
+  ]
+
+  return (
+    <main>
+      <AuthorProfileHeader author={author} stats={stats} />
+      <div className='px-[120px]'>
+        <AuthorProfileTabs />
+      </div>
+      <div className='flex items-start gap-12 px-[120px] pb-[72px] pt-10'>
+        <div className='flex-1'>
+          <AuthorStoriesGrid posts={posts} bookmarkedPostIds={bookmarkedPostIds} />
+        </div>
+        <AuthorAboutCard name={author.name} joinedAt={author.created_at} topics={topics} />
+      </div>
+    </main>
+  )
+}
