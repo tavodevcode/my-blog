@@ -213,7 +213,7 @@
         "Cada card de autor enlaza a /author/[username]",
         "Verificación visual contra J27HlC; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 16,

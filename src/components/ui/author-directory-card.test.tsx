@@ -1,0 +1,58 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+
+import { AuthorDirectoryCard } from './author-directory-card'
+
+const AUTHOR = {
+  username: 'mayalinde',
+  name: 'Maya Linde',
+  avatar_url: '/images/generated-1781140626268.png',
+  bio: 'Ensayista. Escribo sobre ríos, mapas y la memoria de los lugares.',
+  stories: 4,
+  claps: 12,
+}
+
+describe('AuthorDirectoryCard', () => {
+  it('la card navega al perfil del autor vía el link estirado del nombre', () => {
+    render(<AuthorDirectoryCard author={AUTHOR} />)
+    const link = screen.getByRole('link', { name: 'Maya Linde' })
+    expect(link).toHaveAttribute('href', '/author/mayalinde')
+    // Stretched link: la card entera es clicable (patrón f14).
+    expect(link).toHaveClass('after:absolute', 'after:inset-0')
+  })
+
+  it('muestra la bio con line-clamp de 2 líneas', () => {
+    render(<AuthorDirectoryCard author={AUTHOR} />)
+    expect(screen.getByText(AUTHOR.bio)).toHaveClass('line-clamp-2')
+  })
+
+  it('sin bio no renderiza párrafo huérfano', () => {
+    render(<AuthorDirectoryCard author={{ ...AUTHOR, bio: null }} />)
+    expect(screen.queryByText(AUTHOR.bio)).toBeNull()
+    expect(screen.getByRole('link', { name: 'Maya Linde' })).toBeInTheDocument()
+  })
+
+  it('muestra los stats reales "N stories · N claps" con plural correcto', () => {
+    render(<AuthorDirectoryCard author={AUTHOR} />)
+    expect(screen.getByText('4 stories · 12 claps')).toBeInTheDocument()
+  })
+
+  it('usa singular para un único story y un único clap', () => {
+    render(<AuthorDirectoryCard author={{ ...AUTHOR, stories: 1, claps: 1 }} />)
+    expect(screen.getByText('1 story · 1 clap')).toBeInTheDocument()
+  })
+
+  it('el Follow es un disabled honesto por encima del link (z-10)', () => {
+    render(<AuthorDirectoryCard author={AUTHOR} />)
+    const follow = screen.getByRole('button', { name: 'Follow' })
+    expect(follow).toBeDisabled()
+    expect(follow).toHaveAttribute('title', 'Following authors is not available yet')
+    expect(follow).toHaveClass('z-10')
+  })
+
+  it('sin avatar no rompe: placeholder decorativo en su lugar', () => {
+    render(<AuthorDirectoryCard author={{ ...AUTHOR, avatar_url: null }} />)
+    expect(screen.queryByRole('img')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Maya Linde' })).toBeInTheDocument()
+  })
+})

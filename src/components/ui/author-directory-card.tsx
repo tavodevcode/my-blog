@@ -1,0 +1,78 @@
+import Link from 'next/link'
+import { Avatar } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+
+// Author Card del Authors Directory (J27HlC): surface-card + grain,
+// radius-xl, sombra featured, padding [32,28], gap 10, centrada: avatar 76
+// con stroke crayon 1.5, nombre Playfair 22/700, bio Inter 13 lh 1.5
+// (line-clamp 2), stats Geist 12 muted REALES "N stories · N claps"
+// (consistentes con el perfil, f12; sin followers fake) y Follow secondary
+// 95×42 disabled honesto. La card entera navega a /author/[username] vía
+// stretched link del nombre; el Follow disabled queda encima con z-10 y no
+// roba la navegación (patrón del Author Result de /search, f14).
+
+export interface AuthorDirectoryCardProps {
+  author: {
+    username: string
+    name: string
+    avatar_url: string | null
+    bio: string | null
+    /** Posts published del autor (conteo real de getAuthorsDirectory). */
+    stories: number
+    /** Claps recibidos sobre sus posts published. */
+    claps: number
+  }
+}
+
+const AVATAR_SIZE = 76
+
+function countLabel (count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
+export function AuthorDirectoryCard ({ author }: AuthorDirectoryCardProps) {
+  return (
+    <article className='relative flex flex-col items-center gap-2.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-7 py-8 text-center shadow-featured'>
+      {author.avatar_url !== null
+        ? (
+          <Avatar
+            src={author.avatar_url}
+            alt=''
+            size={AVATAR_SIZE}
+            className='border-[1.5px] border-crayon'
+          />
+          )
+        : (
+          <span
+            aria-hidden='true'
+            className='h-[76px] w-[76px] rounded-full border-[1.5px] border-crayon bg-surface-secondary'
+          />
+          )}
+
+      <h2 className='font-heading text-[22px] font-bold leading-[1.2] text-text-primary'>
+        <Link href={`/author/${author.username}`} className='after:absolute after:inset-0'>
+          {author.name}
+        </Link>
+      </h2>
+
+      {author.bio !== null && (
+        <p className='line-clamp-2 font-body text-[13px] leading-[1.5] text-text-secondary'>
+          {author.bio}
+        </p>
+      )}
+
+      <p className='font-caption text-xs text-text-muted'>
+        {countLabel(author.stories, 'story', 'stories')} · {countLabel(author.claps, 'clap', 'claps')}
+      </p>
+
+      <Button
+        variant='secondary'
+        disabled
+        title='Following authors is not available yet'
+        className='z-10 mt-1 h-[42px] w-[95px]'
+      >
+        Follow
+      </Button>
+    </article>
+  )
+}
