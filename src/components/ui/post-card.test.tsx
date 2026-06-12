@@ -93,6 +93,12 @@ describe('PostCard', () => {
     expect(screen.getByText('2 min read')).toBeInTheDocument()
   })
 
+  it('la prop meta sustituye "fecha · min read" (cards de Your Library, f17)', () => {
+    render(<PostCard post={makePost()} meta='Saved 2 days ago' />)
+    expect(screen.getByText('Saved 2 days ago')).toHaveClass('text-text-muted')
+    expect(screen.queryByText('Jun 4 · 2 min read')).toBeNull()
+  })
+
   it('la fila Meta lleva el bookmark discreto (18px, ml-auto) sin guardar por defecto', () => {
     const { container } = render(<PostCard post={makePost()} />)
     const bookmark = screen.getByRole('button', {

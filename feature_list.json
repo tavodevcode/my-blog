@@ -236,7 +236,7 @@
         "E2E: bookmark desde un artículo -> aparece en /library",
         "Verificación visual contra N5LvLh; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 18,

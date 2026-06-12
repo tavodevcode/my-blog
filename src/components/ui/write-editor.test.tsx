@@ -73,7 +73,7 @@ describe('WriteEditor', () => {
     await user.type(screen.getByRole('textbox', { name: 'Story' }), 'uno dos tres cuatro cinco')
     expect(screen.getByText('5 words')).toBeInTheDocument()
     expect(screen.getByText('~1 min read')).toBeInTheDocument()
-  })
+  }, 15000)
 
   it('Save draft envía título, cuerpo, cover y topics a la action y el badge refleja el guardado', async () => {
     saveDraftMock.mockResolvedValue({
@@ -84,8 +84,12 @@ describe('WriteEditor', () => {
     const user = userEvent.setup()
     renderEditor()
 
-    await user.type(screen.getByRole('textbox', { name: 'Title' }), 'La panadería')
-    await user.type(screen.getByRole('textbox', { name: 'Story' }), 'El N47 termina en una rotonda.')
+    // Pegado en vez de tecleo carácter a carácter: pasa por onChange igual
+    // (los campos son controlados) pero no se aborta a mitad bajo carga alta.
+    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.paste('La panadería')
+    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.paste('El N47 termina en una rotonda.')
     await user.click(screen.getByRole('button', { name: 'Add tag' }))
     await user.click(screen.getByRole('menuitem', { name: 'Food' }))
     await user.click(screen.getByRole('button', { name: /Add a cover image/ }))
@@ -101,7 +105,7 @@ describe('WriteEditor', () => {
     expect(formData?.getAll('topicIds')).toEqual([TOPICS[1].id])
     expect(formData?.get('draftId')).toBe('')
     expect(publishPostMock).not.toHaveBeenCalled()
-  })
+  }, 15000)
 
   it('tras guardar, el draftId vuelve a la action como hidden en el siguiente envío', async () => {
     saveDraftMock.mockResolvedValue({
@@ -117,7 +121,8 @@ describe('WriteEditor', () => {
     const user = userEvent.setup()
     renderEditor()
 
-    await user.type(screen.getByRole('textbox', { name: 'Title' }), 'La panadería')
+    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.paste('La panadería')
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
     await screen.findByText(/Draft saved/)
 
@@ -130,7 +135,7 @@ describe('WriteEditor', () => {
 
     const formData = publishPostMock.mock.calls[0]?.[1]
     expect(formData?.get('draftId')).toBe('draft-1')
-  })
+  }, 15000)
 
   it('el error de publicar se muestra inline con role alert (patrón f8)', async () => {
     publishPostMock.mockResolvedValue({

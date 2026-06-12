@@ -34,14 +34,19 @@ export interface PostCardProps {
   post: PostCardPost
   /** Estado inicial del bookmark del usuario (false para anon). */
   bookmarked?: boolean
+  /**
+   * Meta alternativa a "Jun 4 · 6 min read": Your Library (f17) muestra
+   * "Saved 2 days ago" en su lugar. Extensión por prop, no otra card.
+   */
+  meta?: string
 }
 
-export function PostCard ({ post, bookmarked = false }: PostCardProps) {
+export function PostCard ({ post, bookmarked = false, meta: metaOverride }: PostCardProps) {
   const topic = post.topics[0]
   const reading = readingTimeLabel(post.content)
-  const meta = post.published_at === null
+  const meta = metaOverride ?? (post.published_at === null
     ? reading
-    : `${formatPostDate(post.published_at)} · ${reading}`
+    : `${formatPostDate(post.published_at)} · ${reading}`)
 
   return (
     // La card entera navega a /post/[slug] vía el stretched link del título
