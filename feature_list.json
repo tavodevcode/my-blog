@@ -224,7 +224,7 @@
         "Página estática fiel al frame, con About activo en el nav (squiggle)",
         "Verificación visual contra m30S7a; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 17,
