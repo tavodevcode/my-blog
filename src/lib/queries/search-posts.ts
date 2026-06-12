@@ -1,5 +1,6 @@
 import type { TypedSupabaseClient } from '@/lib/supabase/server'
 
+import { toIlikePattern } from './ilike-pattern'
 import { POST_SUMMARY_SELECT } from './post-summary'
 
 // Búsqueda case-insensitive (ilike) por título o excerpt, solo sobre posts
@@ -20,13 +21,3 @@ export async function searchPosts (supabase: TypedSupabaseClient, query: string)
 }
 
 export type SearchPost = Awaited<ReturnType<typeof searchPosts>>[number]
-
-// La gramática de .or() de PostgREST reserva coma, paréntesis, comillas y
-// backslash: se sustituyen por espacios para que un input arbitrario del
-// usuario nunca rompa el filtro (degrada la búsqueda, no la seguridad:
-// PostgREST parametriza los valores).
-function toIlikePattern (raw: string): string | null {
-  const term = raw.replace(/[,()"\\]/g, ' ').replace(/\s+/g, ' ').trim()
-  if (!term) return null
-  return `%${term}%`
-}

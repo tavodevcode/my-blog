@@ -1,0 +1,65 @@
+import Link from 'next/link'
+import { Avatar } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+
+// Author Result de /search (LA8cn): card 560, surface-card + grain,
+// radius-xl, sombra featured, padding [16,20], gap 14: avatar 48 con stroke
+// crayon 1.5 + nombre Playfair 18/700 + tagline Geist 12 muted REAL
+// ("Wrote N stories" published) + Follow secondary disabled honesto (mismo
+// patrón que el header del perfil, f12: no hay backend de follows). La card
+// entera navega a /author/[username] vía stretched link del nombre; el
+// Follow disabled queda encima con z-10 y no roba la navegación.
+
+export interface AuthorResultCardProps {
+  author: {
+    username: string
+    name: string
+    avatar_url: string | null
+    /** Posts published del autor (conteo real de searchAuthors). */
+    stories: number
+  }
+}
+
+const AVATAR_SIZE = 48
+
+export function AuthorResultCard ({ author }: AuthorResultCardProps) {
+  const tagline = `Wrote ${author.stories} ${author.stories === 1 ? 'story' : 'stories'}`
+
+  return (
+    <article className='relative flex w-[560px] items-center gap-3.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-5 py-4 shadow-featured'>
+      {author.avatar_url !== null
+        ? (
+          <Avatar
+            src={author.avatar_url}
+            alt=''
+            size={AVATAR_SIZE}
+            className='shrink-0 border-[1.5px] border-crayon'
+          />
+          )
+        : (
+          <span
+            aria-hidden='true'
+            className='h-12 w-12 shrink-0 rounded-full border-[1.5px] border-crayon bg-surface-secondary'
+          />
+          )}
+
+      <div className='flex min-w-0 flex-1 flex-col gap-1'>
+        <h3 className='font-heading text-lg font-bold leading-[1.2] text-text-primary'>
+          <Link href={`/author/${author.username}`} className='after:absolute after:inset-0'>
+            {author.name}
+          </Link>
+        </h3>
+        <p className='font-caption text-xs text-text-muted'>{tagline}</p>
+      </div>
+
+      <Button
+        variant='secondary'
+        disabled
+        title='Following authors is not available yet'
+        className='z-10 shrink-0'
+      >
+        Follow
+      </Button>
+    </article>
+  )
+}

@@ -201,7 +201,7 @@
         "El icono search del nav lleva a la búsqueda; E2E de búsqueda con y sin resultados",
         "Verificación visual de ambos estados; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 15,

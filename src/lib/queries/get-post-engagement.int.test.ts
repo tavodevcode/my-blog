@@ -10,9 +10,12 @@ import {
 import { getPostEngagement } from './get-post-engagement'
 
 // Usa 'la-libreria-de-los-martes' (8 claps de mayalinde en el seed) y un
-// usuario desechable propio: ni e2e ni los otros archivos int mutan este
-// post, así que los asserts relativos no flaquean y la suite corre sin
-// db:reset después de pnpm e2e.
+// usuario desechable propio: los e2e no mutan este post, así que los asserts
+// relativos no flaquean y la suite corre sin db:reset después de pnpm e2e.
+// OJO: otros archivos int SÍ leen los claps de todos los posts (p. ej.
+// get-featured-posts lee el ranking completo); por eso la suite int corre
+// con fileParallelism: false (vitest.int.config.ts) — los +2 claps de aquí
+// no pueden colarse en mitad de una doble lectura de otro archivo.
 
 const POST_SLUG = 'la-libreria-de-los-martes'
 
