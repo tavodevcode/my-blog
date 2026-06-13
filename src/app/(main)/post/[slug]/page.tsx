@@ -53,10 +53,10 @@ function MoreStories ({ posts, bookmarkedPostIds, topic }: {
   return (
     <section
       aria-label='More stories like this'
-      className='flex flex-col gap-8 bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-[120px] pb-24 pt-10'
+      className='flex flex-col gap-8 bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-[120px] pb-24 pt-10 max-md:gap-6 max-md:px-4 max-md:pb-12 max-md:pt-8'
     >
-      <div className='flex items-center justify-between'>
-        <h2 className='font-heading text-[30px] font-bold text-text-primary'>
+      <div className='flex items-center justify-between max-md:flex-col max-md:items-start max-md:gap-2'>
+        <h2 className='font-heading text-[30px] font-bold text-text-primary max-md:text-2xl'>
           More stories like this
         </h2>
         <Link
@@ -68,7 +68,8 @@ function MoreStories ({ posts, bookmarkedPostIds, topic }: {
         </Link>
       </div>
 
-      <div className='grid grid-cols-3 gap-10'>
+      {/* 1 columna <768px (f21), como el M Feed de la Home */}
+      <div className='grid grid-cols-3 gap-10 max-md:grid-cols-1 max-md:gap-8'>
         {posts.map((post) => (
           <PostCard
             key={post.slug}

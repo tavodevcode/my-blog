@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SessionProfile } from '@/lib/queries/get-session-profile'
 import MainLayout from './layout'
@@ -44,28 +44,49 @@ describe('(main) layout', () => {
     getSessionProfileMock.mockReset()
   })
 
-  it('compone TopNav + children + Footer', async () => {
+  it('compone TopNav + MobileNav + children + Footer + TabBar (f21)', async () => {
     getSessionProfileMock.mockResolvedValue(null)
     await renderLayout(<p>contenido de la página</p>)
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Mobile' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Mobile tabs' })).toBeInTheDocument()
     expect(screen.getByText('contenido de la página')).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+  })
+
+  it('el chrome desktop (TopNav, Footer) es solo ≥768px y el mobile solo <768px', async () => {
+    getSessionProfileMock.mockResolvedValue(null)
+    await renderLayout(<p>contenido</p>)
+    expect(screen.getByRole('navigation', { name: 'Main' }).parentElement)
+      .toHaveClass('max-md:hidden')
+    expect(screen.getByRole('contentinfo').parentElement).toHaveClass('max-md:hidden')
+    expect(screen.getByRole('navigation', { name: 'Mobile' })).toHaveClass('md:hidden')
+    expect(screen.getByRole('navigation', { name: 'Mobile tabs' })).toHaveClass('md:hidden')
   })
 
   it('sin sesión: el nav muestra Sign in / Get started y no Write', async () => {
     getSessionProfileMock.mockResolvedValue(null)
     await renderLayout(<p>contenido</p>)
-    expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Get started' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Write' })).toBeNull()
+    // Scoped al TopNav: el MobileNav tiene su propio link "Sign in" (icono).
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: 'Sign in' })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: 'Get started' })).toBeInTheDocument()
+    expect(within(nav).queryByRole('link', { name: 'Write' })).toBeNull()
   })
 
-  it('con sesión: el nav muestra Write y el avatar con menú del usuario', async () => {
+  it('con sesión: TopNav y MobileNav muestran el avatar con menú del usuario', async () => {
     getSessionProfileMock.mockResolvedValue(PROFILE)
     await renderLayout(<p>contenido</p>)
-    expect(screen.getByRole('link', { name: 'Write' })).toHaveAttribute('href', '/write')
-    expect(screen.getByRole('button', { name: `Account menu for ${PROFILE.name}` })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: PROFILE.name })).toHaveClass('border-crayon')
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    expect(within(nav).getByRole('link', { name: 'Write' })).toHaveAttribute('href', '/write')
+    // Un UserMenu por nav (desktop 36 + mobile 30): cada viewport ve el suyo.
+    const accountMenus = screen.getAllByRole('button', {
+      name: `Account menu for ${PROFILE.name}`,
+    })
+    expect(accountMenus).toHaveLength(2)
+    for (const avatar of screen.getAllByRole('img', { name: PROFILE.name })) {
+      expect(avatar).toHaveClass('border-crayon')
+    }
     expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull()
   })
 })

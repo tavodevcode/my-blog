@@ -10,6 +10,7 @@ import { PostCard } from '@/components/ui/post-card'
 // progress/explore_home_feed.md: sin paginación en la f6 — el botón expande
 // client-side los posts YA cargados por la page (de 6 en 6) y desaparece
 // cuando no queda nada más que mostrar. Nada decorativo sin efecto.
+// <768px (M Feed de rqTYe, f21): 1 columna con gap 32.
 
 const VISIBLE_STEP = 6
 
@@ -27,7 +28,7 @@ export function FeedGrid ({ posts, bookmarkedPostIds = [] }: FeedGridProps) {
 
   return (
     <div className='flex flex-col gap-9'>
-      <div className='grid grid-cols-3 gap-x-10 gap-y-12'>
+      <div className='grid grid-cols-3 gap-x-10 gap-y-12 max-md:grid-cols-1 max-md:gap-y-8'>
         {visiblePosts.map((post) => (
           <PostCard key={post.slug} post={post} bookmarked={bookmarked.has(post.id)} />
         ))}

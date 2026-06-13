@@ -15,9 +15,11 @@ import { signOut } from '@/lib/actions/auth'
 export interface UserMenuProps {
   name: string
   avatarUrl: string | null
+  /** Diámetro del avatar: 36 en el Top Nav (wcsxw), 30 en el Mobile Nav (PvN67). */
+  size?: number
 }
 
-export function UserMenu ({ name, avatarUrl }: UserMenuProps) {
+export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -53,13 +55,15 @@ export function UserMenu ({ name, avatarUrl }: UserMenuProps) {
         className='flex rounded-full'
       >
         {avatarUrl !== null
-          ? <Avatar src={avatarUrl} alt={name} outlined />
+          ? <Avatar src={avatarUrl} alt={name} size={size} outlined />
           : (
             // Usuarios nuevos sin avatar (el trigger deja avatar_url null):
             // monograma sobre accent-secondary con el mismo stroke crayon.
+            // El diámetro viene por prop (mismo patrón inline que Avatar).
             <span
               aria-hidden='true'
-              className='flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-crayon bg-accent-secondary font-heading text-base font-bold text-text-primary'
+              style={{ width: size, height: size }}
+              className='flex items-center justify-center rounded-full border-[1.5px] border-crayon bg-accent-secondary font-heading text-base font-bold text-text-primary'
             >
               {name.charAt(0).toUpperCase()}
             </span>

@@ -20,11 +20,11 @@ export function ResendEmailForm ({ email }: ResendEmailFormProps) {
   const [state, formAction, pending] = useActionState(requestPasswordReset, INITIAL_STATE)
 
   return (
-    <form action={formAction} aria-label='Resend reset email' className='flex flex-col items-center gap-5'>
+    <form action={formAction} aria-label='Resend reset email' className='flex flex-col items-center gap-5 max-md:w-full'>
       {state.error !== null && (
         <p
           role='alert'
-          className='w-[360px] rounded-full bg-accent-secondary px-[18px] py-2 text-center font-caption text-xs text-text-primary'
+          className='w-[360px] rounded-full bg-accent-secondary max-md:w-full px-[18px] py-2 text-center font-caption text-xs text-text-primary'
         >
           {state.error}
         </p>

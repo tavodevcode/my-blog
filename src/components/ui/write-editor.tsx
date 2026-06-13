@@ -1,6 +1,6 @@
 'use client'
 
-import { Calendar, Check } from 'lucide-react'
+import { Calendar, Check, X } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useActionState, useState } from 'react'
@@ -8,6 +8,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { CoverImagePicker } from '@/components/ui/cover-image-picker'
 import { EditorToolbar } from '@/components/ui/editor-toolbar'
+import { MobileEditorToolbar } from '@/components/ui/mobile-editor-toolbar'
 import { TopicTagPicker } from '@/components/ui/topic-tag-picker'
 import { publishPost, saveDraft, type EditorFormState } from '@/lib/actions/posts'
 import { readingTimeMinutes } from '@/lib/reading-time'
@@ -19,6 +20,12 @@ import type { Topic } from '@/lib/queries/get-topics'
 // DOCUMENTADA (progress/explore_write_post.md): el botón secondary del
 // diseño dice "Preview"; el acceptance exige drafts y no hay feature de
 // preview, así que se renderiza como "Save draft" (mismo estilo/tamaño).
+// En <768px sigue el frame Mobile/Write (P9L6xs): barra X cerrar + Draft
+// saved centrado + Publish 102w, cuerpo 1 columna (título 30, body 16/1.7,
+// dropzone 120h) y M Toolbar fija inferior. La sidebar Story settings es
+// solo-desktop (el frame mobile no la dibuja); sus inputs siguen en el DOM,
+// así que Publish manda visibility=public igualmente. Sin TabBar: pantalla
+// de edición a pantalla completa (route group (editor)).
 
 export interface WriteEditorUser {
   name: string
@@ -109,13 +116,24 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
         <input key={topic.id} type='hidden' name='topicIds' value={topic.id} />
       ))}
 
-      {/* ── Editor Bar (U6NGn): space-between, padding [18,64] ── */}
-      <header className='flex items-center justify-between px-16 py-[18px]'>
+      {/* ── Editor Bar (U6NGn): space-between, padding [18,64]; en <768px es
+          la M Write Bar de P9L6xs: X cerrar + Draft saved centrado + Publish ── */}
+      <header className='relative flex items-center justify-between px-16 py-[18px] max-md:px-4 max-md:py-3'>
         <div className='flex items-center gap-4'>
-          <Link href='/' className='font-heading text-[22px] font-bold text-text-primary'>
+          <Link
+            href='/'
+            aria-label='Close editor'
+            className='hidden text-text-primary max-md:flex'
+          >
+            <X aria-hidden='true' className='h-[22px] w-[22px]' />
+          </Link>
+          <Link href='/' className='font-heading text-[22px] font-bold text-text-primary max-md:hidden'>
             gusblog
           </Link>
-          <DraftBadge savedAt={saveState.savedAt} />
+          {/* En mobile el badge va centrado real (absolute), como el logo del MobileNav. */}
+          <span className='max-md:absolute max-md:left-1/2 max-md:-translate-x-1/2'>
+            <DraftBadge savedAt={saveState.savedAt} />
+          </span>
         </div>
         <div className='flex items-center gap-3.5'>
           <Button
@@ -123,22 +141,26 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
             variant='secondary'
             formAction={saveAction}
             disabled={pending}
-            className='h-[42px] w-[106px] px-0'
+            className='h-[42px] w-[106px] px-0 max-md:hidden'
           >
             Save draft
           </Button>
           <Button type='submit' disabled={pending} className='h-[42px] w-[102px] px-0'>
             Publish
           </Button>
-          <BarAvatar user={user} />
+          <span className='flex max-md:hidden'>
+            <BarAvatar user={user} />
+          </span>
         </div>
       </header>
-      <div aria-hidden='true' className='h-px w-full bg-border-subtle' />
+      <div aria-hidden='true' className='h-px w-full bg-border-subtle max-md:hidden' />
 
-      {/* ── Editor Content (SB7Si): center, gap 56, padding [48,80,64,120] ── */}
-      <div className='flex flex-1 justify-center gap-14 pb-16 pl-[120px] pr-20 pt-12'>
-        <div className='flex w-[760px] flex-col gap-8'>
-          <EditorToolbar />
+      {/* ── Editor Content (SB7Si): center, gap 56, padding [48,80,64,120];
+          en <768px es el M Write Body: 1 columna, gap 18, padding 20 +
+          espacio inferior para la M Toolbar fija ── */}
+      <div className='flex flex-1 justify-center gap-14 pb-16 pl-[120px] pr-20 pt-12 max-md:p-5 max-md:pb-28'>
+        <div className='flex w-[760px] flex-col gap-8 max-md:w-full max-md:gap-[18px]'>
+          <EditorToolbar className='max-md:hidden' />
 
           {error !== null && (
             <p
@@ -156,7 +178,7 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
             rows={1}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            className='w-full resize-none overflow-hidden bg-transparent font-heading text-[44px] font-bold leading-[1.15] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted'
+            className='w-full resize-none overflow-hidden bg-transparent font-heading text-[44px] font-bold leading-[1.15] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-[30px] max-md:leading-[1.2]'
           />
 
           <textarea
@@ -166,16 +188,18 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
             rows={6}
             value={body}
             onChange={(event) => setBody(event.target.value)}
-            className='w-full resize-none bg-transparent font-body text-[17px] leading-[1.7] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted'
+            className='w-full resize-none bg-transparent font-body text-[17px] leading-[1.7] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-base'
           />
 
           <CoverImagePicker options={coverOptions} value={cover} onChange={setCover} />
         </div>
 
-        {/* ── Settings Sidebar: surface-card + grain, radius-xl, sombra ── */}
+        {/* ── Settings Sidebar: surface-card + grain, radius-xl, sombra.
+            Solo-desktop: el frame P9L6xs no la dibuja (los inputs siguen en
+            el DOM y el submit manda visibility=public) ── */}
         <aside
           aria-label='Story settings'
-          className='flex w-80 flex-col gap-6 self-start rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-6 shadow-featured'
+          className='flex w-80 flex-col gap-6 self-start rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-6 shadow-featured max-md:hidden'
         >
           <h2 className='font-heading text-xl font-bold text-text-primary'>Story settings</h2>
 
@@ -257,6 +281,8 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
           </div>
         </aside>
       </div>
+
+      <MobileEditorToolbar />
     </form>
   )
 }

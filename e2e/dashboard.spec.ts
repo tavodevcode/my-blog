@@ -13,8 +13,8 @@ test('anónimo en /dashboard redirige a /signin', async ({ page }) => {
 })
 
 test('draft desde /write → aparece en Drafts → Edit draft reabre el editor → Delete con confirmación', async ({ page, isMobile }) => {
-  // El dashboard responsive llega en la f21.
-  test.skip(isMobile, 'responsive llega en la f21')
+  // El dashboard responsive llega en la f22.
+  test.skip(isMobile, 'el dashboard responsive llega en la f22')
 
   const runId = Date.now()
   const email = `e2e+dashboard-${runId}@test.local`
@@ -100,7 +100,7 @@ test('draft desde /write → aparece en Drafts → Edit draft reabre el editor �
 })
 
 test('un draft ajeno no se puede abrir por URL (/write?draft= ajeno → 404)', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'responsive llega en la f21')
+  test.skip(isMobile, 'el dashboard responsive llega en la f22')
 
   // junokade tiene el único draft del seed; mayalinde NO debe poder abrirlo.
   const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'gusblog-dev-2026'

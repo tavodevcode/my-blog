@@ -15,8 +15,8 @@ test('anónimo en /library redirige a /signin', async ({ page }) => {
 })
 
 test('bookmark desde un artículo aparece en /library y al quitarlo vuelve el estado vacío', async ({ page, isMobile }) => {
-  // La biblioteca responsive llega en la f21.
-  test.skip(isMobile, 'responsive llega en la f21')
+  // La biblioteca responsive llega en la f22.
+  test.skip(isMobile, 'la biblioteca responsive llega en la f22')
 
   const email = `e2e+library-${Date.now()}@test.local`
 

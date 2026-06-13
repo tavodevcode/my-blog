@@ -24,7 +24,8 @@ const SPARKLES = [
 
 export function AuthIllustrationPanel ({ quote, caption }: AuthIllustrationPanelProps) {
   return (
-    <aside className='relative flex w-[620px] shrink-0 flex-col items-center justify-center gap-7 px-[60px]'>
+    // Solo desktop: en <768px la ilustración es el AuthPlate dentro del form.
+    <aside className='relative flex w-[620px] shrink-0 flex-col items-center justify-center gap-7 px-[60px] max-md:hidden'>
       {SPARKLES.map((sparkle) => (
         <Sparkle
           key={`${sparkle.left}-${sparkle.top}`}

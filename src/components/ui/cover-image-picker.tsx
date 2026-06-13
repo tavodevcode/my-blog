@@ -5,10 +5,11 @@ import Image from 'next/image'
 import { useState } from 'react'
 
 // Cover Dropzone del frame Mkyd0 (height 180, surface-card, stroke
-// border-subtle 1.5, icono image-plus 28 + copy Geist 13 muted). No hay
-// backend de upload: activarla abre un selector accesible con las
-// ilustraciones de public/images/ (decisión documentada en
-// progress/explore_write_post.md); el copy del diseño se mantiene.
+// border-subtle 1.5, icono image-plus 28 + copy Geist 13 muted). En <768px
+// baja a 120h (M Write Body de P9L6xs). No hay backend de upload: activarla
+// abre un selector accesible con las ilustraciones de public/images/
+// (decisión documentada en progress/explore_write_post.md); el copy del
+// diseño se mantiene.
 
 export interface CoverImagePickerProps {
   /** Rutas públicas de las ilustraciones disponibles (/images/…). */
@@ -26,7 +27,7 @@ export function CoverImagePicker ({ options, value, onChange }: CoverImagePicker
 
   if (value !== null) {
     return (
-      <div className='relative h-[180px] overflow-hidden rounded-xl border-[1.5px] border-border-subtle'>
+      <div className='relative h-[180px] overflow-hidden rounded-xl border-[1.5px] border-border-subtle max-md:h-[120px]'>
         <Image src={value} alt='Cover image' fill sizes='760px' className='object-cover' />
         <button
           type='button'
@@ -47,7 +48,7 @@ export function CoverImagePicker ({ options, value, onChange }: CoverImagePicker
         aria-haspopup='dialog'
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className='flex h-[180px] w-full flex-col items-center justify-center gap-3 rounded-xl border-[1.5px] border-border-subtle bg-surface-card'
+        className='flex h-[180px] w-full flex-col items-center justify-center gap-3 rounded-xl border-[1.5px] border-border-subtle bg-surface-card max-md:h-[120px] max-md:gap-2'
       >
         <ImagePlus aria-hidden='true' className='h-7 w-7 text-text-muted' />
         <span className='font-caption text-[13px] text-text-muted'>

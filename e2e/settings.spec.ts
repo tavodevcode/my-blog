@@ -24,8 +24,8 @@ test('anónimo en /settings redirige a /signin', async ({ page }) => {
 })
 
 test('editar nombre, username, bio y avatar persiste y se refleja en el nav y el perfil público; el duplicado da error inline', async ({ page, isMobile }) => {
-  // El settings responsive llega en la f21.
-  test.skip(isMobile, 'responsive llega en la f21')
+  // El settings responsive llega en la f22.
+  test.skip(isMobile, 'el settings responsive llega en la f22')
 
   const runTag = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e3)}`
   await signUp(page, 'E2E Settler', `e2e+settings-${runTag}@test.local`)
@@ -80,7 +80,7 @@ test('editar nombre, username, bio y avatar persiste y se refleja en el nav y el
 })
 
 test('el cambio de password funciona: sign out y re-login con la nueva', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'responsive llega en la f21')
+  test.skip(isMobile, 'el settings responsive llega en la f22')
 
   const runTag = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e3)}`
   const email = `e2e+settings-pass-${runTag}@test.local`

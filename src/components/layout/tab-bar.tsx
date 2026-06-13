@@ -1,0 +1,79 @@
+'use client'
+
+import { Bookmark, Feather, House, Search, UserRound } from 'lucide-react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { CrayonCircle } from '@/components/ui/crayon-circle'
+import { WavyRule } from '@/components/ui/wavy-rule'
+import type { LucideIcon } from 'lucide-react'
+
+// Tab Bar fiel a ggg9M (frame Mobile Components GjCKZ): barra inferior FIJA
+// solo <768px (md:hidden), fill surface-card con regla wavy superior,
+// padding [12,32,22,32] (extra bottom = safe area del diseño). 5 items:
+// house / search / botón central Write (círculo crayon 46 con pluma) /
+// bookmark / user-round. El item activo según la ruta va en accent-primary;
+// el resto en text-muted. Las rutas protegidas (/write, /library, /settings)
+// redirigen a /signin sin sesión vía middleware (f8), así que el TabBar no
+// necesita conocer la sesión.
+
+interface TabItem {
+  label: string
+  href: string
+  icon: LucideIcon
+}
+
+const LEFT_TABS: readonly TabItem[] = [
+  { label: 'Home', href: '/', icon: House },
+  { label: 'Search', href: '/search', icon: Search },
+]
+
+const RIGHT_TABS: readonly TabItem[] = [
+  { label: 'Library', href: '/library', icon: Bookmark },
+  { label: 'Profile', href: '/settings', icon: UserRound },
+]
+
+function isActive (pathname: string, href: string) {
+  if (href === '/') return pathname === '/'
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+function TabLink ({ item, active }: { item: TabItem, active: boolean }) {
+  const Icon = item.icon
+  return (
+    <Link
+      href={item.href}
+      aria-label={item.label}
+      aria-current={active ? 'page' : undefined}
+      className={`flex ${active ? 'text-accent-primary' : 'text-text-muted'}`}
+    >
+      <Icon aria-hidden='true' className='h-[23px] w-[23px]' />
+    </Link>
+  )
+}
+
+export function TabBar () {
+  const pathname = usePathname()
+
+  return (
+    <nav
+      aria-label='Mobile tabs'
+      className='fixed inset-x-0 bottom-0 z-20 flex items-center justify-between bg-surface-card px-8 pb-[22px] pt-3 md:hidden'
+    >
+      <WavyRule position='top' />
+      {LEFT_TABS.map((item) => (
+        <TabLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+      ))}
+      <Link
+        href='/write'
+        aria-label='Write a story'
+        className='relative flex h-[46px] w-[46px] items-center justify-center rounded-full shadow-crayon'
+      >
+        <CrayonCircle />
+        <Feather aria-hidden='true' className='relative h-5 w-5 text-text-inverse' />
+      </Link>
+      {RIGHT_TABS.map((item) => (
+        <TabLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+      ))}
+    </nav>
+  )
+}

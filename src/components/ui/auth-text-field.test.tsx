@@ -51,6 +51,11 @@ describe('AuthTextField', () => {
     expect(wrapper).toHaveClass('h-[46px]', 'w-[360px]', 'rounded-full', 'bg-text-inverse')
   })
 
+  it('en <768px el campo es fluido (max-md:w-full = 358 con el padding 16 de los frames mobile)', () => {
+    const { container } = renderField()
+    expect(container.firstElementChild).toHaveClass('max-md:w-full')
+  })
+
   it('renderiza el slot trailing al final del campo', () => {
     renderField({ trailing: <button type='button'>toggle</button> })
     expect(screen.getByRole('button', { name: 'toggle' })).toBeInTheDocument()

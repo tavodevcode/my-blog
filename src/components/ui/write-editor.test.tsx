@@ -48,6 +48,32 @@ describe('WriteEditor', () => {
     expect(screen.getByRole('img', { name: 'Maya Linde' })).toBeInTheDocument()
   })
 
+  it('en mobile (P9L6xs): X cierra a /, logo/Save draft/avatar solo-desktop y badge centrado', () => {
+    renderEditor()
+    const close = screen.getByRole('link', { name: 'Close editor' })
+    expect(close).toHaveAttribute('href', '/')
+    expect(close).toHaveClass('hidden', 'max-md:flex')
+    expect(screen.getByRole('link', { name: 'gusblog' })).toHaveClass('max-md:hidden')
+    expect(screen.getByRole('button', { name: 'Save draft' })).toHaveClass('max-md:hidden')
+    expect(screen.getByText('Draft').parentElement)
+      .toHaveClass('max-md:absolute', 'max-md:left-1/2')
+  })
+
+  it('en mobile la toolbar pill es solo-desktop y aparece la M Toolbar fija inferior', () => {
+    const { container } = renderEditor()
+    expect(container.querySelector('.rounded-full.shadow-featured')).toHaveClass('max-md:hidden')
+    const mobileToolbar = container.querySelector('.fixed.bottom-0')
+    expect(mobileToolbar).toHaveClass('bg-surface-card', 'md:hidden')
+    expect(mobileToolbar?.querySelectorAll('svg.lucide')).toHaveLength(8)
+  })
+
+  it('la sidebar Story settings es solo-desktop pero sus inputs siguen en el form (visibility=public)', () => {
+    renderEditor()
+    const aside = screen.getByRole('complementary', { name: 'Story settings' })
+    expect(aside).toHaveClass('max-md:hidden')
+    expect(within(aside).getByRole('radio', { name: /Public/ })).toBeChecked()
+  })
+
   it('expone título y cuerpo como campos accesibles dentro del form', () => {
     renderEditor()
     const form = screen.getByRole('form', { name: 'Write a story' })

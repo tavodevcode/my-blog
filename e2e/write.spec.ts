@@ -10,8 +10,10 @@ const SEED_EMAIL = 'maya.linde@gusblog.dev'
 const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'gusblog-dev-2026'
 
 test('signin → /write → draft → topic → cover → publish → visible en el feed', async ({ page, isMobile }) => {
-  // El editor responsive llega en la f21 (frame P9L6xs).
-  test.skip(isMobile, 'Write responsive llega en la f21')
+  // El editor ya es responsive (f21, frame P9L6xs), pero este flujo usa la
+  // sidebar Story settings (topic picker), que es solo-desktop por diseño:
+  // el frame mobile no la dibuja.
+  test.skip(isMobile, 'el flujo usa la sidebar Story settings, solo-desktop por el frame P9L6xs')
 
   const runId = Date.now()
   const title = `E2E night bus bakery ${runId}`

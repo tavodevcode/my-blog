@@ -26,6 +26,11 @@ describe('UserMenu', () => {
     expect(button).toHaveTextContent('N')
   })
 
+  it('acepta size para el avatar (30 en el MobileNav de la f21)', () => {
+    render(<UserMenu {...USER} size={30} />)
+    expect(screen.getByRole('img', { name: USER.name })).toHaveAttribute('width', '30')
+  })
+
   it('al abrirlo expone un menú con Settings (link a /settings) y Sign out', async () => {
     const user = userEvent.setup()
     render(<UserMenu {...USER} />)

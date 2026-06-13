@@ -10,6 +10,11 @@ vi.mock('@/lib/actions/engagement', () => ({
   toggleBookmark: vi.fn(),
 }))
 
+// El BackButton de la M Article Bar (f21) usa useRouter: mock en jsdom.
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ back: vi.fn() }),
+}))
+
 // 4 párrafos separados por línea en blanco, como el content plano del seed.
 const PARAGRAPHS = [
   'El faro solo se apaga cuando alguien deja de mirarlo.',
@@ -131,10 +136,12 @@ describe('PostArticle', () => {
     ).toBeInTheDocument()
   })
 
-  it('Follow sigue deshabilitado honesto; clap y bookmark son los otros dos botones', () => {
+  it('Follow sigue deshabilitado honesto; clap, los 2 bookmarks (byline + barra mobile) y back son el resto', () => {
     renderArticle()
+    // Desde la f21: Back y Bookmark de la M Article Bar (solo visibles
+    // <768px) + clap y bookmark del byline + Follow de la bio card.
     const buttons = screen.getAllByRole('button')
-    expect(buttons).toHaveLength(3)
+    expect(buttons).toHaveLength(5)
 
     const follow = screen.getByRole('button', { name: 'Follow' })
     expect(follow).toBeDisabled()
@@ -143,7 +150,10 @@ describe('PostArticle', () => {
     expect(
       screen.getByRole('button', { name: 'Clap for this story (17 claps, 0 yours)' })
     ).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'Bookmark this story' })).toBeEnabled()
+    for (const bookmark of screen.getAllByRole('button', { name: 'Bookmark this story' })) {
+      expect(bookmark).toBeEnabled()
+    }
+    expect(screen.getByRole('button', { name: 'Go back' })).toBeEnabled()
   })
 
   it('el byline refleja el engagement: contador de claps y estados pressed', () => {
@@ -154,15 +164,35 @@ describe('PostArticle', () => {
     expect(clap).toHaveClass('text-accent-primary')
     expect(screen.getByText('21')).toHaveClass('font-caption', 'text-[13px]')
 
-    const bookmark = screen.getByRole('button', { name: 'Bookmark this story' })
-    expect(bookmark).toHaveAttribute('aria-pressed', 'true')
+    // El estado guardado se refleja en ambos bookmarks (byline + barra mobile).
+    const bookmarks = screen.getAllByRole('button', { name: 'Bookmark this story' })
+    expect(bookmarks).toHaveLength(2)
+    for (const bookmark of bookmarks) {
+      expect(bookmark).toHaveAttribute('aria-pressed', 'true')
+    }
   })
 
-  it('share y ellipsis del byline siguen decorativos (aria-hidden)', () => {
+  it('la M Article Bar mobile (f21) lleva back + bookmark y es solo-mobile (md:hidden)', () => {
+    renderArticle()
+    const back = screen.getByRole('button', { name: 'Go back' })
+    const bar = back.parentElement
+    expect(bar).toHaveClass('md:hidden')
+    expect(bar?.querySelectorAll('button')).toHaveLength(2) // back + bookmark
+  })
+
+  it('la fila de iconos del byline es solo-desktop (max-md:hidden, k2AKJQ)', () => {
+    renderArticle()
+    const clap = screen.getByRole('button', { name: 'Clap for this story (17 claps, 0 yours)' })
+    expect(clap.closest('div.flex.items-center')).toHaveClass('max-md:hidden')
+  })
+
+  it('share y ellipsis siguen decorativos (aria-hidden) en byline y barra mobile', () => {
     const { container } = renderArticle()
-    const iconRow = container.querySelector('span[aria-hidden="true"].text-text-secondary')
-    expect(iconRow).not.toBeNull()
-    expect(iconRow?.querySelectorAll('svg')).toHaveLength(2)
+    const iconRows = container.querySelectorAll('span[aria-hidden="true"].text-text-secondary')
+    expect(iconRows).toHaveLength(2)
+    for (const iconRow of iconRows) {
+      expect(iconRow.querySelectorAll('svg')).toHaveLength(2)
+    }
   })
 
   it('sin cover_image deja el placeholder surface-secondary con shadow-featured', () => {

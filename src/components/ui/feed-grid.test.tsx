@@ -50,6 +50,13 @@ describe('FeedGrid', () => {
     expect(screen.queryByRole('button', { name: 'Show more stories' })).toBeNull()
   })
 
+  it('el grid es de 3 columnas desktop y 1 columna <768px (M Feed rqTYe, f21)', () => {
+    const { container } = render(<FeedGrid posts={makePosts(3)} />)
+    expect(container.querySelector('.grid')).toHaveClass(
+      'grid-cols-3', 'max-md:grid-cols-1', 'max-md:gap-y-8'
+    )
+  })
+
   it('bookmarkedPostIds marca como guardadas solo las cards correspondientes', () => {
     render(<FeedGrid posts={makePosts(3)} bookmarkedPostIds={['id-post-2']} />)
 

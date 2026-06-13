@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { AuthFormPanel } from '@/components/ui/auth-form-panel'
 import { AuthIllustrationPanel } from '@/components/ui/auth-illustration-panel'
+import { AuthPlate } from '@/components/ui/auth-plate'
 import { NewPasswordForm } from '@/components/ui/new-password-form'
 import { RecoveryLinkExpired } from '@/components/ui/recovery-link-expired'
 import { createClient } from '@/lib/supabase/server'
@@ -12,7 +13,8 @@ import { createClient } from '@/lib/supabase/server'
 // con la URL limpia. Sin sesión (visita directa, link caducado o ya usado)
 // se muestra el estado honesto con CTA a /reset-password; el legal cambia
 // porque "You'll stay signed in…" solo tiene sentido con el formulario.
-// Referencia visual: progress/design-refs/r4RbTx.jpeg.
+// En <768px sigue el frame B4FXp: plate 230×200 rot 2°, heading 26 y legal
+// visible. Referencias: progress/design-refs/r4RbTx.jpeg y B4FXp.jpeg.
 
 export const metadata: Metadata = {
   title: 'Choose a new password — gusblog',
@@ -46,6 +48,9 @@ export default async function NewPasswordPage ({ searchParams }: NewPasswordPage
         legal={hasSession
           ? 'You\'ll stay signed in on this device after saving.'
           : 'Reset links work once and expire after 24 hours.'}
+        mobileHeadingSize={26}
+        legalOnMobile
+        badge={<AuthPlate width={230} height={200} rotate={2} />}
       >
         {hasSession ? <NewPasswordForm /> : <RecoveryLinkExpired />}
       </AuthFormPanel>

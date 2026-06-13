@@ -3,10 +3,9 @@ import { expect, test } from '@playwright/test'
 // Article Reader (feature 7), contra pnpm dev + Supabase local seedeado.
 
 test('desde la home, click en un PostCard abre /post/[slug] y muestra su título', async ({ page, isMobile }) => {
-  // La home aún no es responsive a 390 (llega en la f21, cuyo acceptance
-  // añade el E2E mobile home → artículo): a ese ancho el layout desktop se
-  // solapa y el click no es estable. El resto del spec sí corre en mobile.
-  test.skip(isMobile, 'home responsive y click mobile llegan en la f21')
+  // El flujo home → artículo en mobile-390 lo cubre e2e/mobile-core.spec.ts
+  // (f21) con los asserts del chrome mobile; aquí solo corre en desktop.
+  test.skip(isMobile, 'cubierto en mobile por e2e/mobile-core.spec.ts')
 
   await page.goto('/')
 

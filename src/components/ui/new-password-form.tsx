@@ -17,16 +17,16 @@ export function NewPasswordForm () {
   const [state, formAction, pending] = useActionState(updatePassword, INITIAL_STATE)
 
   return (
-    <form action={formAction} aria-label='Choose a new password' className='flex flex-col items-center gap-5'>
+    <form action={formAction} aria-label='Choose a new password' className='flex flex-col items-center gap-5 max-md:w-full'>
       {state.error !== null && (
         <p
           role='alert'
-          className='w-[360px] rounded-full bg-accent-secondary px-[18px] py-2 text-center font-caption text-xs text-text-primary'
+          className='w-[360px] rounded-full bg-accent-secondary max-md:w-full px-[18px] py-2 text-center font-caption text-xs text-text-primary'
         >
           {state.error}
         </p>
       )}
-      <div className='flex flex-col gap-3.5'>
+      <div className='flex flex-col gap-3.5 max-md:w-full'>
         <AuthPasswordField
           id='new-password'
           name='password'
@@ -42,14 +42,14 @@ export function NewPasswordForm () {
           autoComplete='new-password'
           icon={LockKeyhole}
         />
-        <p className='flex w-[360px] items-center gap-1.5 px-1'>
+        <p className='flex w-[360px] items-center gap-1.5 px-1 max-md:w-full'>
           <Sparkles aria-hidden='true' className='h-3 w-3 shrink-0 text-accent-primary' />
           <span className='font-caption text-xs text-text-muted'>
             At least 8 characters, and different from the last one
           </span>
         </p>
       </div>
-      <Button type='submit' disabled={pending} className='h-[42px] w-[360px]'>
+      <Button type='submit' disabled={pending} className='h-[42px] w-[360px] max-md:w-full'>
         Save new password
       </Button>
     </form>

@@ -35,9 +35,11 @@ async function waitForResetLink (request: APIRequestContext, email: string): Pro
 }
 
 test('flujo completo: solicitud → Mailpit → nueva password → signin', async ({ page, request, isMobile }) => {
-  // Las pantallas auth y el nav desktop aún no son responsive a 390
-  // (llegan en la f21): el flujo con clicks no es estable (precedente f8).
-  test.skip(isMobile, 'pantallas auth responsive llegan en la f21')
+  // Las pantallas auth ya son responsive (f21), pero este flujo asserta el
+  // nav DESKTOP tras el signout ('Sign in' exact chocaría además con el
+  // icono homónimo del MobileNav en strict mode). Cobertura mobile de las
+  // pantallas auth: e2e/mobile-core.spec.ts.
+  test.skip(isMobile, 'asserts del nav desktop; auth mobile en e2e/mobile-core.spec.ts')
 
   const email = `e2e-reset+${Date.now()}@test.local`
   const accountMenu = page.getByRole('button', { name: 'Account menu for E2E Reset' })

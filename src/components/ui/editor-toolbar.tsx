@@ -13,11 +13,16 @@ const GROUPS = [
   [Image, Code],
 ] as const
 
-export function EditorToolbar () {
+export interface EditorToolbarProps {
+  /** Clases extra del consumidor (p. ej. max-md:hidden en /write: el frame mobile usa el M Toolbar inferior). */
+  className?: string
+}
+
+export function EditorToolbar ({ className = '' }: EditorToolbarProps) {
   return (
     <div
       aria-hidden='true'
-      className='flex items-center gap-[18px] self-start rounded-full bg-surface-card px-5 py-2.5 shadow-featured'
+      className={`flex items-center gap-[18px] self-start rounded-full bg-surface-card px-5 py-2.5 shadow-featured ${className}`.trim()}
     >
       {GROUPS.map((icons, groupIndex) => (
         // El grupo es estático: el índice es una key estable.

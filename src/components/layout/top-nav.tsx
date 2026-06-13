@@ -5,7 +5,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { UserMenu } from '@/components/layout/user-menu'
 import { Button } from '@/components/ui/button'
+import { CrayonCircle } from '@/components/ui/crayon-circle'
 import { NavLink } from '@/components/ui/nav-link'
+import { WavyRule } from '@/components/ui/wavy-rule'
 
 // Fiel al componente Top Nav `wcsxw` del .pen: padding 20/64, space-between,
 // logo (Crayon Circle dsK0V + quill + gusblog), links con squiggle activo,
@@ -51,25 +53,6 @@ function isActive (pathname: string, item: NavItem) {
   return item.sectionPrefix !== undefined && pathname.startsWith(item.sectionPrefix)
 }
 
-// Crayon Circle del Logo Mark (path 32×32 del .pen, fill accent-primary +
-// stroke crayon 1.5).
-function CrayonCircle () {
-  return (
-    <svg
-      aria-hidden='true'
-      viewBox='0 0 32 32'
-      className='absolute inset-0 h-full w-full overflow-visible'
-    >
-      <path
-        d='M16 2.2c7-0.7 13.5 4.8 13.8 13.3 0.2 8.5-5.8 14.7-14.1 14.3-7.7-0.3-13.5-5.8-13.3-14 0.2-7.8 6.6-13 13.6-13.6z'
-        className='fill-accent-primary stroke-crayon'
-        strokeWidth={1.5}
-        strokeLinejoin='round'
-      />
-    </svg>
-  )
-}
-
 // Crayon Search Outline XOMwU: path del .pen (viewBox 320×44) estirado al
 // tamaño del pill (preserveAspectRatio="none").
 function CrayonSearchOutline () {
@@ -87,27 +70,6 @@ function CrayonSearchOutline () {
         strokeWidth={1.2}
         strokeLinecap='round'
         strokeLinejoin='round'
-      />
-    </svg>
-  )
-}
-
-// Nav Wavy Rule gtefR: separador pegado al borde inferior del nav,
-// estirado al 100% del ancho.
-function WavyRule () {
-  return (
-    <svg
-      aria-hidden='true'
-      viewBox='0 0 1440 3'
-      preserveAspectRatio='none'
-      className='pointer-events-none absolute inset-x-0 bottom-0 h-[3px] w-full text-border-subtle'
-      fill='none'
-    >
-      <path
-        d='M0 1.5c240-1 480 1 720 0 240-1 480 1 720 0'
-        stroke='currentColor'
-        strokeWidth={1.2}
-        strokeLinecap='round'
       />
     </svg>
   )

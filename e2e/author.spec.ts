@@ -5,8 +5,8 @@ import { expect, test } from '@playwright/test'
 // y claps de mayalinde, así que nada de igualdades frágiles con el seed.
 
 test('desde un artículo, click en el autor del byline lleva a su perfil', async ({ page, isMobile }) => {
-  // El article reader y el perfil responsive llegan en la f21/f22.
-  test.skip(isMobile, 'responsive llega en la f21/f22')
+  // El artículo ya es responsive (f21); el perfil de autor llega en la f22.
+  test.skip(isMobile, 'el perfil de autor responsive llega en la f22')
 
   // 'el-rio-recuerda' es de mayalinde (Maya Linde) en el seed.
   await page.goto('/post/el-rio-recuerda')

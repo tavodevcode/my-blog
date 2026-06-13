@@ -3,6 +3,7 @@ import { AuthBackLink } from '@/components/ui/auth-back-link'
 import { AuthFormPanel } from '@/components/ui/auth-form-panel'
 import { AuthIllustrationPanel } from '@/components/ui/auth-illustration-panel'
 import { AuthMailMark } from '@/components/ui/auth-mail-mark'
+import { AuthPlate } from '@/components/ui/auth-plate'
 import { ResendEmailForm } from '@/components/ui/resend-email-form'
 
 // Pantalla Check Your Email, fiel al frame c7b1zI (1440×900): Mail Mark 64
@@ -10,8 +11,10 @@ import { ResendEmailForm } from '@/components/ui/resend-email-form'
 // solicitante (query param ?email=) y Resend email 145×42 que reenvía de
 // verdad. Sin email en la URL (visita directa) el copy es genérico y no hay
 // resend — no habría a quién reenviar (decisión en
-// progress/impl_auth_reset_password.md).
-// Referencia visual: progress/design-refs/c7b1zI.jpeg.
+// progress/impl_auth_reset_password.md). En <768px sigue el frame YPutl:
+// mark 64, heading 26, plate 230×200 rot −2° entre el sub y el resend, y
+// legal visible a 300w.
+// Referencias visuales: progress/design-refs/c7b1zI.jpeg y YPutl.jpeg.
 
 export const metadata: Metadata = {
   title: 'Check your inbox — gusblog',
@@ -41,7 +44,10 @@ export default async function CheckEmailPage ({ searchParams }: CheckEmailPagePr
         subheading={subheading}
         badge={<AuthMailMark />}
         legal={'Didn\'t get it? Check your spam folder, or try another email address.'}
+        mobileHeadingSize={26}
+        legalOnMobile
       >
+        <AuthPlate width={230} height={200} rotate={-2} />
         {email !== null && <ResendEmailForm email={email} />}
         <AuthBackLink />
       </AuthFormPanel>

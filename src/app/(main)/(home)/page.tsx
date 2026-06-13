@@ -23,26 +23,29 @@ export const metadata: Metadata = {
 }
 
 // Illustration Left/Right del Hero: 220×260, rotación ±2°, radius-xl y
-// combo crayon (stroke 1.5 + sombra offset 2,3), como los botones.
+// combo crayon (stroke 1.5 + sombra offset 2,3), como los botones. El frame
+// mobile (rqTYe) no las lleva: hero de 1 columna sin ilustraciones <768px.
 function HeroIllustration ({ src, rotationClass }: { src: string, rotationClass: string }) {
   return (
     <div
-      className={`relative h-[260px] w-[220px] shrink-0 overflow-hidden rounded-xl border-[1.5px] border-crayon shadow-crayon ${rotationClass}`}
+      className={`relative h-[260px] w-[220px] shrink-0 overflow-hidden rounded-xl border-[1.5px] border-crayon shadow-crayon max-md:hidden ${rotationClass}`}
     >
       <Image src={src} alt='' fill sizes='220px' className='object-cover' />
     </div>
   )
 }
 
+// Mobile (M Hero de rqTYe): 1 columna centrada, padding [32,16,28,16],
+// gap 16, título 34/1.15 y sub 14/1.6 a 300 de ancho.
 function Hero () {
   return (
     <section
       aria-label='Welcome'
-      className='flex items-center justify-center gap-6 px-16 pb-12 pt-[72px]'
+      className='flex items-center justify-center gap-6 px-16 pb-12 pt-[72px] max-md:px-4 max-md:pb-7 max-md:pt-8'
     >
       <HeroIllustration src='/images/generated-1781130702708.png' rotationClass='-rotate-2' />
 
-      <div className='flex w-[620px] flex-col items-center gap-6 text-center'>
+      <div className='flex w-[620px] flex-col items-center gap-6 text-center max-md:w-full max-md:gap-4'>
         <span className='inline-flex items-center gap-2 rounded-full bg-accent-secondary px-4 py-1.5'>
           <Sparkles aria-hidden='true' className='h-3.5 w-3.5 text-text-primary' />
           <span className='font-caption text-xs font-medium text-text-primary'>
@@ -50,22 +53,23 @@ function Hero () {
           </span>
         </span>
 
-        <h1 className='font-heading text-[58px] font-bold leading-[1.12] text-text-primary'>
+        <h1 className='font-heading text-[58px] font-bold leading-[1.12] text-text-primary max-md:text-[34px] max-md:leading-[1.15]'>
           Stories worth slowing down for
         </h1>
 
-        <p className='w-[480px] font-body text-[17px] leading-[1.6] text-text-secondary'>
+        <p className='w-[480px] font-body text-[17px] leading-[1.6] text-text-secondary max-md:w-full max-md:max-w-[300px] max-md:text-sm'>
           A quiet corner of the internet where writers share essays, field notes and small
           wonders.
         </p>
 
-        <div className='flex items-center gap-3.5'>
+        <div className='flex items-center gap-3.5 max-md:gap-3'>
           {/* Ancla honesta al feed (#latest): "leer" empieza en las stories */}
           <Button href='#latest'>Start reading</Button>
           <Button variant='secondary' href='/signup'>Become a writer</Button>
         </div>
 
-        <p className='flex items-center gap-2 font-caption text-[13px] text-text-muted'>
+        {/* El frame mobile cierra el hero en las acciones: caption solo desktop */}
+        <p className='flex items-center gap-2 font-caption text-[13px] text-text-muted max-md:hidden'>
           <Feather aria-hidden='true' className='h-3.5 w-3.5 text-accent-primary' />
           2,400 writers · 18k weekly readers
         </p>
@@ -80,7 +84,7 @@ function Hero () {
 // con /topic/[slug]); aquí solo queda la section wrapper del frame Home.
 function FeaturedSection ({ post }: { post: FeaturedPost }) {
   return (
-    <section aria-label='Featured story' className='px-[120px] pb-16 pt-6'>
+    <section aria-label='Featured story' className='px-[120px] pb-16 pt-6 max-md:px-4 max-md:pb-7 max-md:pt-0'>
       <FeaturedStoryCard post={post} />
     </section>
   )
@@ -89,17 +93,22 @@ function FeaturedSection ({ post }: { post: FeaturedPost }) {
 // Tabs KE8wq: presentacionales en la f6 — "Latest" es el único tab real (el
 // feed de abajo). El resto se renderiza como texto plano, sin botones que no
 // hacen nada (decisión registrada en progress/explore_home_feed.md).
+// El frame mobile (M Tabs de rqTYe) solo trae Latest/Popular/Following:
+// Audio queda oculto <768px.
 const INACTIVE_TABS = ['Popular', 'Following', 'Audio'] as const
 
 function FeedTabs () {
   return (
     <div className='flex items-end'>
-      <div className='flex flex-col gap-2 pr-7'>
+      <div className='flex flex-col gap-2 pr-7 max-md:pr-5'>
         <span className='font-caption text-sm font-semibold text-text-primary'>Latest</span>
         <span aria-hidden='true' className='h-0.5 w-full bg-accent-primary' />
       </div>
       {INACTIVE_TABS.map((label) => (
-        <div key={label} className='flex flex-col gap-2 pr-7'>
+        <div
+          key={label}
+          className={`flex flex-col gap-2 pr-7 max-md:pr-5 ${label === 'Audio' ? 'max-md:hidden' : ''}`.trim()}
+        >
           <span className='font-caption text-sm text-text-muted'>{label}</span>
           <span aria-hidden='true' className='h-0.5 w-full bg-transparent' />
         </div>
@@ -127,9 +136,11 @@ function MailPlate ({ src, rotationClass }: { src: string, rotationClass: string
   )
 }
 
+// El frame mobile (rqTYe) cierra la Home en el feed + TabBar: la newsletter
+// es solo desktop (max-md:hidden), igual que el footer.
 function NewsletterSection () {
   return (
-    <section aria-label='Newsletter' className='px-[120px] pb-20'>
+    <section aria-label='Newsletter' className='px-[120px] pb-20 max-md:hidden'>
       <div className='relative flex items-center gap-11 rounded-xl border-[1.5px] border-crayon bg-accent-secondary bg-[url(/images/paper-grain.png)] bg-blend-multiply px-14 py-11 shadow-crayon'>
         {SPARKLE_MARKS.map((positionClass) => (
           <Sparkle
@@ -188,7 +199,7 @@ export default async function HomePage () {
     <main>
       <Hero />
       {featured !== undefined && <FeaturedSection post={featured} />}
-      <section id='latest' aria-label='Latest stories' className='flex flex-col gap-9 px-[120px] pb-[72px]'>
+      <section id='latest' aria-label='Latest stories' className='flex flex-col gap-9 px-[120px] pb-[72px] max-md:gap-6 max-md:px-4 max-md:pb-7'>
         <FeedTabs />
         <FeedGrid posts={feedPosts} bookmarkedPostIds={bookmarkedPostIds} />
       </section>

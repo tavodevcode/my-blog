@@ -8,12 +8,12 @@ import { Button } from '@/components/ui/button'
 
 export function RecoveryLinkExpired () {
   return (
-    <div className='flex w-[360px] flex-col items-center gap-5 text-center'>
+    <div className='flex w-[360px] flex-col items-center gap-5 text-center max-md:w-full'>
       <p className='font-body text-sm text-text-secondary'>
         This reset link has expired or was already used. Request a fresh one
         and we&apos;ll email it right away.
       </p>
-      <Button href='/reset-password' className='h-[42px] w-[360px]'>
+      <Button href='/reset-password' className='h-[42px] w-[360px] max-md:w-full'>
         Request a new link
       </Button>
     </div>

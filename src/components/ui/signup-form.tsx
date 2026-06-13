@@ -17,11 +17,11 @@ export function SignUpForm () {
   const [state, formAction, pending] = useActionState(signUp, INITIAL_STATE)
 
   return (
-    <form action={formAction} aria-label='Create account' className='flex flex-col items-center gap-3.5'>
+    <form action={formAction} aria-label='Create account' className='flex flex-col items-center gap-3.5 max-md:w-full'>
       {state.error !== null && (
         <p
           role='alert'
-          className='w-[360px] rounded-full bg-accent-secondary px-[18px] py-2 text-center font-caption text-xs text-text-primary'
+          className='w-[360px] rounded-full bg-accent-secondary max-md:w-full px-[18px] py-2 text-center font-caption text-xs text-text-primary'
         >
           {state.error}
         </p>
@@ -51,13 +51,14 @@ export function SignUpForm () {
         placeholder='Create a password'
         autoComplete='new-password'
       />
-      <div className='flex w-[360px] items-center gap-1.5'>
+      {/* Hint solo-desktop: el frame mobile K06an no lo dibuja. */}
+      <div className='flex w-[360px] items-center gap-1.5 max-md:hidden'>
         <Sparkles aria-hidden='true' className='h-3 w-3 shrink-0 text-accent-primary' />
         <p className='font-caption text-xs text-text-muted'>
           At least 8 characters — make it something you&apos;d write home about
         </p>
       </div>
-      <Button type='submit' disabled={pending} className='h-[42px] w-[360px]'>
+      <Button type='submit' disabled={pending} className='h-[42px] w-[360px] max-md:w-full'>
         Create account
       </Button>
     </form>

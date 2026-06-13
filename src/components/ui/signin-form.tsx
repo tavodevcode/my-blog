@@ -20,11 +20,11 @@ export function SignInForm () {
   const [state, formAction, pending] = useActionState(signIn, INITIAL_STATE)
 
   return (
-    <form action={formAction} aria-label='Sign in' className='flex flex-col items-center gap-3.5'>
+    <form action={formAction} aria-label='Sign in' className='flex flex-col items-center gap-3.5 max-md:w-full'>
       {state.error !== null && (
         <p
           role='alert'
-          className='w-[360px] rounded-full bg-accent-secondary px-[18px] py-2 text-center font-caption text-xs text-text-primary'
+          className='w-[360px] rounded-full bg-accent-secondary max-md:w-full px-[18px] py-2 text-center font-caption text-xs text-text-primary'
         >
           {state.error}
         </p>
@@ -45,12 +45,12 @@ export function SignInForm () {
         placeholder='Your password'
         autoComplete='current-password'
       />
-      <div className='flex w-[360px] justify-end'>
+      <div className='flex w-[360px] justify-end max-md:w-full'>
         <Link href='/reset-password' className='font-caption text-xs text-accent-primary'>
           Forgot your password?
         </Link>
       </div>
-      <Button type='submit' disabled={pending} className='h-[42px] w-[360px]'>
+      <Button type='submit' disabled={pending} className='h-[42px] w-[360px] max-md:w-full'>
         Sign in
       </Button>
     </form>

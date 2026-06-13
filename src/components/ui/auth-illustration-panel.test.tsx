@@ -33,4 +33,9 @@ describe('AuthIllustrationPanel', () => {
     render(<AuthIllustrationPanel quote={QUOTE} caption={CAPTION} />)
     expect(screen.getByRole('complementary')).toHaveClass('w-[620px]', 'shrink-0')
   })
+
+  it('es solo-desktop: en <768px la ilustración es el AuthPlate del form (frames ksJo2…)', () => {
+    render(<AuthIllustrationPanel quote={QUOTE} caption={CAPTION} />)
+    expect(screen.getByRole('complementary')).toHaveClass('max-md:hidden')
+  })
 })

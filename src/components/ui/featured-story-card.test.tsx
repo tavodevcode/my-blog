@@ -73,4 +73,15 @@ describe('FeaturedStoryCard', () => {
     expect(screen.getByText('Featured')).toBeInTheDocument()
     expect(screen.getAllByRole('link')).toHaveLength(1) // solo Read the story
   })
+
+  it('<768px (M Featured rqTYe, f21): 1 columna con imagen 200h y sin CTA', () => {
+    const { container } = render(<FeaturedStoryCard post={makePost()} />)
+    expect(screen.getByRole('article')).toHaveClass('max-md:flex-col')
+    expect(container.querySelector('.bg-surface-secondary')).toHaveClass(
+      'max-md:h-[200px]', 'max-md:w-full'
+    )
+    // El frame mobile cierra la card en la meta: el CTA es solo desktop.
+    expect(screen.getByRole('link', { name: 'Read the story' }).parentElement)
+      .toHaveClass('max-md:hidden')
+  })
 })

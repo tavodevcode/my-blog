@@ -23,8 +23,9 @@ async function readClapTotal (button: Locator): Promise<number> {
 }
 
 test('clap incrementa y bookmark persiste para un usuario autenticado', async ({ page, isMobile }) => {
-  // El article reader y las pantallas auth responsive llegan en la f21.
-  test.skip(isMobile, 'responsive llega en la f21')
+  // El clap es solo-desktop por ahora (decisión f21A: la barra mobile de
+  // k2AKJQ solo trae bookmark/share/ellipsis); revisable en la f22.
+  test.skip(isMobile, 'el clap es solo-desktop (frame k2AKJQ); revisable en la f22')
 
   const email = `e2e+engagement-${Date.now()}@test.local`
 

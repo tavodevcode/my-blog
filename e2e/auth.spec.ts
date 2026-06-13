@@ -6,9 +6,10 @@ import { expect, test } from '@playwright/test'
 const E2E_PASSWORD = 'gusblog-e2e-2026'
 
 test('signup -> signout -> signin: el nav refleja la sesión en cada paso', async ({ page, isMobile }) => {
-  // Las pantallas auth y el nav desktop aún no son responsive a 390
-  // (llegan en la f21 con ksJo2/K06an): el flujo con clicks no es estable.
-  test.skip(isMobile, 'pantallas auth responsive llegan en la f21')
+  // Los asserts de sesión de este flujo son del nav DESKTOP (links Write /
+  // Sign in del TopNav, oculto <768px); en mobile el chrome es otro
+  // (MobileNav/TabBar) y la pantalla Sign In la cubre e2e/mobile-core.spec.ts.
+  test.skip(isMobile, 'asserts del nav desktop; signin mobile en e2e/mobile-core.spec.ts')
 
   const email = `e2e+${Date.now()}@test.local`
 
@@ -43,9 +44,9 @@ test('signup -> signout -> signin: el nav refleja la sesión en cada paso', asyn
   await expect(accountMenu).toBeVisible()
 })
 
-test('credenciales malas muestran el error inline sin romper la pantalla', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'pantallas auth responsive llegan en la f21')
-
+// Corre en AMBOS projects: /signin es responsive desde la f21 (ksJo2) y el
+// test solo toca elementos de la propia pantalla.
+test('credenciales malas muestran el error inline sin romper la pantalla', async ({ page }) => {
   await page.goto('/signin')
   await page.getByLabel('Email', { exact: true }).fill('nadie@test.local')
   await page.getByLabel('Password', { exact: true }).fill('password-incorrecta')

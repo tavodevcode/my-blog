@@ -53,4 +53,10 @@ describe('CoverImagePicker', () => {
     await user.click(screen.getByRole('button', { name: 'Remove cover image' }))
     expect(onChange).toHaveBeenCalledWith(null)
   })
+
+  it('la dropzone mide 180h en desktop y baja a 120h en mobile (P9L6xs)', () => {
+    render(<CoverImagePicker options={OPTIONS} value={null} onChange={vi.fn()} />)
+    expect(screen.getByRole('button', { name: /Add a cover image/ }))
+      .toHaveClass('h-[180px]', 'max-md:h-[120px]')
+  })
 })

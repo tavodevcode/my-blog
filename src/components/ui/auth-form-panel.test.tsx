@@ -69,6 +69,54 @@ describe('AuthFormPanel', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  it('en mobile (ksJo2): heading 28, subheading oculto con toggle, y toggle/Google/legal fluidos', () => {
+    renderPanel()
+    expect(screen.getByRole('heading', { level: 1, name: 'Welcome back' }))
+      .toHaveClass('max-md:text-[28px]')
+    // Los frames con toggle no muestran subheading <768px.
+    expect(screen.getByText('Sign in to keep reading and writing.')).toHaveClass('max-md:hidden')
+    expect(screen.getByRole('navigation', { name: 'Authentication' })).toHaveClass('max-md:w-full')
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toHaveClass('max-md:w-full')
+    // Sin legalOnMobile la legal es solo-desktop (ksJo2/K06an/I9mwE no la dibujan).
+    expect(screen.getByText(/quiet terms/)).toHaveClass('max-md:hidden')
+  })
+
+  it('con mobileDivider false (K06an) el divider "or" es solo-desktop', () => {
+    render(
+      <AuthFormPanel
+        heading='Begin your story'
+        subheading='Un subtítulo'
+        active='signup'
+        googleLabel='Sign up with Google'
+        mobileDivider={false}
+      >
+        <form aria-label='Create account'>el formulario</form>
+      </AuthFormPanel>
+    )
+    expect(screen.getByText('or').parentElement).toHaveClass('max-md:hidden')
+  })
+
+  it('con mobileHeadingSize 26 y legalOnMobile (YPutl/B4FXp) el heading baja y la legal queda visible a 300w', () => {
+    render(
+      <AuthFormPanel
+        heading='Check your inbox'
+        subheading='Un subtítulo'
+        legal='La legal'
+        mobileHeadingSize={26}
+        legalOnMobile
+      >
+        <form aria-label='Resend reset email'>el formulario</form>
+      </AuthFormPanel>
+    )
+    expect(screen.getByRole('heading', { level: 1, name: 'Check your inbox' }))
+      .toHaveClass('max-md:text-[26px]')
+    const legal = screen.getByText('La legal')
+    expect(legal).toHaveClass('max-md:max-w-[300px]')
+    expect(legal).not.toHaveClass('max-md:hidden')
+    // Sin toggle el subheading sí se ve en mobile (sub 14 a 300w de I9mwE/YPutl/B4FXp).
+    expect(screen.getByText('Un subtítulo')).not.toHaveClass('max-md:hidden')
+  })
+
   it('renderiza el badge entre el logo y el heading, y la legal por props sustituye a los quiet terms', () => {
     render(
       <AuthFormPanel

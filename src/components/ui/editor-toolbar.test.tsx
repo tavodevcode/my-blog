@@ -21,4 +21,9 @@ describe('EditorToolbar', () => {
     const pill = container.firstElementChild
     expect(pill).toHaveClass('bg-surface-card', 'rounded-full', 'shadow-featured')
   })
+
+  it('acepta className del consumidor (max-md:hidden en /write: el mobile usa la M Toolbar)', () => {
+    const { container } = render(<EditorToolbar className='max-md:hidden' />)
+    expect(container.firstElementChild).toHaveClass('max-md:hidden', 'rounded-full')
+  })
 })

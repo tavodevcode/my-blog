@@ -44,7 +44,10 @@ test('la página del topic muestra header con stats reales, featured y grid Tren
   // Featured = el post con más claps del topic: 'esquinas' (20 en el seed).
   const featured = page.getByRole('region', { name: 'Featured story' })
   await expect(featured.getByText('Featured', { exact: true })).toBeVisible()
-  await expect(featured.getByRole('link', { name: 'Read the story' })).toHaveAttribute(
+  // El CTA "Read the story" es solo desktop desde la f21 (el frame mobile
+  // M Featured cierra la card en la meta): el destino se asserta sobre el
+  // DOM, válido en ambos projects.
+  await expect(featured.locator('a[href^="/post/"]').first()).toHaveAttribute(
     'href', '/post/esquinas'
   )
 

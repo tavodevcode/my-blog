@@ -287,7 +287,7 @@
         "E2E mobile-390: home -> artículo -> signin",
         "Verificación visual a 390px contra rqTYe, k2AKJQ, ksJo2 y P9L6xs; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 22,

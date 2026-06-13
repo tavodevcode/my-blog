@@ -16,11 +16,11 @@ export function ResetPasswordForm () {
   const [state, formAction, pending] = useActionState(requestPasswordReset, INITIAL_STATE)
 
   return (
-    <form action={formAction} aria-label='Reset your password' className='flex flex-col items-center gap-5'>
+    <form action={formAction} aria-label='Reset your password' className='flex flex-col items-center gap-5 max-md:w-full'>
       {state.error !== null && (
         <p
           role='alert'
-          className='w-[360px] rounded-full bg-accent-secondary px-[18px] py-2 text-center font-caption text-xs text-text-primary'
+          className='w-[360px] rounded-full bg-accent-secondary max-md:w-full px-[18px] py-2 text-center font-caption text-xs text-text-primary'
         >
           {state.error}
         </p>
@@ -35,7 +35,7 @@ export function ResetPasswordForm () {
         autoComplete='email'
         required
       />
-      <Button type='submit' disabled={pending} className='h-[42px] w-[360px]'>
+      <Button type='submit' disabled={pending} className='h-[42px] w-[360px] max-md:w-full'>
         Send reset link
       </Button>
     </form>
