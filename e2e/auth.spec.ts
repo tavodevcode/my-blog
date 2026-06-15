@@ -65,3 +65,36 @@ test('una ruta protegida sin sesión redirige a /signin', async ({ page }) => {
   await expect(page).toHaveURL('/signin')
   await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
 })
+
+// f35: al enfocar el email de /signin (los inputs activan :focus-visible
+// también con click de ratón) el anillo de foco se pinta en el CONTENEDOR
+// rounded-full (.crayon-field), no como un rectángulo radius-md sobre el
+// <input> interno. Sin esto se ve un borde doble desalineado.
+test('el foco del campo email pinta el anillo en el contenedor, no en el input', async ({ page }) => {
+  await page.goto('/signin')
+  const email = page.getByLabel('Email', { exact: true })
+  // Click real: los <input> de texto reciben :focus-visible incluso con ratón.
+  await email.click()
+  await expect(email).toBeFocused()
+
+  // El input interno NO pinta su propio anillo: outline y box-shadow
+  // neutralizados (vía .crayon-field input:focus-visible) aunque el input
+  // case :focus-visible con el click.
+  const inner = await email.evaluate((el) => {
+    const s = getComputedStyle(el)
+    return { matchesFocusVisible: el.matches(':focus-visible'), outlineStyle: s.outlineStyle, boxShadow: s.boxShadow }
+  })
+  expect(inner.matchesFocusVisible).toBe(true)
+  expect(inner.outlineStyle).toBe('none')
+  expect(inner.boxShadow).toBe('none')
+
+  // El contenedor .crayon-field SÍ pinta un anillo visible (>=2px) que sigue
+  // su forma rounded-full (radius muy grande, no los 6px de radius-md).
+  const container = page.locator('.crayon-field').filter({ has: email })
+  const ring = await container.evaluate((el) => {
+    const style = getComputedStyle(el)
+    return { width: style.outlineWidth, style: style.outlineStyle }
+  })
+  expect(parseFloat(ring.width)).toBeGreaterThanOrEqual(2)
+  expect(ring.style).toBe('solid')
+})

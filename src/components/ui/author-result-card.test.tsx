@@ -58,6 +58,12 @@ describe('AuthorResultCard', () => {
     expect(screen.queryByRole('img')).toBeNull()
   })
 
+  it('sin username no renderiza un link roto (guarda f33): nombre como texto', () => {
+    render(<AuthorResultCard author={{ ...AUTHOR, username: '' }} />)
+    expect(screen.getByText('Maya Linde')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
   it('en mobile la card es full-width con chevron y sin Follow (frame qadJm, f22)', () => {
     const { container } = render(<AuthorResultCard author={AUTHOR} />)
     expect(container.querySelector('article')).toHaveClass('max-md:w-full')

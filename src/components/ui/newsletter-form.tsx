@@ -42,7 +42,7 @@ export function NewsletterForm () {
       <label htmlFor='newsletter-email' className='sr-only'>
         Email address
       </label>
-      <span className='relative inline-flex'>
+      <span className='crayon-field relative inline-flex rounded-full'>
         <input
           id='newsletter-email'
           type='email'

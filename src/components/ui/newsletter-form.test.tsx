@@ -34,4 +34,10 @@ describe('NewsletterForm', () => {
     expect(svg).toHaveAttribute('viewBox', '0 0 320 44')
     expect(svg).toHaveAttribute('preserveAspectRatio', 'none')
   })
+
+  it('el contenedor del input lleva crayon-field rounded-full (anillo de foco limpio, f35)', () => {
+    render(<NewsletterForm />)
+    const input = screen.getByLabelText('Email address')
+    expect(input.parentElement).toHaveClass('crayon-field', 'rounded-full')
+  })
 })

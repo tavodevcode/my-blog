@@ -22,6 +22,7 @@ export default async function sitemap (): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl('/'), priority: 1, changeFrequency: 'daily' },
     { url: absoluteUrl('/about'), priority: 0.5, changeFrequency: 'yearly' },
     { url: absoluteUrl('/authors'), priority: 0.6, changeFrequency: 'weekly' },
+    { url: absoluteUrl('/topics'), priority: 0.6, changeFrequency: 'weekly' },
   ]
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({

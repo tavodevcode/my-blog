@@ -34,7 +34,7 @@ export function AuthTextField ({
   trailing,
 }: AuthTextFieldProps) {
   return (
-    <div className='relative flex h-[46px] w-[360px] items-center gap-2.5 rounded-full bg-surface-input px-[18px] max-md:w-full'>
+    <div className='crayon-field relative flex h-[46px] w-[360px] items-center gap-2.5 rounded-full bg-surface-input px-[18px] max-md:w-full'>
       <CrayonFieldOutline />
       <Icon aria-hidden='true' className='h-4 w-4 shrink-0 text-text-muted' />
       {/* AA-004: el label es sr-only (el diseño no muestra labels). El estado

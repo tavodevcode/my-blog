@@ -62,6 +62,13 @@ describe('AuthTextField', () => {
     expect(wrapper).toHaveClass('h-[46px]', 'w-[360px]', 'rounded-full', 'bg-surface-input')
   })
 
+  it('el contenedor lleva crayon-field (anillo de foco limpio en la píldora, no rectangular en el input) — f35', () => {
+    const { container } = renderField()
+    expect(container.firstElementChild).toHaveClass('crayon-field')
+    // El input interno no pinta su propio anillo (se neutraliza vía .crayon-field input:focus-visible).
+    expect(screen.getByLabelText('Email')).toHaveClass('outline-none')
+  })
+
   it('en <768px el campo es fluido (max-md:w-full = 358 con el padding 16 de los frames mobile)', () => {
     const { container } = renderField()
     expect(container.firstElementChild).toHaveClass('max-md:w-full')

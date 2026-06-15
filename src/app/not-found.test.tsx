@@ -26,6 +26,10 @@ vi.mock('@/lib/actions/auth', () => ({
   signOut: vi.fn(),
 }))
 
+// Tras la feature 32 el contenido del 404 vive en <NotFoundContent /> y este
+// boundary solo añade el chrome (TopNav/MobileNav/Footer + lectura de sesión)
+// porque cubre URLs sin match, que solo tienen el root layout. Estos tests
+// siguen comprobando que el root renderiza chrome + contenido sin duplicar.
 describe('not-found raíz (iDUxR)', () => {
   beforeEach(() => {
     createClientMock.mockResolvedValue({})

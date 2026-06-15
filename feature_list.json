@@ -419,6 +419,58 @@
         "Cero hex fuera de globals.css; ./init.sh verde"
       ],
       "status": "done"
+    },
+    {
+      "id": 32,
+      "name": "fix_404_duplicate_chrome",
+      "title": "Fix: la página 404 duplica TopNav/MobileNav/Footer",
+      "description": "Al lanzarse notFound() dentro del route group (main) (perfil de autor o topic inexistente), la página 404 muestra DOS TopNav y DOS Footer (en mobile, dos MobileNav). Causa: src/app/not-found.tsx (raíz) monta su propio chrome porque el root layout no lo tiene, pero (main)/layout.tsx ya monta TopNav/MobileNav/Footer/TabBar, así que se duplica. Fix: extraer el contenido del 404 (bloque <main> con ilustración, kicker, título, texto y CTAs) a un componente compartido (src/components/ui/not-found-content.tsx, puro sin chrome); el not-found.tsx raíz mantiene su chrome (cubre URLs sin match que solo tienen el root layout) y renderiza el contenido; añadir src/app/(main)/not-found.tsx que renderiza SOLO el contenido (el (main)/layout ya aporta el chrome).",
+      "acceptance": [
+        "Un notFound() dentro de (main) (autor/topic inexistente) muestra UN solo TopNav y UN solo Footer en desktop y UN solo MobileNav en mobile",
+        "Una URL raíz sin match sigue mostrando el 404 con su chrome propio",
+        "El contenido del 404 se comparte (no se duplica el markup); tests del not-found raíz y del (main)/not-found",
+        "Cero hex fuera de globals.css; ./init.sh verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 33,
+      "name": "authors_directory_published_filter",
+      "title": "Fix: el directorio de autores lista cuentas fantasma (E2E) que dan 404",
+      "description": "El directorio /authors (getAuthorsDirectory) hace LEFT join y lista todos los profiles, incluidas las cuentas que deja el E2E de signup (0 posts publicados, a veces sin username válido), cuyo perfil luego no se resuelve y da notFound(). Fix: filtrar el directorio a autores con >=1 post publicado (filter(a => a.stories > 0) tras el map, antes del sort); aplicar el mismo criterio en search-authors.ts por consistencia; guarda defensiva en author-directory-card.tsx / ruta /author/[username] contra username nulo/vacío. Los autores del seed (todos con posts) no cambian.",
+      "acceptance": [
+        "Un profile sin posts publicados (cuenta E2E) NO aparece en /authors ni en la búsqueda de autores",
+        "Los autores del seed siguen listados con sus conteos correctos; ningún autor listado lleva a un 404",
+        "Guarda contra username nulo/vacío (no se construye /author/ ni /author/undefined)",
+        "Test de integración del directorio actualizado (profile sin posts excluido); ./init.sh verde con el stack local"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 34,
+      "name": "topics_index_page",
+      "title": "Crear la página índice /topics (el nav daba 404)",
+      "description": "El link 'Topics' del nav apunta a /topics (plural) que no existe (solo hay /topic/[slug]) → 404. No hay frame Pencil para un índice de topics. Crear src/app/(main)/topics/page.tsx que lista todos los topics con su conteo de stories publicadas (reusar/extender la query de topics en src/lib/queries/, patrón de conteo embebido como getAuthorsDirectory), construida consistente con el sistema de diseño (header al estilo de /authors J27HlC + grid de cards reusando TagPill / tokens existentes), cada card enlaza a /topic/[slug] con TransitionLink. Añadir /topics al sitemap; verificar que el link del nav queda activo en /topics y /topic/[slug]. Opcional loading.tsx reusando el skeleton de la f31.",
+      "acceptance": [
+        "/topics responde 200 y lista los topics del seed con enlaces válidos a /topic/[slug]",
+        "El link 'Topics' del nav ya no da 404 y queda activo en /topics y en las páginas /topic/[slug]",
+        "Consistente con el sistema de diseño (cero hex fuera de globals.css); /topics en sitemap.xml",
+        "Tests RTL de la página + E2E (nav Topics -> /topics -> /topic/[slug]); ./init.sh --full verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 35,
+      "name": "fix_input_focus_style",
+      "title": "Fix: el foco de los campos de texto se ve mal (anillo doble rectangular)",
+      "description": "Al enfocar un campo de texto (p. ej. el email de /signin) aparece un borde negro doble y feo: la regla global :focus-visible (feature 28) pinta un outline rectangular de 2px text-primary con radius-md (6px) sobre el <input> interno, que NO coincide con la forma rounded-full del campo crayon (CrayonFieldOutline) y se solapa con su contorno. Como los inputs de texto activan :focus-visible incluso con click de ratón, se ve mal también al hacer clic. Fix: el foco de los campos crayon (auth-text-field, auth-password-field/eye, settings-text-field, settings-password-field, el Big Search Field de /search y el campo de newsletter) debe mostrarse como UN solo anillo limpio en el CONTENEDOR siguiendo su forma rounded-full (no un outline rectangular en el input). Mantener WCAG 2.4.7/1.4.11 (anillo visible, contraste >=3:1, light+dark): usar text-primary como en el resto. No degradar el anillo de foco de botones/links (ese sigue igual).",
+      "acceptance": [
+        "Al enfocar (click o teclado) un campo de texto, se ve UN solo anillo de foco limpio que sigue la forma rounded-full del campo, sin borde rectangular ni doble",
+        "Aplica a todos los campos crayon: auth (incluido el password con eye toggle), settings, Big Search Field de /search y el input de newsletter",
+        "El foco sigue siendo claramente visible y AA (>=3:1) en light y dark; el anillo de foco de botones y links NO cambia",
+        "Cero hex fuera de globals.css; sin regresiones de a11y (axe/teclado); ./init.sh verde"
+      ],
+      "status": "done"
     }
   ]
 }

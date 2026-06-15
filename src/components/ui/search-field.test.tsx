@@ -41,4 +41,9 @@ describe('SearchField', () => {
     render(<SearchField />)
     expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull()
   })
+
+  it('el contenedor lleva crayon-field para el anillo de foco limpio (f35)', () => {
+    render(<SearchField />)
+    expect(screen.getByRole('search')).toHaveClass('crayon-field')
+  })
 })

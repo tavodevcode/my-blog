@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { createAnonClient } from '@/lib/supabase/int-test-helpers'
+import {
+  createAnonClient,
+  createIntTestUser,
+  deleteIntTestUser,
+  type IntTestUser,
+} from '@/lib/supabase/int-test-helpers'
 
 import { searchAuthors } from './search-authors'
 
@@ -59,5 +64,37 @@ describe('searchAuthors', () => {
   it('tolera caracteres reservados de PostgREST sin romper el filtro', async () => {
     const results = await searchAuthors(anon, 'maya, (linde)"')
     expect(results.map((author) => author.username)).toContain('mayalinde')
+  })
+
+  describe('con un profile sin posts published (cuenta fantasma estilo E2E)', () => {
+    let ghost: IntTestUser
+    let ghostUsername: string
+
+    beforeAll(async () => {
+      // El trigger handle_new_user le crea el profile sin publicar ningún post.
+      ghost = await createIntTestUser('search-ghost')
+      const { data } = await ghost.client
+        .from('profiles')
+        .select('username')
+        .eq('id', ghost.id)
+        .single()
+      ghostUsername = data!.username
+    })
+
+    afterAll(async () => {
+      await deleteIntTestUser(ghost.id)
+    })
+
+    it('NO aparece en la búsqueda aunque su username matchee (f33: filtro >=1 post)', async () => {
+      // Buscamos por su username exacto: el ilike lo encontraría, pero el
+      // filtro de posts published lo excluye.
+      const results = await searchAuthors(anon, ghostUsername)
+      expect(results.map((author) => author.id)).not.toContain(ghost.id)
+    })
+
+    it('los autores del seed con posts siguen apareciendo', async () => {
+      const results = await searchAuthors(anon, 'junokade')
+      expect(results.map((author) => author.username)).toContain('junokade')
+    })
   })
 })

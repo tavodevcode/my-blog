@@ -54,5 +54,9 @@ export async function getAuthorsDirectory (
       stories: posts[0]?.count ?? 0,
       claps: clapsByAuthor.get(author.id) ?? 0,
     }))
+    // Solo autores con >=1 post published: excluye cuentas fantasma (E2E de
+    // signup) cuyo perfil luego da notFound(). Los autores del seed (todos con
+    // posts) no se ven afectados.
+    .filter((author) => author.stories > 0)
     .sort((a, b) => b.stories - a.stories || a.name.localeCompare(b.name))
 }

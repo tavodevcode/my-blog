@@ -36,6 +36,12 @@ function countLabel (count: number, singular: string, plural: string): string {
 }
 
 export function AuthorDirectoryCard ({ author }: AuthorDirectoryCardProps) {
+  // Guarda defensiva (f33): sin username no construimos /author/ ni
+  // /author/undefined (enlace roto que da 404). El filtro de >=1 post de
+  // getAuthorsDirectory ya excluye las cuentas fantasma, pero el nombre se
+  // degrada a texto plano si por lo que sea faltara el username.
+  const hasUsername = typeof author.username === 'string' && author.username.length > 0
+
   return (
     <article className='motion-card-rise motion-hover-lift relative flex flex-col items-center gap-2.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-7 py-8 text-center shadow-featured max-md:flex-row max-md:gap-3.5 max-md:p-[18px] max-md:text-left'>
       {author.avatar_url !== null
@@ -60,9 +66,13 @@ export function AuthorDirectoryCard ({ author }: AuthorDirectoryCardProps) {
 
       <div className='flex min-w-0 flex-col items-center gap-2.5 max-md:flex-1 max-md:items-start max-md:gap-1'>
         <h2 className='font-heading text-[22px] font-bold leading-[1.2] text-text-primary max-md:text-lg'>
-          <TransitionLink href={`/author/${author.username}`} className='after:absolute after:inset-0'>
-            {author.name}
-          </TransitionLink>
+          {hasUsername
+            ? (
+              <TransitionLink href={`/author/${author.username}`} className='after:absolute after:inset-0'>
+                {author.name}
+              </TransitionLink>
+              )
+            : author.name}
         </h2>
 
         {author.bio !== null && (

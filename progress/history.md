@@ -259,3 +259,19 @@
 - **31 loading_skeletons_pencil_fidelity** — DONE (APPROVED). `PostCardSkeleton` alineado 1:1 al componente Pencil `WF7s1` (cover 180 radius-xl, tag 64×22, líneas 18px full/240, meta avatar 28 + nombre 120×13); `Skeleton` base → color token `border-subtle/50` (adapta en dark). Añadidos `loading.tsx` a search/library/authors/dashboard; home/author/topic alineados. 619 unit.
 - **Verificación:** `./init.sh` verde (117 files / 619 tests, cero hex fuera de globals.css). Cada feature con `./init.sh --full` equivalente verde usando Playwright `--workers=2` (la flakiness de auth con paralelismo alto sigue siendo deuda conocida — candidata a fijar `workers` en `playwright.config.ts`). Cero dependencias nuevas en todo el lote.
 - **Pendiente fuera del lote:** `my-blog.ui.lib.pen` sigue modificado y sin commitear (cambio previo a la sesión, no autorizado/no verificado).
+
+---
+
+## 2026-06-15 — Tercer lote post-release (features 32–34) — DONE (34/34)
+- **Agentes:** leader (coordina) → implementer + reviewer por feature. Tres issues de runtime reportados por el usuario.
+- **32 fix_404_duplicate_chrome** — DONE (APPROVED). La 404 duplicaba TopNav/MobileNav/Footer al lanzarse notFound() dentro de (main) (el root not-found montaba su chrome y el (main)/layout también). Fix: contenido extraído a componente puro `src/components/ui/not-found-content.tsx`; el root `not-found.tsx` conserva chrome (URLs sin match); nuevo `src/app/(main)/not-found.tsx` solo contenido. E2E `not-found.spec.ts` (un solo nav/footer). 626 unit.
+- **33 authors_directory_published_filter** — DONE (APPROVED). El directorio /authors listaba cuentas fantasma del E2E (0 posts) cuyo perfil daba 404. Fix: `.filter(a => a.stories > 0)` en `get-authors-directory.ts` y `search-authors.ts`; guarda de username nulo/vacío en author-directory-card y author-result-card. Int tests con cuenta fantasma aislada. test:int 119/119. 628 unit.
+- **34 topics_index_page** — DONE (APPROVED). El nav "Topics" daba 404 (/topics no existía). Creada `src/app/(main)/topics/page.tsx` + query `get-topics-directory.ts` (conteo embebido) + `topic-directory-card.tsx` (TransitionLink a /topic/[slug]) + loading + `/topics` en sitemap. Sin frame Pencil → diseño consistente con /authors (J27HlC). E2E `topics.spec.ts`. 644 unit.
+- **Verificación:** `./init.sh` verde (122 files / 644 tests, cero hex). test:int verde. E2E de las 3 features verdes con `--workers=2`. Cero dependencias nuevas.
+- **Deuda conocida (no bloqueante, reconfirmada):** `e2e/a11y-seo.spec.ts:21` (feature 28: foco en h1 al navegar a /authors) es flaky por una race rAF + View Transition; NO es regresión de este lote (el reviewer de f34 lo reprodujo en aislamiento). Candidata a estabilizar. Sigue pendiente fijar `workers` en `playwright.config.ts`.
+
+---
+
+## 2026-06-15 — Fix foco de campos de texto (feature 35) — DONE (35/35)
+- **Agentes:** leader → implementer → reviewer.
+- **35 fix_input_focus_style** — DONE (APPROVED). El anillo global :focus-visible (f28) pintaba un outline rectangular radius-md de 2px sobre el <input> interno de los campos crayon (rounded-full) → borde doble desalineado, visible también con click (los inputs de texto casan :focus-visible siempre). Fix: clase compartida `.crayon-field` en el contenedor + 2 reglas en globals.css: el contenedor pinta el anillo (text-primary, sigue su rounded-full) vía :has(input:focus-visible), y el input interno lo neutraliza (outline/box-shadow none). Aplicado a auth-text-field, auth-password-field (eye-toggle conserva su foco de botón), settings-text-field (+ textarea bio), settings-password-field, search-field y newsletter-form. Anillo de botones/links intacto. Contraste 17.4:1 light / 12.4:1 dark. 649 unit + E2E de foco verde.

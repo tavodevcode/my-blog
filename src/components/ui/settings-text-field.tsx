@@ -78,7 +78,7 @@ export function SettingsTextField ({
       </label>
       {multiline
         ? (
-          <div className='relative flex h-[84px] w-[560px] rounded-lg bg-surface-input px-[18px] py-3 max-md:w-full'>
+          <div className='crayon-field relative flex h-[84px] w-[560px] rounded-lg bg-surface-input px-[18px] py-3 max-md:w-full'>
             <CrayonFieldOutline />
             <textarea
               id={id}
@@ -91,7 +91,7 @@ export function SettingsTextField ({
           </div>
           )
         : (
-          <div className='relative flex h-[46px] w-[420px] items-center gap-2.5 rounded-full bg-surface-input px-[18px] max-md:w-full'>
+          <div className='crayon-field relative flex h-[46px] w-[420px] items-center gap-2.5 rounded-full bg-surface-input px-[18px] max-md:w-full'>
             <CrayonFieldOutline />
             <input
               id={id}

@@ -73,6 +73,12 @@ describe('AuthorDirectoryCard', () => {
     expect(screen.getByRole('link', { name: 'Maya Linde' })).toBeInTheDocument()
   })
 
+  it('sin username no renderiza un link roto (guarda f33): nombre como texto', () => {
+    render(<AuthorDirectoryCard author={{ ...AUTHOR, username: '' }} />)
+    expect(screen.getByText('Maya Linde')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
   it('en mobile la card es una fila con chevron y sin Follow (frame xUDZJ, f22)', () => {
     const { container } = render(<AuthorDirectoryCard author={AUTHOR} />)
     expect(container.querySelector('article')).toHaveClass('max-md:flex-row', 'max-md:text-left')

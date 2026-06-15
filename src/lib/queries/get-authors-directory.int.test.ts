@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { createAnonClient, SEED_USER_EMAILS } from '@/lib/supabase/int-test-helpers'
+import {
+  createAnonClient,
+  createIntTestUser,
+  deleteIntTestUser,
+  type IntTestUser,
+  SEED_USER_EMAILS,
+} from '@/lib/supabase/int-test-helpers'
 
 import { getAuthorStats } from './get-author-stats'
 import { getAuthorsDirectory } from './get-authors-directory'
@@ -12,7 +18,7 @@ import { getAuthorsDirectory } from './get-authors-directory'
 describe('getAuthorsDirectory', () => {
   const anon = createAnonClient()
 
-  it('lista todos los profiles: al menos los 6 autores del seed', async () => {
+  it('lista los autores del seed (todos con >=1 post published)', async () => {
     const authors = await getAuthorsDirectory(anon)
     const usernames = authors.map((author) => author.username)
 
@@ -20,6 +26,42 @@ describe('getAuthorsDirectory', () => {
     for (const username of ['mayalinde', 'eliasvera', 'junokade', 'irisokafor', 'tomasrey', 'saralowe']) {
       expect(usernames).toContain(username)
     }
+  })
+
+  it('todos los autores listados tienen al menos un post published', async () => {
+    const authors = await getAuthorsDirectory(anon)
+    expect(authors.length).toBeGreaterThan(0)
+    for (const author of authors) {
+      expect(author.stories).toBeGreaterThanOrEqual(1)
+    }
+  })
+
+  describe('con un profile sin posts published (cuenta fantasma estilo E2E)', () => {
+    let ghost: IntTestUser
+
+    beforeAll(async () => {
+      // El trigger handle_new_user le crea el profile, pero no publica ningún
+      // post: replica las cuentas que deja el E2E de signup.
+      ghost = await createIntTestUser('directory-ghost')
+    })
+
+    afterAll(async () => {
+      await deleteIntTestUser(ghost.id)
+    })
+
+    it('NO aparece en el directorio (f33: filtro >=1 post published)', async () => {
+      const authors = await getAuthorsDirectory(anon)
+      expect(authors.map((author) => author.id)).not.toContain(ghost.id)
+    })
+
+    it('los autores del seed siguen listados con sus conteos correctos', async () => {
+      const authors = await getAuthorsDirectory(anon)
+      const maya = authors.find((author) => author.username === 'mayalinde')
+      expect(maya).toBeDefined()
+      const stats = await getAuthorStats(anon, maya!.id)
+      expect(maya!.stories).toBe(stats.stories)
+      expect(maya!.claps).toBe(stats.claps)
+    })
   })
 
   it('stories es el conteo real de posts published (los drafts no cuentan)', async () => {

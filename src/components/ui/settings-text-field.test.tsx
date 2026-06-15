@@ -72,4 +72,16 @@ describe('SettingsTextField', () => {
     expect(screen.queryByRole('alert')).toBeNull()
     expect(screen.getByLabelText('Display name')).not.toHaveAttribute('aria-describedby')
   })
+
+  it('el contenedor del input lleva crayon-field (anillo de foco limpio, f35)', () => {
+    render(<SettingsTextField id='f-name' name='name' label='Display name' />)
+    const input = screen.getByLabelText('Display name')
+    expect(input.parentElement).toHaveClass('crayon-field')
+  })
+
+  it('el contenedor del textarea (BIO) lleva crayon-field (f35)', () => {
+    render(<SettingsTextField id='f-bio' name='bio' label='Bio' multiline />)
+    const textarea = screen.getByLabelText('Bio')
+    expect(textarea.parentElement).toHaveClass('crayon-field')
+  })
 })

@@ -449,3 +449,32 @@ main:focus,
 main:focus-visible {
   outline: none;
 }
+
+/*
+ * Campos crayon (auth/settings/search/newsletter, f35): son una píldora
+ * `rounded-full` (o `rounded-lg` en el textarea de BIO) con un contorno SVG
+ * crayon y un <input>/<textarea> interno transparente. El anillo de foco
+ * genérico (regla :focus-visible de arriba) pinta un rectángulo `radius-md`
+ * sobre el input interno que NO sigue la forma del campo → borde doble feo.
+ *
+ * Fix: el anillo se pinta en el CONTENEDOR `.crayon-field`. Como outline y
+ * box-shadow heredan el `border-radius` del elemento, un anillo en el
+ * contenedor `rounded-full` se lee como una píldora limpia. Mismos valores que
+ * el anillo global (2px text-primary, offset 2px, hueco surface-primary) →
+ * mantiene WCAG 2.4.7/1.4.11 (text-primary ≥14:1 en ambos temas).
+ *
+ * Se neutraliza el anillo rectangular del input/textarea interno (no del
+ * eye-toggle: ese es un <button> y conserva su :focus-visible de control).
+ */
+.crayon-field:has(input:focus-visible),
+.crayon-field:has(textarea:focus-visible) {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-surface-primary);
+}
+
+.crayon-field input:focus-visible,
+.crayon-field textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

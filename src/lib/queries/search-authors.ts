@@ -20,10 +20,14 @@ export async function searchAuthors (supabase: TypedSupabaseClient, query: strin
     .order('name', { ascending: true })
 
   if (error) throw new Error(`searchAuthors: ${error.message}`)
-  return data.map(({ posts, ...author }) => ({
-    ...author,
-    stories: posts[0]?.count ?? 0,
-  }))
+  return data
+    .map(({ posts, ...author }) => ({
+      ...author,
+      stories: posts[0]?.count ?? 0,
+    }))
+    // Mismo criterio que el directorio (f33): no surfacear autores sin posts
+    // published (cuentas fantasma del E2E de signup que dan 404 en su perfil).
+    .filter((author) => author.stories > 0)
 }
 
 export type SearchAuthor = Awaited<ReturnType<typeof searchAuthors>>[number]

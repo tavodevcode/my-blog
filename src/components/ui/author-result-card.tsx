@@ -29,6 +29,10 @@ const AVATAR_SIZE = 48
 
 export function AuthorResultCard ({ author }: AuthorResultCardProps) {
   const tagline = `Wrote ${author.stories} ${author.stories === 1 ? 'story' : 'stories'}`
+  // Guarda defensiva (f33): sin username no construimos /author/undefined.
+  // searchAuthors ya excluye autores sin posts published; el nombre se
+  // degrada a texto plano si faltara el username.
+  const hasUsername = typeof author.username === 'string' && author.username.length > 0
 
   return (
     <article className='motion-hover-lift relative flex w-[560px] items-center gap-3.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-5 py-4 shadow-featured max-md:w-full max-md:gap-3 max-md:px-4 max-md:py-3.5'>
@@ -53,9 +57,13 @@ export function AuthorResultCard ({ author }: AuthorResultCardProps) {
 
       <div className='flex min-w-0 flex-1 flex-col gap-1'>
         <h3 className='font-heading text-lg font-bold leading-[1.2] text-text-primary'>
-          <TransitionLink href={`/author/${author.username}`} className='after:absolute after:inset-0'>
-            {author.name}
-          </TransitionLink>
+          {hasUsername
+            ? (
+              <TransitionLink href={`/author/${author.username}`} className='after:absolute after:inset-0'>
+                {author.name}
+              </TransitionLink>
+              )
+            : author.name}
         </h3>
         <p className='font-caption text-xs text-text-muted'>{tagline}</p>
       </div>
