@@ -9,8 +9,4 @@
 
 ## Plan
 
-_Sin feature activa._
-
-## Bitácora
-
-_Sin entradas._
+- (sin sesión activa)

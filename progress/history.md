@@ -217,3 +217,19 @@
 - **Verificación final (re-revisión):** `./init.sh` verde (103 files / 529 unit, cero hex fuera de globals.css). `./init.sh --full` verde — 0 E2E fallando en ambos projects (desktop-1440 y mobile-390). Fidelidad visual APROBADA por muestreo de 8 pantallas (tC60Z/E4IT27/XUkWY/fXa3U/tjxYs/Q2IWC + no-regresión 1440): fiel a los frames Mobile/* en todas. Veredicto final: APPROVED.
 - **Informes:** `progress/impl_mobile_extended_a.md` + `progress/impl_mobile_extended_b.md` (implementers A/B), `progress/review_mobile_extended.md` (reviewer, ronda 1 CHANGES_REQUESTED → re-revisión APPROVED), `progress/explore_mobile_extended_frames.md` (specs de los 10 frames), `progress/design-refs/impl-f22{a,b}-*/review-f22-*` (capturas visuales).
 - **Cierre:** feature 22 → `done` en feature_list.json. Próximo: feature 23 (`release_readiness`).
+
+---
+
+## 2026-06-15 — Feature 23: release_readiness — DONE — PROYECTO CERRADO (23/23)
+- **Agentes:** leader → implementer → reviewer (APPROVED a la primera, sin fix-loop).
+- **Qué se hizo:** pasada final de endurecimiento y cierre del proyecto. Sin cambios de código de producción ni tests nuevos — el repo ya estaba en estado verde de punta a punta tras las 22 features anteriores. El implementer ejecutó `pnpm build` (exit 0, 19 rutas, sin errores TypeScript), `./init.sh --full` (exit 0, 12/12 bloques verdes) y recorrió CHECKPOINTS C1–C5 verificando manualmente cada box.
+- **Resultado de `pnpm build`:** Next.js 16.2.9 (Turbopack), compiled in 2.1s, 18/18 static pages, 19 rutas generadas. Sin errores. Advertencia no bloqueante de worktree (múltiple `pnpm-workspace.yaml`, entorno externo al proyecto).
+- **Resultado de `./init.sh --full` (12 bloques):** entorno (node v24.13.1, pnpm 11.1.1), política pnpm, archivos arnés, feature_list.json, tokens sin hex fuera de globals.css, lint, typecheck, 103 archivos / 529 tests unitarios verdes, Supabase local, integración, build de producción, E2E desktop-1440 y mobile-390 — todos OK.
+- **CHECKPOINTS C1–C5:** todos los boxes [x] marcados por el implementer y re-verificados por el reviewer de forma independiente.
+  - C1 (arnés): 8/8 archivos presentes, `.husky/pre-commit` = `./init.sh`, exit 0.
+  - C2 (estado coherente): 1 `in_progress` (f23) → 0 al cerrar, 22 → 23 `done`, 529 tests verdes, `current.md` describe la sesión activa.
+  - C3 (arquitectura): 0 hex fuera de globals.css, 0 imports `@supabase/supabase-js` en components/app, RLS en 6/6 tablas, 0 `console.log` debug, solo `pnpm-lock.yaml`, `ejemplo-harness-subagentes-main/` intacto.
+  - C4 (verificación real): 103 archivos de test / 529 unit verdes, lint y typecheck limpios, E2E verde en ambos projects, 22 archivos `progress/review_*.md` con veredicto APPROVED y fidelidad visual.
+  - C5 (cierre limpio): `git status` sin artefactos temporales, `test-results/` y `playwright-report/` en `.gitignore`, `history.md` con 23 entradas DONE.
+- **Informes:** `progress/impl_release_readiness.md` (implementer) y `progress/review_release_readiness.md` (reviewer, veredicto APPROVED, sin cambios requeridos).
+- **Cierre del proyecto:** feature 23 → `done` en `feature_list.json`. **23/23 features DONE. El proyecto gusblog está completo.**
