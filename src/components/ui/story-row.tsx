@@ -17,7 +17,7 @@ export interface StoryRowProps {
 
 export function StoryRow ({ story }: StoryRowProps) {
   return (
-    <li className='flex items-center gap-4 px-7 py-[18px] max-md:gap-3 max-md:px-4 max-md:py-3.5'>
+    <li className='motion-row flex items-center gap-4 px-7 py-[18px] max-md:gap-3 max-md:px-4 max-md:py-3.5'>
       <div className='flex min-w-0 flex-1 flex-col gap-1'>
         <h3 className='truncate font-heading text-[19px] font-bold leading-[1.3] text-text-primary max-md:whitespace-normal max-md:text-[17px]'>
           {story.title}

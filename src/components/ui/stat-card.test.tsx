@@ -29,7 +29,7 @@ describe('StatCard', () => {
       'font-caption', 'text-[13px]', 'text-text-secondary'
     )
     expect(screen.getByText('2 drafts in progress')).toHaveClass(
-      'font-caption', 'text-xs', 'text-accent-primary'
+      'font-caption', 'text-xs', 'text-accent-text'
     )
   })
 

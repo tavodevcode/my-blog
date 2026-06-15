@@ -125,6 +125,23 @@ describe('Home (/)', () => {
     expect(within(newsletter).getByRole('button', { name: 'Subscribe' })).toBeDisabled()
   })
 
+  it('excluye del feed el post destacado para no duplicar la story ni el view-transition-name (f25)', async () => {
+    // El destacado (más clapeado) puede ser también de los más recientes: el
+    // feed de abajo no debe repetirlo (post-cover/title-<slug> debe ser único).
+    const featuredAlsoInFeed = { ...makeFeedPost(3), slug: 'lighthouse-keeper', title: 'Repetido' }
+    vi.mocked(getFeedPosts).mockResolvedValue([
+      makeFeedPost(1),
+      featuredAlsoInFeed as FeedPost,
+      makeFeedPost(2),
+    ])
+    vi.mocked(getFeaturedPosts).mockResolvedValue([FEATURED])
+    render(await HomePage())
+    const feed = screen.getByRole('region', { name: 'Latest stories' })
+    // El featured sigue en su sección; en el feed no aparece la card repetida.
+    expect(within(feed).queryByRole('heading', { name: 'Repetido' })).toBeNull()
+    expect(within(feed).getByRole('heading', { name: 'Historia 1' })).toBeInTheDocument()
+  })
+
   it('sin post destacado no renderiza la sección Featured (sin estados rotos)', async () => {
     vi.mocked(getFeedPosts).mockResolvedValue([makeFeedPost(1)])
     vi.mocked(getFeaturedPosts).mockResolvedValue([])

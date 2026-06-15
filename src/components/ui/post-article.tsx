@@ -1,13 +1,14 @@
 import { Ellipsis, Share } from 'lucide-react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { Avatar } from '@/components/ui/avatar'
 import { BackButton } from '@/components/ui/back-button'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { Button } from '@/components/ui/button'
 import { ClapButton } from '@/components/ui/clap-button'
 import { TagPill } from '@/components/ui/tag-pill'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { formatPostDate } from '@/lib/format-date'
+import { sharedElementStyle } from '@/lib/motion/view-transition-name'
 import { readingTimeLabel } from '@/lib/reading-time'
 
 // Article Wrap ZVcG1 del frame Article Reader (b7LwnQ): header 720 centrado,
@@ -25,6 +26,8 @@ import { readingTimeLabel } from '@/lib/reading-time'
 // Shape estructural mínimo, compatible con PostDetail (getPostBySlug) sin
 // acoplar ui/ a los tipos de Supabase (mismo patrón que PostCardPost).
 export interface ArticlePost {
+  /** Slug del post: ancla de los shared elements (post-cover/title-<slug>, f25). */
+  slug: string
   title: string
   excerpt: string | null
   content: string
@@ -77,10 +80,26 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
         <BackButton />
         <div className='flex items-center gap-4'>
           <BookmarkButton postId={engagement.postId} bookmarked={engagement.bookmarked} />
-          <span aria-hidden='true' className='flex items-center gap-4 text-text-secondary'>
-            <Share className='h-5 w-5' />
-            <Ellipsis className='h-5 w-5' />
-          </span>
+          {/* A-002: afordancias de acción honestas (sin backend) → botones
+              deshabilitados con label accesible, no iconos aria-hidden. */}
+          <button
+            type='button'
+            disabled
+            aria-label='Share (not available yet)'
+            title='Sharing is not available yet'
+            className='text-text-secondary'
+          >
+            <Share aria-hidden='true' className='h-5 w-5' />
+          </button>
+          <button
+            type='button'
+            disabled
+            aria-label='More options (not available yet)'
+            title='More options are not available yet'
+            className='text-text-secondary'
+          >
+            <Ellipsis aria-hidden='true' className='h-5 w-5' />
+          </button>
         </div>
       </div>
 
@@ -89,7 +108,10 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
         {/* Pill del topic principal → /topic/[slug] (f13) */}
         {topic !== undefined && <TagPill href={`/topic/${topic.slug}`}>{topic.name}</TagPill>}
 
-        <h1 className='text-center font-heading text-5xl font-bold leading-[1.15] text-text-primary max-md:text-[30px] max-md:leading-[1.18]'>
+        <h1
+          className='text-center font-heading text-5xl font-bold leading-[1.15] text-text-primary max-md:text-[30px] max-md:leading-[1.18]'
+          style={sharedElementStyle('postTitle', post.slug)}
+        >
           {post.title}
         </h1>
 
@@ -107,15 +129,15 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
           {/* En mobile el byline se apila centrado (avatar sobre nombre/fecha, k2AKJQ) */}
           <div className='relative flex items-center gap-3 max-md:flex-col max-md:gap-2'>
             {post.author.avatar_url !== null && (
-              <Avatar src={post.author.avatar_url} alt='' size={44} />
+              <Avatar src={post.author.avatar_url} alt={post.author.name} size={44} />
             )}
             <div className='flex flex-col gap-[3px] max-md:items-center'>
-              <Link
+              <TransitionLink
                 href={`/author/${post.author.username}`}
                 className='font-caption text-sm font-semibold text-text-primary after:absolute after:inset-0'
               >
                 {post.author.name}
-              </Link>
+              </TransitionLink>
               <span className='font-caption text-[13px] text-text-muted'>{meta}</span>
             </div>
           </div>
@@ -131,16 +153,37 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
               userClaps={engagement.userClaps}
             />
             <BookmarkButton postId={engagement.postId} bookmarked={engagement.bookmarked} />
-            <span aria-hidden='true' className='flex items-center gap-[18px] text-text-secondary'>
-              <Share className='h-5 w-5' />
-              <Ellipsis className='h-5 w-5' />
-            </span>
+            {/* A-002: ver nota de la M Article Bar — botones deshabilitados
+                accesibles en lugar de iconos aria-hidden. */}
+            <button
+              type='button'
+              disabled
+              aria-label='Share (not available yet)'
+              title='Sharing is not available yet'
+              className='text-text-secondary'
+            >
+              <Share aria-hidden='true' className='h-5 w-5' />
+            </button>
+            <button
+              type='button'
+              disabled
+              aria-label='More options (not available yet)'
+              title='More options are not available yet'
+              className='text-text-secondary'
+            >
+              <Ellipsis aria-hidden='true' className='h-5 w-5' />
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Article Hero Image Pwp73 — 220h con margen de 16px en mobile */}
-      <div className='relative h-[460px] w-[860px] overflow-hidden rounded-xl bg-surface-secondary shadow-featured max-md:h-[220px] max-md:w-[calc(100%-32px)]'>
+      {/* Article Hero Image Pwp73 — 220h con margen de 16px en mobile.
+          Shared element (f25): morfea desde la portada de la card de origen
+          (post-cover-<slug>). */}
+      <div
+        className='relative h-[460px] w-[860px] overflow-hidden rounded-xl bg-surface-secondary shadow-featured max-md:h-[220px] max-md:w-[calc(100%-32px)]'
+        style={sharedElementStyle('postCover', post.slug)}
+      >
         {post.cover_image !== null && (
           <Image
             src={post.cover_image}
@@ -178,11 +221,11 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
         {/* Author Bio Card Dl9kl — apilada y centrada en mobile (k2AKJQ) */}
         <div className='flex items-center gap-5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-8 py-7 shadow-featured max-md:flex-col max-md:gap-4 max-md:px-6 max-md:text-center'>
           {post.author.avatar_url !== null && (
-            <Avatar src={post.author.avatar_url} alt='' size={64} />
+            <Avatar src={post.author.avatar_url} alt={post.author.name} size={64} />
           )}
           <div className='flex flex-1 flex-col gap-1.5'>
             <h2 className='font-heading text-xl font-bold text-text-primary'>
-              <Link href={`/author/${post.author.username}`}>{post.author.name}</Link>
+              <TransitionLink href={`/author/${post.author.username}`}>{post.author.name}</TransitionLink>
             </h2>
             {post.author.bio !== null && (
               <p className='font-body text-sm leading-[1.55] text-text-secondary'>

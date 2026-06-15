@@ -54,16 +54,16 @@ describe('Topic Page (/topic/[slug]) — 404 honesto + streaming', () => {
   })
 
   it('generateMetadata usa el nombre y la descripción del topic (query ligera)', async () => {
-    await expect(
-      generateMetadata({ params: Promise.resolve({ slug: 'poetry' }) })
-    ).resolves.toEqual({
-      title: 'Poetry — gusblog',
-      description: 'Versos, ritmo y la palabra exacta.',
-    })
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: 'poetry' }) })
+
+    expect(meta.title).toEqual({ absolute: 'Poetry — gusblog' })
+    expect(meta.description).toBe('Versos, ritmo y la palabra exacta.')
+    expect(meta.openGraph?.title).toBe('Poetry')
+    expect(meta.alternates?.canonical).toContain('/topic/poetry')
 
     vi.mocked(getTopicBySlug).mockResolvedValue(null)
     await expect(
       generateMetadata({ params: Promise.resolve({ slug: 'no-existe' }) })
-    ).resolves.toEqual({ title: 'gusblog' })
+    ).resolves.toEqual({ title: { absolute: 'gusblog' } })
   })
 })

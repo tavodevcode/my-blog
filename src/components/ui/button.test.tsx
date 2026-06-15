@@ -49,6 +49,11 @@ describe('Button', () => {
     expect(paths?.[1]).toHaveAttribute('opacity', '0.25')
   })
 
+  it('incluye la clase de press crayon (microinteracción al :active, f26)', () => {
+    render(<Button>Start writing</Button>)
+    expect(screen.getByRole('button', { name: 'Start writing' })).toHaveClass('motion-press')
+  })
+
   it('propaga atributos nativos del botón (type, disabled) y el onClick', async () => {
     const user = userEvent.setup()
     const onClick = vi.fn()

@@ -44,7 +44,7 @@ const AVATAR_SRC = '/images/generated-1781129325239.png'
 
 export default function StyleguidePage () {
   return (
-    <main className='py-16'>
+    <main id='main' tabIndex={-1} className='py-16'>
       <div className='mx-auto max-w-5xl px-8'>
         <h1 className='font-heading text-4xl text-text-primary'>Styleguide</h1>
         <p className='mt-2 font-body text-text-secondary'>

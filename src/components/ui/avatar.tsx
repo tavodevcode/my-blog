@@ -18,21 +18,32 @@ export interface AvatarProps {
   sizeMobile?: number
   /** Stroke crayon 1.5 (variante del avatar en el Top Nav). */
   outlined?: boolean
+  /**
+   * `view-transition-name` para el morfeo de shared element (f25): el avatar
+   * de una card de autor morfea hacia el del header de perfil. Solo lo pasan
+   * los callers donde el autor es único en la página (cards de autor +
+   * perfil), nunca los bylines del feed (un autor puede repetirse → colisión).
+   */
+  viewTransitionName?: string
   className?: string
 }
 
 const BASE_SIZE = 36
 
-export function Avatar ({ src, alt, size = BASE_SIZE, sizeMobile, outlined = false, className = '' }: AvatarProps) {
+export function Avatar ({ src, alt, size = BASE_SIZE, sizeMobile, outlined = false, viewTransitionName, className = '' }: AvatarProps) {
   const outlineClass = outlined ? ' border-[1.5px] border-crayon' : ''
   const responsive = sizeMobile !== undefined
   const sizeClass = responsive
     ? ' h-[var(--avatar-size)] w-[var(--avatar-size)] max-md:h-[var(--avatar-size-m)] max-md:w-[var(--avatar-size-m)]'
     : ''
-  // Las CSS custom properties no están en el tipo CSSProperties: cast puntual.
+  // Las CSS custom properties (y viewTransitionName) no están en el tipo
+  // CSSProperties: cast puntual.
   const style: CSSProperties = responsive
     ? ({ '--avatar-size': `${size}px`, '--avatar-size-m': `${sizeMobile}px` } as CSSProperties)
     : { width: size, height: size }
+  if (viewTransitionName !== undefined) {
+    (style as Record<string, string>).viewTransitionName = viewTransitionName
+  }
   return (
     <Image
       src={src}

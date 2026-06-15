@@ -11,11 +11,28 @@ const AUTHOR = {
 }
 
 describe('AuthorResultCard', () => {
+  it('lleva la clase de hover-lift (microinteracción f26)', () => {
+    render(<AuthorResultCard author={AUTHOR} />)
+    expect(screen.getByRole('article')).toHaveClass('motion-hover-lift')
+  })
+
   it('la card navega al perfil del autor vía el link del nombre', () => {
     render(<AuthorResultCard author={AUTHOR} />)
     expect(screen.getByRole('link', { name: 'Maya Linde' })).toHaveAttribute(
       'href', '/author/mayalinde'
     )
+  })
+
+  it('el avatar lleva el view-transition-name del username (shared element, f25)', () => {
+    const { container } = render(<AuthorResultCard author={{ ...AUTHOR, username: 'unique-user' }} />)
+    expect(container.querySelector('img')?.getAttribute('style')).toContain(
+      'view-transition-name: author-avatar-unique-user'
+    )
+  })
+
+  it('el avatar lleva el nombre del autor como alt (retrato no decorativo, A-001)', () => {
+    render(<AuthorResultCard author={AUTHOR} />)
+    expect(screen.getByRole('img', { name: 'Maya Linde' })).toBeInTheDocument()
   })
 
   it('muestra el conteo real de stories con plural correcto', () => {

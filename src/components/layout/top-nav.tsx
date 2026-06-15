@@ -1,12 +1,12 @@
 'use client'
 
 import { Feather, Search } from 'lucide-react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { UserMenu } from '@/components/layout/user-menu'
 import { Button } from '@/components/ui/button'
 import { CrayonCircle } from '@/components/ui/crayon-circle'
 import { NavLink } from '@/components/ui/nav-link'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { WavyRule } from '@/components/ui/wavy-rule'
 
 // Fiel al componente Top Nav `wcsxw` del .pen: padding 20/64, space-between,
@@ -79,14 +79,14 @@ function CrayonSearchOutline () {
 // real llega en la feature 14.
 function SearchPill () {
   return (
-    <Link
+    <TransitionLink
       href='/search'
       className='relative flex h-[38px] w-[170px] items-center gap-2 rounded-full bg-surface-card px-4'
     >
       <CrayonSearchOutline />
       <Search aria-hidden='true' className='h-[15px] w-[15px] text-text-muted' />
       <span className='font-caption text-[13px] text-text-muted'>Search stories…</span>
-    </Link>
+    </TransitionLink>
   )
 }
 
@@ -101,13 +101,13 @@ export function TopNav ({ user = null, currentPath }: TopNavProps) {
       aria-label='Main'
       className='relative flex w-full items-center justify-between px-16 py-5'
     >
-      <Link href='/' className='flex items-center gap-2.5'>
+      <TransitionLink href='/' className='flex items-center gap-2.5'>
         <span className='relative flex h-8 w-8 items-center justify-center'>
           <CrayonCircle />
           <Feather aria-hidden='true' className='relative h-4 w-4 text-text-inverse' />
         </span>
         <span className='font-heading text-2xl font-bold text-text-primary'>gusblog</span>
-      </Link>
+      </TransitionLink>
 
       <div className='flex items-center gap-8'>
         {NAV_ITEMS.map((item) => (

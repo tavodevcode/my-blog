@@ -48,7 +48,7 @@ describe('TabBar', () => {
     render(<TabBar />)
     const active = screen.getByRole('link', { name: activeLabel })
     expect(active).toHaveAttribute('aria-current', 'page')
-    expect(active).toHaveClass('text-accent-primary')
+    expect(active).toHaveClass('text-accent-text')
     for (const label of ['Home', 'Search', 'Library', 'Profile']) {
       if (label === activeLabel) continue
       const link = screen.getByRole('link', { name: label })
@@ -62,7 +62,7 @@ describe('TabBar', () => {
     render(<TabBar />)
     const profile = screen.getByRole('link', { name: 'Profile' })
     expect(profile).toHaveAttribute('aria-current', 'page')
-    expect(profile).toHaveClass('text-accent-primary')
+    expect(profile).toHaveClass('text-accent-text')
     for (const label of ['Home', 'Search', 'Library']) {
       expect(screen.getByRole('link', { name: label })).not.toHaveAttribute('aria-current')
     }

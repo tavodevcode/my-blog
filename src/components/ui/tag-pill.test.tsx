@@ -17,7 +17,8 @@ describe('TagPill', () => {
       'font-caption',
       'text-xs',
       'font-medium',
-      'text-text-primary'
+      // accent-secondary es claro en ambos temas → label oscuro fijo (AA en dark)
+      'text-text-on-light'
     )
   })
 
@@ -44,17 +45,19 @@ describe('TagPill', () => {
     expect(pill).toHaveClass('mt-2', 'bg-accent-secondary')
   })
 
-  it('tone="muted" usa fill surface-secondary (pill Draft del dashboard, Vspox)', () => {
+  it('tone="muted" usa fill surface-secondary y label text-primary (sigue al tema)', () => {
+    // surface-secondary invierte con el tema (claro en light, oscuro en dark),
+    // así que el label text-primary invierte con él y mantiene contraste.
     render(<TagPill tone='muted'>Draft</TagPill>)
     const pill = screen.getByText('Draft')
     expect(pill).toHaveClass('bg-surface-secondary', 'rounded-full', 'text-text-primary')
     expect(pill).not.toHaveClass('bg-accent-secondary')
   })
 
-  it('tone="featured" usa fill accent-primary (Featured Card de Home)', () => {
+  it('tone="featured" usa fill accent-primary y label oscuro fijo (Featured Card de Home)', () => {
     render(<TagPill tone='featured'>Featured</TagPill>)
     const pill = screen.getByText('Featured')
-    expect(pill).toHaveClass('bg-accent-primary', 'rounded-full', 'text-text-primary')
+    expect(pill).toHaveClass('bg-accent-primary', 'rounded-full', 'text-text-on-light')
     expect(pill).not.toHaveClass('bg-accent-secondary')
   })
 

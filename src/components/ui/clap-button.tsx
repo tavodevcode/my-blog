@@ -8,7 +8,9 @@ import { clapPost } from '@/lib/actions/engagement'
 // .pen no trae UI de claps, ver progress/explore_post_engagement.md): icono
 // hand-heart 20px en el lenguaje de la fila de iconos de b7LwnQ + contador
 // total Geist 13 text-muted al lado. text-secondary sin clap propio,
-// accent-primary cuando el usuario ya aplaudió. Cada click suma 1 (tope 50
+// accent-text cuando el usuario ya aplaudió (token auxiliar accesible: el
+// color es el ÚNICO diferenciador del estado, así que debe cumplir 1.4.11
+// ≥3:1 — accent-primary solo daba 2.20:1 sobre surface-primary). Cada click suma 1 (tope 50
 // por usuario, el del CHECK de la DB); anónimo → la action redirige a
 // /signin. El estado visible se actualiza con los totales REALES que
 // devuelve la action (DB), no con aritmética local.
@@ -47,7 +49,7 @@ export function ClapButton ({ postId, totalClaps, userClaps }: ClapButtonProps) 
         disabled={pending}
         aria-pressed={clapped}
         aria-label={`Clap for this story (${totals.totalClaps} claps, ${totals.userClaps} yours)`}
-        className={clapped ? 'text-accent-primary' : 'text-text-secondary'}
+        className={clapped ? 'text-accent-text' : 'text-text-secondary'}
       >
         <HandHeart aria-hidden='true' className='h-5 w-5' />
       </button>

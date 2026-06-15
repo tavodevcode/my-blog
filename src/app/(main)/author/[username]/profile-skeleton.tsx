@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 export function AuthorProfileSkeleton () {
   return (
-    <main aria-busy='true'>
+    <main id='main' tabIndex={-1} aria-busy='true'>
       <p role='status' className='sr-only'>Loading author profile…</p>
 
       {/* <768px (f22): misma geometría del frame tC60Z — avatar 92, 1 col,

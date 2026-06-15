@@ -63,7 +63,7 @@ export default async function DashboardPage ({ searchParams }: DashboardPageProp
   const emptyLabel = activeTab === 'published' ? 'No published stories yet.' : 'No drafts yet.'
 
   return (
-    <main>
+    <main id='main' tabIndex={-1}>
       {/* Mobile (fXa3U): header [24,16,16,16] gap 10, título 32 + saludo 13;
           el CTA del header baja al MD CTA centrado del final. */}
       <header className='flex items-center justify-between px-[120px] pb-8 pt-[52px] max-md:px-4 max-md:pb-4 max-md:pt-6'>

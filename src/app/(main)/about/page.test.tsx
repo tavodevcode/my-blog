@@ -72,7 +72,7 @@ describe('About (/about)', () => {
     ]
     for (const [value, label] of expected) {
       expect(within(numbers).getByText(value)).toHaveClass(
-        'font-heading', 'text-[44px]', 'text-accent-primary'
+        'font-heading', 'text-[44px]', 'text-accent-text'
       )
       expect(within(numbers).getByText(label)).toHaveClass('font-caption', 'text-text-muted')
     }

@@ -25,6 +25,11 @@ function makePost (overrides: Partial<PostCardPost> = {}): PostCardPost {
 }
 
 describe('FeaturedStoryCard', () => {
+  it('lleva las clases de microinteracción: entrada animada + hover-lift (f26)', () => {
+    render(<FeaturedStoryCard post={makePost()} />)
+    expect(screen.getByRole('article')).toHaveClass('motion-card-rise', 'motion-hover-lift')
+  })
+
   it('renderiza la card con pills, título Playfair 36 y excerpt', () => {
     render(<FeaturedStoryCard post={makePost()} />)
     expect(screen.getByRole('article')).toHaveClass('shadow-featured', 'rounded-xl')
@@ -59,6 +64,8 @@ describe('FeaturedStoryCard', () => {
     expect(screen.getByText('Lena Horvat')).toHaveClass('font-caption')
     expect(screen.getByText('Jun 2 · 2 min read')).toHaveClass('text-text-muted')
     expect(container.querySelector('img[width="32"]')).not.toBeNull()
+    // A-001: el avatar del autor lleva el nombre como alt (retrato no decorativo).
+    expect(screen.getByRole('img', { name: 'Lena Horvat' })).toHaveAttribute('width', '32')
   })
 
   it('sin cover_image deja el placeholder 560×414 surface-secondary sin <img>', () => {

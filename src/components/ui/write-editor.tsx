@@ -2,7 +2,6 @@
 
 import { Calendar, Check, X } from 'lucide-react'
 import Image from 'next/image'
-import Link from 'next/link'
 import { useActionState, useState } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -10,6 +9,7 @@ import { CoverImagePicker } from '@/components/ui/cover-image-picker'
 import { EditorToolbar } from '@/components/ui/editor-toolbar'
 import { MobileEditorToolbar } from '@/components/ui/mobile-editor-toolbar'
 import { TopicTagPicker } from '@/components/ui/topic-tag-picker'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { publishPost, saveDraft, type EditorFormState } from '@/lib/actions/posts'
 import { readingTimeMinutes } from '@/lib/reading-time'
 import type { Topic } from '@/lib/queries/get-topics'
@@ -120,16 +120,16 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
           la M Write Bar de P9L6xs: X cerrar + Draft saved centrado + Publish ── */}
       <header className='relative flex items-center justify-between px-16 py-[18px] max-md:px-4 max-md:py-3'>
         <div className='flex items-center gap-4'>
-          <Link
+          <TransitionLink
             href='/'
             aria-label='Close editor'
             className='hidden text-text-primary max-md:flex'
           >
             <X aria-hidden='true' className='h-[22px] w-[22px]' />
-          </Link>
-          <Link href='/' className='font-heading text-[22px] font-bold text-text-primary max-md:hidden'>
+          </TransitionLink>
+          <TransitionLink href='/' className='font-heading text-[22px] font-bold text-text-primary max-md:hidden'>
             gusblog
-          </Link>
+          </TransitionLink>
           {/* En mobile el badge va centrado real (absolute), como el logo del MobileNav. */}
           <span className='max-md:absolute max-md:left-1/2 max-md:-translate-x-1/2'>
             <DraftBadge savedAt={saveState.savedAt} />

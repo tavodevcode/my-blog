@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function ResetPasswordPage () {
   return (
-    <main className='flex min-h-dvh w-full'>
+    <main id='main' tabIndex={-1} className='flex min-h-dvh w-full'>
       <AuthIllustrationPanel
         quote='“Even the best stories lose their keys sometimes.”'
         caption='— The gusblog field guide, page three'

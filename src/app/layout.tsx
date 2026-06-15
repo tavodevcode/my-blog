@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { Geist, Inter, Playfair_Display as PlayfairDisplay } from 'next/font/google'
+import { TransitionRouterProvider } from '@/components/providers/transition-router-provider'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import './globals.css'
 
 const playfairDisplay = PlayfairDisplay({
@@ -18,8 +20,12 @@ const geist = Geist({
 })
 
 export const metadata: Metadata = {
-  title: 'gusblog',
-  description: 'A quiet corner of the internet where writers share essays, field notes and small wonders.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_NAME,
+    template: `%s — ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
 }
 
 export default function RootLayout ({
@@ -29,7 +35,12 @@ export default function RootLayout ({
 }>) {
   return (
     <html lang='en' className={`${playfairDisplay.variable} ${inter.variable} ${geist.variable}`}>
-      <body>{children}</body>
+      <body>
+        {/* Skip-link: primer focusable del <body>, oculto hasta :focus (clase
+            skip-link en globals.css). Salta al <main id="main"> de cada ruta. */}
+        <a href='#main' className='skip-link'>Saltar al contenido</a>
+        <TransitionRouterProvider>{children}</TransitionRouterProvider>
+      </body>
     </html>
   )
 }

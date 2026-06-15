@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '@/components/ui/avatar'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { signOut } from '@/lib/actions/auth'
 
 // Avatar del Top Nav con sesión (componente wcsxw): en reposo es
@@ -75,14 +75,14 @@ export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
           aria-label='Account'
           className='absolute right-0 top-[calc(100%+8px)] z-10 min-w-36 rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-crayon'
         >
-          <Link
+          <TransitionLink
             href='/settings'
             role='menuitem'
             onClick={() => setOpen(false)}
             className='block w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
           >
             Settings
-          </Link>
+          </TransitionLink>
           <form action={signOut}>
             <button
               type='submit'

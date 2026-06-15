@@ -1,5 +1,5 @@
 import { Bell, ChevronRight, KeyRound, LogOut, Mail, UserRound, type LucideIcon } from 'lucide-react'
-import Link from 'next/link'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { signOut } from '@/lib/actions/auth'
 import type { SettingsSection } from '@/lib/settings-section'
 
@@ -42,19 +42,19 @@ interface SectionLinkProps {
 function SectionLink ({ href, label, icon: Icon, active, className = '' }: SectionLinkProps) {
   if (active) {
     return (
-      <Link href={href} aria-current='page' className={`${ITEM_CLASSES} bg-accent-secondary ${className}`.trim()}>
+      <TransitionLink href={href} aria-current='page' className={`${ITEM_CLASSES} bg-accent-secondary ${className}`.trim()}>
         <Icon aria-hidden='true' className='h-[17px] w-[17px] text-text-primary' />
         <span className='font-body text-[15px] font-semibold text-text-primary'>{label}</span>
         <RowChevron />
-      </Link>
+      </TransitionLink>
     )
   }
   return (
-    <Link href={href} className={`${ITEM_CLASSES} ${className}`.trim()}>
+    <TransitionLink href={href} className={`${ITEM_CLASSES} ${className}`.trim()}>
       <Icon aria-hidden='true' className='h-[17px] w-[17px] text-text-muted' />
       <span className='font-body text-[15px] text-text-secondary'>{label}</span>
       <RowChevron />
-    </Link>
+    </TransitionLink>
   )
 }
 

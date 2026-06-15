@@ -1,7 +1,8 @@
 import { ChevronRight } from 'lucide-react'
-import Link from 'next/link'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { TransitionLink } from '@/components/ui/transition-link'
+import { viewTransitionName } from '@/lib/motion/view-transition-name'
 
 // Author Result de /search (LA8cn): card 560, surface-card + grain,
 // radius-xl, sombra featured, padding [16,20], gap 14: avatar 48 con stroke
@@ -30,13 +31,16 @@ export function AuthorResultCard ({ author }: AuthorResultCardProps) {
   const tagline = `Wrote ${author.stories} ${author.stories === 1 ? 'story' : 'stories'}`
 
   return (
-    <article className='relative flex w-[560px] items-center gap-3.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-5 py-4 shadow-featured max-md:w-full max-md:gap-3 max-md:px-4 max-md:py-3.5'>
+    <article className='motion-hover-lift relative flex w-[560px] items-center gap-3.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-5 py-4 shadow-featured max-md:w-full max-md:gap-3 max-md:px-4 max-md:py-3.5'>
       {author.avatar_url !== null
         ? (
           <Avatar
             src={author.avatar_url}
-            alt=''
+            alt={author.name}
             size={AVATAR_SIZE}
+            // Shared element (f25): morfea hacia el avatar del perfil. Único
+            // por username (un autor por resultado de búsqueda).
+            viewTransitionName={viewTransitionName('authorAvatar', author.username)}
             className='shrink-0 border-[1.5px] border-crayon'
           />
           )
@@ -49,9 +53,9 @@ export function AuthorResultCard ({ author }: AuthorResultCardProps) {
 
       <div className='flex min-w-0 flex-1 flex-col gap-1'>
         <h3 className='font-heading text-lg font-bold leading-[1.2] text-text-primary'>
-          <Link href={`/author/${author.username}`} className='after:absolute after:inset-0'>
+          <TransitionLink href={`/author/${author.username}`} className='after:absolute after:inset-0'>
             {author.name}
-          </Link>
+          </TransitionLink>
         </h3>
         <p className='font-caption text-xs text-text-muted'>{tagline}</p>
       </div>

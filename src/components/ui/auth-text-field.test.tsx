@@ -34,12 +34,23 @@ describe('AuthTextField', () => {
     expect(input).not.toHaveAttribute('autocomplete')
   })
 
-  it('acepta type, autoComplete y required del consumidor', () => {
+  it('acepta type, autoComplete y required del consumidor (con aria-required e indicador visible, AA-004)', () => {
     renderField({ type: 'email', autoComplete: 'email', required: true })
     const input = screen.getByLabelText('Email')
     expect(input).toHaveAttribute('type', 'email')
     expect(input).toHaveAttribute('autocomplete', 'email')
     expect(input).toBeRequired()
+    expect(input).toHaveAttribute('aria-required', 'true')
+    // Indicador visible para usuarios videntes (oculto a AT vía aria-hidden).
+    const asterisk = screen.getByText('*')
+    expect(asterisk).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('sin required no expone aria-required ni asterisco visible', () => {
+    renderField()
+    const input = screen.getByLabelText('Email')
+    expect(input).not.toHaveAttribute('aria-required')
+    expect(screen.queryByText('*')).toBeNull()
   })
 
   it('el icono es decorativo y el campo respeta la geometry 360×46 del diseño', () => {

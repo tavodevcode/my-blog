@@ -1,11 +1,11 @@
 'use client'
 
 import { Mail } from 'lucide-react'
-import Link from 'next/link'
 import { useActionState } from 'react'
 import { AuthPasswordField } from '@/components/ui/auth-password-field'
 import { AuthTextField } from '@/components/ui/auth-text-field'
 import { Button } from '@/components/ui/button'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { signIn, type AuthFormState } from '@/lib/actions/auth'
 
 // Formulario de Sign In (WLzu1): email + password (eye toggle), Forgot Row
@@ -46,9 +46,9 @@ export function SignInForm () {
         autoComplete='current-password'
       />
       <div className='flex w-[360px] justify-end max-md:w-full'>
-        <Link href='/reset-password' className='font-caption text-xs text-accent-primary'>
+        <TransitionLink href='/reset-password' className='font-caption text-xs text-accent-text'>
           Forgot your password?
-        </Link>
+        </TransitionLink>
       </div>
       <Button type='submit' disabled={pending} className='h-[42px] w-[360px] max-md:w-full'>
         Sign in

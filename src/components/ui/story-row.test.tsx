@@ -25,6 +25,11 @@ function makeStory (overrides: Partial<WriterStory>): WriterStory {
 }
 
 describe('StoryRow', () => {
+  it('lleva la clase de hover sutil de fila (microinteracción f26)', () => {
+    render(<ul><StoryRow story={makeStory({})} /></ul>)
+    expect(screen.getByRole('listitem')).toHaveClass('motion-row')
+  })
+
   it('published: título Playfair 19, meta real y pill Published accent-secondary', () => {
     render(<ul><StoryRow story={makeStory({})} /></ul>)
     expect(

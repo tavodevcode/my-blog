@@ -85,7 +85,7 @@ function Hero () {
 function FeaturedSection ({ post }: { post: FeaturedPost }) {
   return (
     <section aria-label='Featured story' className='px-[120px] pb-16 pt-6 max-md:px-4 max-md:pb-7 max-md:pt-0'>
-      <FeaturedStoryCard post={post} />
+      <FeaturedStoryCard post={post} priority />
     </section>
   )
 }
@@ -189,19 +189,26 @@ export default async function HomePage () {
     getFeedPosts(supabase),
   ])
   const featured = featuredPosts[0]
+  // El destacado puede ser también uno de los más recientes del feed: lo
+  // excluimos de la grid de abajo para no repetir la story y, de paso, para
+  // que su `view-transition-name` (post-cover/title-<slug>, f25) sea único en
+  // el documento — un mismo nombre en dos elementos abortaría el morfeo.
+  const feedWithoutFeatured = featured === undefined
+    ? feedPosts
+    : feedPosts.filter((post) => post.slug !== featured.slug)
   // Batch único por los posts visibles (f11): el bookmark de cada card.
   const bookmarkedPostIds = await getBookmarkedPostIds(
     supabase,
-    feedPosts.map((post) => post.id)
+    feedWithoutFeatured.map((post) => post.id)
   )
 
   return (
-    <main>
+    <main id='main' tabIndex={-1}>
       <Hero />
       {featured !== undefined && <FeaturedSection post={featured} />}
       <section id='latest' aria-label='Latest stories' className='flex flex-col gap-9 px-[120px] pb-[72px] max-md:gap-6 max-md:px-4 max-md:pb-7'>
         <FeedTabs />
-        <FeedGrid posts={feedPosts} bookmarkedPostIds={bookmarkedPostIds} />
+        <FeedGrid posts={feedWithoutFeatured} bookmarkedPostIds={bookmarkedPostIds} />
       </section>
       <NewsletterSection />
     </main>

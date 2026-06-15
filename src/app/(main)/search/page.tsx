@@ -73,7 +73,7 @@ export default async function SearchPage ({ searchParams }: SearchPageProps) {
   // contador debajo; el empty state se centra verticalmente en el hueco
   // libre (main flex-col + section flex-1, como el frame Tyr47 de 880h).
   return (
-    <main className='max-md:flex max-md:min-h-full max-md:flex-col'>
+    <main id='main' tabIndex={-1} className='max-md:flex max-md:min-h-full max-md:flex-col'>
       <section
         aria-label='Search'
         className='flex flex-col items-center gap-3.5 px-[120px] pb-9 pt-12 max-md:gap-2.5 max-md:px-4 max-md:pb-4 max-md:pt-3'

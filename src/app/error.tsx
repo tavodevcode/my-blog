@@ -26,7 +26,7 @@ export default function RootError ({
   }, [error])
 
   return (
-    <main className='flex min-h-dvh items-center justify-center px-16 py-20'>
+    <main id='main' tabIndex={-1} className='flex min-h-dvh items-center justify-center px-16 py-20'>
       <div className='w-[580px] max-w-full'>
         <EmptyState
           icon={CircleAlert}

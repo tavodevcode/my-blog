@@ -3,6 +3,7 @@
 import { ImagePlus, X } from 'lucide-react'
 import Image from 'next/image'
 import { useState } from 'react'
+import { useDialogFocusTrap } from '@/lib/a11y/use-dialog-focus-trap'
 
 // Cover Dropzone del frame Mkyd0 (height 180, surface-card, stroke
 // border-subtle 1.5, icono image-plus 28 + copy Geist 13 muted). En <768px
@@ -24,6 +25,8 @@ function coverLabel (src: string): string {
 
 export function CoverImagePicker ({ options, value, onChange }: CoverImagePickerProps) {
   const [open, setOpen] = useState(false)
+  // A-004/AA-005: foco inicial + trap de Tab + Escape + retorno de foco.
+  const dialogRef = useDialogFocusTrap<HTMLDivElement>({ open, onClose: () => setOpen(false) })
 
   if (value !== null) {
     return (
@@ -58,7 +61,9 @@ export function CoverImagePicker ({ options, value, onChange }: CoverImagePicker
 
       {open && (
         <div
+          ref={dialogRef}
           role='dialog'
+          aria-modal='true'
           aria-label='Choose a cover image'
           className='absolute inset-x-0 top-[calc(100%+8px)] z-10 flex max-h-80 flex-col gap-3 overflow-y-auto rounded-xl border border-border-subtle bg-surface-card p-4 shadow-featured'
         >

@@ -1,9 +1,9 @@
 'use client'
 
 import { Bookmark, Feather, House, Search, UserRound } from 'lucide-react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { CrayonCircle } from '@/components/ui/crayon-circle'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { WavyRule } from '@/components/ui/wavy-rule'
 import type { LucideIcon } from 'lucide-react'
 
@@ -44,14 +44,14 @@ function isActive (pathname: string, item: TabItem) {
 function TabLink ({ item, active }: { item: TabItem, active: boolean }) {
   const Icon = item.icon
   return (
-    <Link
+    <TransitionLink
       href={item.href}
       aria-label={item.label}
       aria-current={active ? 'page' : undefined}
-      className={`flex ${active ? 'text-accent-primary' : 'text-text-muted'}`}
+      className={`flex ${active ? 'text-accent-text' : 'text-text-muted'}`}
     >
       <Icon aria-hidden='true' className='h-[23px] w-[23px]' />
-    </Link>
+    </TransitionLink>
   )
 }
 
@@ -67,14 +67,14 @@ export function TabBar () {
       {LEFT_TABS.map((item) => (
         <TabLink key={item.href} item={item} active={isActive(pathname, item)} />
       ))}
-      <Link
+      <TransitionLink
         href='/write'
         aria-label='Write a story'
         className='relative flex h-[46px] w-[46px] items-center justify-center rounded-full shadow-crayon'
       >
         <CrayonCircle />
         <Feather aria-hidden='true' className='relative h-5 w-5 text-text-inverse' />
-      </Link>
+      </TransitionLink>
       {RIGHT_TABS.map((item) => (
         <TabLink key={item.href} item={item} active={isActive(pathname, item)} />
       ))}

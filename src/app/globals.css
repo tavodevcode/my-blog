@@ -32,11 +32,286 @@
   --color-crayon-shadow: #5b463652; /* sombra outer offset (2,3) de los botones */
   --color-text-inverse: #ffffff; /* label del Button Primary */
 
+  /*
+   * Label oscuro fijo para superficies que SON claras en ambos temas
+   * (TagPill default sobre accent-secondary, featured sobre accent-primary).
+   * No es uno de los 16 tokens light ni se redefine en dark: los accents
+   * permanecen claros en dark (se usan también como `text-accent-primary`
+   * sobre fondo oscuro), así que su label necesita ser oscuro siempre para
+   * cumplir WCAG AA. Ratios: 11.05 sobre accent-secondary, 6.69 sobre
+   * accent-primary. Ver progress/impl_dark_mode.md.
+   */
+  --color-text-on-light: #1a1a1a;
+
+  /*
+   * Accent legible (feature 28, audit a11y). El token de marca
+   * --color-accent-primary (#d4916e) está pensado para superficies/decoración:
+   * como TEXTO sobre las superficies claras solo logra 2.20 (surface-primary) /
+   * 2.42 (surface-card), por debajo de WCAG AA. Este token auxiliar es la misma
+   * familia terracota oscurecida lo justo para texto/iconos legibles. NO es uno
+   * de los 16 tokens del .pen y NO sustituye a accent-primary en decoración.
+   * Ratios en light (#955534): surface-primary 4.91, surface-card 5.38
+   * (AA-normal ✓ ≥4.5, 1.4.11 ✓ ≥3). En dark se redefine a accent-primary, que
+   * sobre las superficies oscuras ya pasa (6.83 / 6.21).
+   */
+  --color-accent-text: #955534;
+
   /* Efecto crayon: sombra outer #5B463652 offset (2,3), sin blur */
   --shadow-crayon: 2px 3px 0 var(--color-crayon-shadow);
 
   /* Doble sombra suave del Featured Card de Home (OCTnb del .pen) */
   --shadow-featured: 0 2px 4px 0 #00000008, 0 12px 32px 0 #0000000f;
+
+  /* Motion (feature 24): tiempos/eases del crossfade de página entre rutas. */
+  --duration-page: 220ms;
+  --ease-page: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /*
+   * Motion shared elements (feature 25): el morfeo de portada/título/avatar/
+   * crest entre rutas dura un pelín más que el crossfade y usa un ease-out
+   * suave (sin overshoot) coherente con la estética papel/crayon — el
+   * movimiento se asienta despacio, nada estridente.
+   */
+  --duration-shared: 320ms;
+  --ease-shared: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /*
+   * Microinteracciones (feature 26): tiempos/eases de las animaciones sutiles
+   * (entrada de cards, hover-lift, press del crayon, squiggle del nav). No son
+   * colores → no afectan el check de cero-hex. El reposo despacio del ease-out
+   * (sin overshoot) mantiene la estética papel/crayon: nada estridente.
+   */
+  --duration-micro: 180ms;
+  --ease-micro: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration-card-in: 420ms;
+}
+
+/*
+ * Dark mode (feature 27) — AUTOMÁTICO por prefers-color-scheme: dark, sin
+ * toggle. Los 16 tokens light del @theme NO se tocan: aquí se REDEFINEN solo
+ * los tokens de color que lo necesitan, sobreescribiendo las custom properties
+ * que Tailwind 4 ya expuso en :root. globals.css es el único archivo del repo
+ * con literales hex permitidos (init.sh lo verifica).
+ *
+ * Paleta DERIVADA (las MCP pencil no estaban disponibles esta sesión; el .pen
+ * no expone tokens dark — ver progress/impl_dark_mode.md). Se invierte la
+ * calidez del beige a marrón cálido oscuro (NO gris frío): superficies
+ * #1c1714/#25201b/#3a342d y textos crema #f1e8dd/#d8cdbf/#a89e90.
+ *
+ * Contraste WCAG AA (calculado, ver informe):
+ *   text-primary  / surface-primary 14.66 · / surface-card 13.32   (AA-normal ✓)
+ *   text-secondary/ surface-primary 11.34 · / surface-card 10.30   (AA-normal ✓)
+ *   text-muted    / surface-primary  6.73 · / surface-card  6.12   (AA-normal ✓)
+ *   accent-primary/ surface-primary  6.83 · / surface-card  6.21   (UI/large ✓)
+ *   text-inverse  / accent-primary (label botón primary)    6.69   (AA-normal ✓)
+ *   text-on-light / accent-secondary 11.05 · / accent-primary 6.69 (AA-normal ✓)
+ * Los accents permanecen claros (sirven como `text-accent-primary` sobre fondo
+ * oscuro); por eso el label del pill usa --color-text-on-light (oscuro fijo).
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Superficies: marrón cálido oscuro, escalonado primary < card < secondary. */
+    --color-surface-primary: #1c1714;
+    --color-surface-card: #25201b;
+    --color-surface-secondary: #3a342d;
+
+    /* Texto: crema cálida con jerarquía primary > secondary > muted. */
+    --color-text-primary: #f1e8dd;
+    --color-text-secondary: #d8cdbf;
+    --color-text-muted: #a89e90;
+
+    /* Inverse: oscuro cálido (label sobre accents claros + fondo de inputs). */
+    --color-text-inverse: #2b251f;
+
+    /* Borde/separador sutil, perceptible pero discreto sobre el fondo oscuro. */
+    --color-border-subtle: #4a443c;
+
+    /*
+     * Accent legible en dark: accent-primary (#d4916e) sobre las superficies
+     * oscuras ya supera AA (surface-primary 6.83 / surface-card 6.21), así que
+     * el token legible vuelve al tono de marca para conservar la identidad.
+     */
+    --color-accent-text: #d4916e;
+
+    /*
+     * Crayon: el trazo a mano y el squiggle pasan de marrón tinta a un beige
+     * tostado claro para verse sobre el fondo oscuro (7.48 sobre surface-primary).
+     */
+    --color-crayon: #caa07e;
+    --color-crayon-shadow: #00000066;
+
+    /* Sombras: negro más denso para que se lean sobre superficies oscuras. */
+    --shadow-crayon: 2px 3px 0 var(--color-crayon-shadow);
+    --shadow-featured: 0 2px 4px 0 #00000040, 0 12px 32px 0 #0000006b;
+  }
+
+  /*
+   * Textura de papel: en light va en `multiply` (oscurece el grano sobre el
+   * beige). Sobre fondo oscuro `multiply` lo apagaría por completo, así que en
+   * dark se cambia a `soft-light`: aclara levemente el grano para que el papel
+   * se intuya como relieve sutil sin emblanquecer el fondo cálido oscuro.
+   */
+  body {
+    background-blend-mode: soft-light;
+  }
+}
+
+/*
+ * View Transitions (feature 24): crossfade suave de la raíz al navegar.
+ * Gated por prefers-reduced-motion: el motion solo corre con no-preference;
+ * con reduce se anulan todas las animaciones de la transición.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /*
+   * Shared elements (feature 25): el grupo (geometría) y sus imágenes old/new
+   * morfean con el ease-out suave. `*` cubre TODOS los nombres dinámicos
+   * (post-cover-<slug>, post-title-<slug>, author-avatar-<username>,
+   * topic-crest/title-<slug>) sin enumerarlos. El bloque `root` de más abajo
+   * re-afirma el crossfade de página (misma especificidad, gana el último).
+   */
+  ::view-transition-group(*) {
+    animation-duration: var(--duration-shared);
+    animation-timing-function: var(--ease-shared);
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--duration-shared);
+    animation-timing-function: var(--ease-shared);
+  }
+
+  /* Crossfade de la raíz: el contenido que NO es shared element. */
+  ::view-transition-group(root) {
+    animation-duration: var(--duration-page);
+    animation-timing-function: var(--ease-page);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-page);
+    animation-timing-function: var(--ease-page);
+  }
+
+  ::view-transition-old(root) {
+    animation-name: page-fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation-name: page-fade-in;
+  }
+
+  @keyframes page-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes page-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /*
+   * Microinteracciones (feature 26). Todas viven aquí (no-preference) para que
+   * el bloque `reduce` de abajo las anule de golpe. Solo transform/opacity y
+   * box-shadow → sin reflow, sin CLS: el layout final es idéntico al estático.
+   */
+
+  /* Entrada suave de cards del feed: fade + leve subida. Arranca y termina
+     visible (animación CSS pura, sin estado React que oculte contenido) → no
+     rompe los tests RTL que asumen el contenido presente. */
+  @keyframes card-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .motion-card-rise {
+    animation: card-rise var(--duration-card-in) var(--ease-micro) both;
+  }
+
+  /* Hover-lift de cards (post/author/story): leve elevación + sombra crayon. */
+  .motion-hover-lift {
+    transition:
+      transform var(--duration-micro) var(--ease-micro),
+      box-shadow var(--duration-micro) var(--ease-micro);
+  }
+
+  .motion-hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-featured);
+  }
+
+  /* Hover-lift de la PostCard del feed (sin sombra base): elevación discreta
+     con la sombra crayon, coherente con el offset 2,3 del diseño. */
+  .motion-hover-lift-crayon {
+    transition:
+      transform var(--duration-micro) var(--ease-micro),
+      box-shadow var(--duration-micro) var(--ease-micro);
+  }
+
+  .motion-hover-lift-crayon:hover {
+    transform: translateY(-2px);
+  }
+
+  .motion-hover-lift-crayon:hover .motion-cover {
+    box-shadow: var(--shadow-crayon);
+  }
+
+  /* Press del botón crayon: al :active se desplaza hacia su sombra (offset
+     2,3) y la sombra colapsa — feedback táctil consistente con el diseño. */
+  .motion-press {
+    transition:
+      transform var(--duration-micro) var(--ease-micro),
+      box-shadow var(--duration-micro) var(--ease-micro);
+  }
+
+  .motion-press:active:not(:disabled) {
+    transform: translate(2px, 3px);
+    box-shadow: 0 0 0 0 var(--color-crayon-shadow);
+  }
+
+  /* NavLink: transición suave del color (estado hover/focus) y del squiggle. */
+  .motion-nav-link {
+    transition: color var(--duration-micro) var(--ease-micro);
+  }
+
+  .motion-nav-squiggle {
+    transition:
+      opacity var(--duration-micro) var(--ease-micro),
+      transform var(--duration-micro) var(--ease-micro);
+  }
+
+  /* Fila de story (Writer Dashboard): realce sutil del fondo al hover. Una
+     fila no "levita" como una card aislada; el motion es un tinte papel. */
+  .motion-row {
+    transition: background-color var(--duration-micro) var(--ease-micro);
+  }
+
+  .motion-row:hover {
+    background-color: var(--color-surface-primary);
+  }
+}
+
+/*
+ * Corte global de motion (feature 26, consolida la regla de las features
+ * 24/25). Anula TANTO las View Transitions (::view-transition-*) como las
+ * microinteracciones y cualquier animación/transición de la app. Un único
+ * bloque reduce cubre todo.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 /*
@@ -60,4 +335,58 @@ body {
   background-blend-mode: multiply;
   color: var(--color-text-primary);
   font-family: var(--font-body);
+}
+
+/*
+ * Accesibilidad (feature 28)
+ * ──────────────────────────
+ * Skip-link "Saltar al contenido": primer focusable del <body>. Técnica
+ * clásica — fuera de pantalla hasta que recibe foco por teclado, momento en
+ * que se ancla arriba a la izquierda y se vuelve visible. Usa tokens (sin hex).
+ */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 100;
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-card);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: var(--shadow-crayon);
+  transition: top var(--duration-micro) var(--ease-micro);
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
+/*
+ * Anillo de foco consistente para navegación por teclado. Solo :focus-visible
+ * (no en clicks de ratón). Usa --color-text-primary como color del outline: el
+ * accent-primary (#d4916e) solo lograba 2.20/2.42:1 sobre las superficies
+ * claras y fallaba WCAG 1.4.11 (≥3:1) en light. text-primary logra ≥14:1 sobre
+ * todas las superficies en AMBOS temas (light #1a1a1a, dark #f1e8dd) → anillo
+ * siempre visible. El box-shadow con surface-primary crea un hueco entre el
+ * borde y el outline para que el anillo se lea también sobre fondos oscuros del
+ * propio control. No se elimina nunca el outline sin sustituto.
+ */
+:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 2px var(--color-surface-primary);
+}
+
+/*
+ * El <main id="main"> recibe foco programático tras navegar (gestión de foco
+ * de la feature 28) y al usar el skip-link. Como destino, no debe pintar el
+ * anillo de foco (no es un control): lo suprimimos solo en él.
+ */
+main:focus,
+main:focus-visible {
+  outline: none;
 }

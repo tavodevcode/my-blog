@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function SignUpPage () {
   return (
-    <main className='flex min-h-dvh w-full'>
+    <main id='main' tabIndex={-1} className='flex min-h-dvh w-full'>
       <AuthIllustrationPanel
         quote='“Blank pages are just stories waiting politely.”'
         caption='— The gusblog field guide, page two'

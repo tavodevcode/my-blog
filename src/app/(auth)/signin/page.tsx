@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function SignInPage () {
   return (
-    <main className='flex min-h-dvh w-full'>
+    <main id='main' tabIndex={-1} className='flex min-h-dvh w-full'>
       <AuthIllustrationPanel
         quote='“Every story begins with someone opening the book.”'
         caption='— The gusblog field guide, page one'

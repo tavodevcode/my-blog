@@ -48,6 +48,19 @@ describe('Avatar', () => {
     expect(img.style.width).toBe('')
   })
 
+  it('aplica viewTransitionName en el style cuando se pasa (shared element, f25)', () => {
+    render(<Avatar src={SRC} alt='June Okafor' viewTransitionName='author-avatar-june' />)
+    const img = screen.getByRole('img', { name: 'June Okafor' })
+    expect(img.getAttribute('style')).toContain('view-transition-name: author-avatar-june')
+  })
+
+  it('con sizeMobile y viewTransitionName conserva ambos en el style (f25)', () => {
+    render(<Avatar src={SRC} alt='June Okafor' size={76} sizeMobile={62} viewTransitionName='author-avatar-june' />)
+    const img = screen.getByRole('img', { name: 'June Okafor' })
+    expect(img.style.getPropertyValue('--avatar-size')).toBe('76px')
+    expect(img.getAttribute('style')).toContain('view-transition-name: author-avatar-june')
+  })
+
   it('sin outlined no lleva borde; con outlined añade el stroke crayon 1.5', () => {
     const { rerender } = render(<Avatar src={SRC} alt='June Okafor' />)
     let img = screen.getByRole('img', { name: 'June Okafor' })

@@ -6,6 +6,7 @@ import { AuthorProfileHeader } from './author-profile-header'
 function makeProps (overrides: Partial<AuthorProfileHeaderProps> = {}): AuthorProfileHeaderProps {
   return {
     author: {
+      username: 'mayalinde',
       name: 'Maya Linde',
       bio: 'Ensayista. Escribo sobre ríos, mapas y la memoria de los lugares.',
       avatar_url: '/images/generated-1781140626268.png',
@@ -62,13 +63,40 @@ describe('AuthorProfileHeader', () => {
 
     rerender(
       <AuthorProfileHeader
-        {...makeProps({ author: { name: 'Maya Linde', bio: null, avatar_url: null } })}
+        {...makeProps({ author: { username: 'mayalinde', name: 'Maya Linde', bio: null, avatar_url: null } })}
       />
     )
     expect(container.querySelector('img')).toBeNull()
     expect(container.querySelector('span.bg-surface-secondary')).toHaveClass(
       'h-[116px]', 'w-[116px]', 'rounded-full'
     )
+  })
+
+  it('sin avatar el placeholder es un monograma accesible, no un círculo aria-hidden vacío (A-005)', () => {
+    render(
+      <AuthorProfileHeader
+        {...makeProps({ author: { username: 'mayalinde', name: 'Maya Linde', bio: null, avatar_url: null } })}
+      />
+    )
+    // El retrato primario del autor expone una alternativa textual (role img +
+    // aria-label) y el monograma visible con la inicial del nombre.
+    const placeholder = screen.getByRole('img', { name: 'Maya Linde, sin foto de perfil' })
+    expect(placeholder).toHaveTextContent('M')
+    expect(placeholder).not.toHaveAttribute('aria-hidden')
+  })
+
+  it('el big avatar lleva el view-transition-name del username (destino del shared element, f25)', () => {
+    const { container } = render(<AuthorProfileHeader {...makeProps({ author: { username: 'unique-user', name: 'Maya Linde', bio: null, avatar_url: '/images/generated-1781140626268.png' } })} />)
+    const avatar = container.querySelector('img[width="116"]')
+    expect(avatar?.getAttribute('style')).toContain('view-transition-name: author-avatar-unique-user')
+  })
+
+  it('sin avatar el placeholder conserva el view-transition-name del username (f25)', () => {
+    const { container } = render(
+      <AuthorProfileHeader {...makeProps({ author: { username: 'unique-user', name: 'Maya Linde', bio: null, avatar_url: null } })} />
+    )
+    const placeholder = container.querySelector('span.bg-surface-secondary')
+    expect(placeholder?.getAttribute('style')).toContain('view-transition-name: author-avatar-unique-user')
   })
 
   it('los 3 sparkles son decorativos (aria-hidden)', () => {

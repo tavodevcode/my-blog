@@ -14,14 +14,19 @@ describe('Footer', () => {
     expect(logo).toHaveClass('font-heading', 'text-lg', 'font-bold')
   })
 
-  it('renderiza los links Help, Privacy, Terms y RSS con nombre accesible', () => {
+  it('renderiza Help, Privacy, Terms y RSS como botones deshabilitados honestos (sin destino real, A-003)', () => {
     render(<Footer />)
     const nav = screen.getByRole('navigation', { name: 'Footer' })
-    const links = within(nav).getAllByRole('link')
-    expect(links.map((link) => link.textContent)).toEqual(['Help', 'Privacy', 'Terms', 'RSS'])
-    for (const link of links) {
-      expect(link).toHaveClass('font-caption', 'text-[13px]', 'text-text-muted')
+    // Ya no son enlaces con href='#' (que navegaban al top): sin destino real
+    // se renderizan como botones disabled con title explicativo.
+    expect(within(nav).queryAllByRole('link')).toHaveLength(0)
+    const buttons = within(nav).getAllByRole('button')
+    expect(buttons.map((button) => button.textContent)).toEqual(['Help', 'Privacy', 'Terms', 'RSS'])
+    for (const button of buttons) {
+      expect(button).toBeDisabled()
+      expect(button).toHaveClass('font-caption', 'text-[13px]', 'text-text-muted')
     }
+    expect(within(nav).getByRole('button', { name: 'Help' })).toHaveAttribute('title', 'Help is not available yet')
   })
 
   it('muestra el copyright "© 2026 gusblog" en Geist 13 muted', () => {

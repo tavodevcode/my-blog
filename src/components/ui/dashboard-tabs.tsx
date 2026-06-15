@@ -1,5 +1,5 @@
-import Link from 'next/link'
 import type { DashboardTab } from '@/lib/writer-stats'
+import { TransitionLink } from '@/components/ui/transition-link'
 
 // Dash Tabs del Writer Dashboard (frame Vspox, r4I82), mismo dibujo que los
 // tabs del repo (f6/f12/f17): label Geist 14 + underline 2px + rule. A
@@ -22,7 +22,7 @@ interface TabLinkProps {
 
 function TabLink ({ href, label, active }: TabLinkProps) {
   return (
-    <Link
+    <TransitionLink
       href={href}
       aria-current={active ? 'page' : undefined}
       className='flex flex-col gap-2 pr-7'
@@ -40,7 +40,7 @@ function TabLink ({ href, label, active }: TabLinkProps) {
         aria-hidden='true'
         className={`h-0.5 w-full ${active ? 'bg-accent-primary' : 'bg-transparent'}`}
       />
-    </Link>
+    </TransitionLink>
   )
 }
 

@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { TagPill } from '@/components/ui/tag-pill'
+import { sharedElementStyle } from '@/lib/motion/view-transition-name'
 import type { TopicRef, TopicStats } from '@/lib/topic-insights'
 
 // Topic Header maRqd del frame Topic Page (G1iXn): crest 92 rotado 2° con
@@ -13,6 +14,8 @@ import type { TopicRef, TopicStats } from '@/lib/topic-insights'
 
 export interface TopicHeaderProps {
   topic: {
+    /** Ancla de los shared elements del crest/título (topic-*-<slug>, f25). */
+    slug: string
     name: string
     description: string | null
   }
@@ -34,9 +37,11 @@ export function TopicHeader ({ topic, stats, related, crestSrc }: TopicHeaderPro
   return (
     <header className='flex flex-col items-center gap-4 px-[120px] pb-9 pt-[52px] max-md:gap-3 max-md:px-4 max-md:pb-5 max-md:pt-7'>
       {/* Topic Crest: 92×92 radius-xl, rotación 2°, stroke crayon 1.5 + sombra
-          (72×72 rotado −2° en el frame mobile) */}
+          (72×72 rotado −2° en el frame mobile). Shared element (f25): morfea
+          entre topics (único por slug). */}
       <div
         aria-hidden='true'
+        style={sharedElementStyle('topicCrest', topic.slug)}
         className='relative h-[92px] w-[92px] shrink-0 rotate-2 overflow-hidden rounded-xl border-[1.5px] border-crayon shadow-crayon max-md:h-[72px] max-md:w-[72px] max-md:-rotate-2'
       >
         <Image src={crestSrc} alt='' fill sizes='92px' className='object-cover' />
@@ -46,7 +51,10 @@ export function TopicHeader ({ topic, stats, related, crestSrc }: TopicHeaderPro
         TOPIC
       </span>
 
-      <h1 className='font-heading text-[54px] font-bold leading-[1.15] text-text-primary max-md:text-[38px]'>
+      <h1
+        className='font-heading text-[54px] font-bold leading-[1.15] text-text-primary max-md:text-[38px]'
+        style={sharedElementStyle('topicTitle', topic.slug)}
+      >
         {topic.name}
       </h1>
 

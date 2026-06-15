@@ -35,7 +35,7 @@ describe('not-found raíz (iDUxR)', () => {
 
   it('muestra el 404 del diseño: kicker ERROR 404, título y texto de ayuda', async () => {
     render(await NotFound())
-    expect(screen.getByText('ERROR 404')).toHaveClass('text-accent-primary')
+    expect(screen.getByText('ERROR 404')).toHaveClass('text-accent-text')
     expect(
       screen.getByRole('heading', { level: 1, name: 'This page wandered off' })
     ).toHaveClass('font-heading')

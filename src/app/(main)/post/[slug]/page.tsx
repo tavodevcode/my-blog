@@ -1,15 +1,18 @@
 import { ArrowRight } from 'lucide-react'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { JsonLd } from '@/components/seo/json-ld'
 import { PostArticle } from '@/components/ui/post-article'
 import { PostCard } from '@/components/ui/post-card'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
 import { getFeedPosts } from '@/lib/queries/get-feed-posts'
 import { getPostBySlug } from '@/lib/queries/get-post-by-slug'
 import { getPostEngagement } from '@/lib/queries/get-post-engagement'
 import { getTopicWithPosts } from '@/lib/queries/get-topic-with-posts'
 import { selectRelatedPosts } from '@/lib/related-posts'
+import { buildArticleJsonLd } from '@/lib/seo/article-json-ld'
+import { absoluteUrl, SITE_NAME } from '@/lib/site'
 import { createClient } from '@/lib/supabase/server'
 import type { PostCardPost } from '@/components/ui/post-card'
 
@@ -26,11 +29,35 @@ export async function generateMetadata ({ params }: PostPageProps): Promise<Meta
   const { slug } = await params
   const supabase = await createClient()
   const post = await getPostBySlug(supabase, slug)
-  if (!post) return { title: 'gusblog' }
+  if (!post) return { title: { absolute: SITE_NAME } }
+
+  const title = `${post.title} — ${SITE_NAME}`
+  const description = post.excerpt ?? undefined
+  const url = absoluteUrl(`/post/${post.slug}`)
+  const images = post.cover_image !== null
+    ? [{ url: absoluteUrl(post.cover_image), alt: post.title }]
+    : undefined
 
   return {
-    title: `${post.title} — gusblog`,
-    description: post.excerpt ?? undefined,
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'article',
+      title: post.title,
+      description,
+      url,
+      siteName: SITE_NAME,
+      images,
+      publishedTime: post.published_at ?? undefined,
+      authors: [post.author.name],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description,
+      images: images?.map((image) => image.url),
+    },
   }
 }
 
@@ -59,13 +86,13 @@ function MoreStories ({ posts, bookmarkedPostIds, topic }: {
         <h2 className='font-heading text-[30px] font-bold text-text-primary max-md:text-2xl'>
           More stories like this
         </h2>
-        <Link
+        <TransitionLink
           href={browse.href}
-          className='flex items-center gap-1.5 font-body text-[15px] font-medium text-accent-primary'
+          className='flex items-center gap-1.5 font-body text-[15px] font-medium text-accent-text'
         >
           {browse.label}
           <ArrowRight aria-hidden='true' className='h-4 w-4' />
-        </Link>
+        </TransitionLink>
       </div>
 
       {/* 1 columna <768px (f21), como el M Feed de la Home */}
@@ -105,8 +132,18 @@ export default async function PostPage ({ params }: PostPageProps) {
     getBookmarkedPostIds(supabase, related.map((relatedPost) => relatedPost.id)),
   ])
 
+  const articleJsonLd = buildArticleJsonLd({
+    title: post.title,
+    slug: post.slug,
+    excerpt: post.excerpt,
+    coverImage: post.cover_image,
+    publishedAt: post.published_at,
+    author: { name: post.author.name, username: post.author.username },
+  })
+
   return (
-    <main className='flex flex-col'>
+    <main id='main' tabIndex={-1} className='flex flex-col'>
+      <JsonLd data={articleJsonLd} />
       <PostArticle post={post} engagement={{ postId: post.id, ...engagement }} />
       {related.length > 0 && (
         <MoreStories

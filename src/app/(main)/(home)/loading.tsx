@@ -10,7 +10,7 @@ import { PostCardSkeleton } from '@/components/ui/post-card-skeleton'
 
 export default function HomeLoading () {
   return (
-    <main aria-busy='true' className='px-[120px] pb-[72px] pt-[72px]'>
+    <main id='main' tabIndex={-1} aria-busy='true' className='px-[120px] pb-[72px] pt-[72px]'>
       <p role='status' className='sr-only'>Loading stories…</p>
       <div className='grid grid-cols-3 gap-x-10 gap-y-12'>
         {Array.from({ length: 6 }, (_, i) => (

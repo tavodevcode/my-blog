@@ -2,6 +2,10 @@
 // border-subtle + UNA fila space-between (logo | links | copyright).
 // Estructura exacta en progress/explore_top_nav_footer_layout.md.
 
+// A-003: el diseño dibuja estos enlaces pero no existe destino real para
+// ninguno (no hay páginas Help/Privacy/Terms ni feed RSS). En vez de href='#'
+// (que mentía: navegaba al top), se renderizan como botones deshabilitados
+// honestos —mismo patrón que Follow/Subscribe— con title explicativo.
 const FOOTER_LINKS = ['Help', 'Privacy', 'Terms', 'RSS'] as const
 
 export function Footer () {
@@ -18,10 +22,14 @@ export function Footer () {
           <ul className='flex items-center gap-6'>
             {FOOTER_LINKS.map((label) => (
               <li key={label}>
-                {/* Sin rutas reales en el diseño: placeholder accesible */}
-                <a href='#' className='font-caption text-[13px] text-text-muted'>
+                <button
+                  type='button'
+                  disabled
+                  title={`${label} is not available yet`}
+                  className='font-caption text-[13px] text-text-muted'
+                >
                   {label}
-                </a>
+                </button>
               </li>
             ))}
           </ul>

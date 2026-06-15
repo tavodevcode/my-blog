@@ -1,6 +1,7 @@
 import { Sparkle } from 'lucide-react'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { sharedElementStyle, viewTransitionName } from '@/lib/motion/view-transition-name'
 
 // Profile Header IUrky del frame Author Profile (n48PY): avatar 116 con
 // stroke crayon 2 + sombra, nombre Playfair 42, bio Inter 16 w520 y stats.
@@ -11,6 +12,8 @@ import { Button } from '@/components/ui/button'
 
 export interface AuthorProfileHeaderProps {
   author: {
+    /** Ancla del shared element del avatar (author-avatar-<username>, f25). */
+    username: string
     name: string
     bio: string | null
     avatar_url: string | null
@@ -50,22 +53,34 @@ export function AuthorProfileHeader ({ author, stats }: AuthorProfileHeaderProps
         />
       ))}
 
-      {/* Big Avatar: ellipse 116 (92 mobile) con stroke crayon 2px + sombra */}
+      {/* Big Avatar: ellipse 116 (92 mobile) con stroke crayon 2px + sombra.
+          Destino del shared element del avatar (f25): morfea desde la card de
+          autor de origen (author-avatar-<username>). */}
       {author.avatar_url !== null
         ? (
           <Avatar
             src={author.avatar_url}
-            alt=''
+            alt={author.name}
             size={AVATAR_SIZE}
             sizeMobile={92}
+            viewTransitionName={viewTransitionName('authorAvatar', author.username)}
             className='border-2 border-crayon shadow-crayon'
           />
           )
         : (
+          // A-005: el placeholder es el retrato primario del autor en su propia
+          // página. En vez de un círculo aria-hidden vacío, monograma visible
+          // (inicial del nombre) con alternativa textual, igual que UserMenu/
+          // AvatarPicker. text-primary sobre surface-secondary = 9.46 light /
+          // 10.14 dark (AA ✓).
           <span
-            aria-hidden='true'
-            className='h-[116px] w-[116px] rounded-full border-2 border-crayon bg-surface-secondary shadow-crayon max-md:h-[92px] max-md:w-[92px]'
-          />
+            role='img'
+            aria-label={`${author.name}, sin foto de perfil`}
+            style={sharedElementStyle('authorAvatar', author.username)}
+            className='flex h-[116px] w-[116px] items-center justify-center rounded-full border-2 border-crayon bg-surface-secondary font-heading text-5xl font-bold text-text-primary shadow-crayon max-md:h-[92px] max-md:w-[92px] max-md:text-4xl'
+          >
+            {author.name.charAt(0).toUpperCase()}
+          </span>
           )}
 
       <h1 className='font-heading text-[42px] font-bold leading-[1.15] text-text-primary max-md:text-[30px]'>

@@ -43,7 +43,7 @@ export function AuthPasswordField ({
       trailing={
         <button
           type='button'
-          aria-label='Show password'
+          aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
           onClick={() => setVisible((value) => !value)}
           className='relative shrink-0 text-text-muted'

@@ -3,6 +3,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { TagPill } from '@/components/ui/tag-pill'
 import { formatPostDate } from '@/lib/format-date'
+import { sharedElementStyle } from '@/lib/motion/view-transition-name'
 import { readingTimeLabel } from '@/lib/reading-time'
 import type { PostCardPost } from '@/components/ui/post-card'
 
@@ -18,9 +19,15 @@ import type { PostCardPost } from '@/components/ui/post-card'
 
 export interface FeaturedStoryCardProps {
   post: PostCardPost
+  /**
+   * Marca la portada como LCP above-the-fold (Home hero): añade priority a
+   * next/image para que precargue. En la Topic Page queda en false (la card
+   * no es lo primero que se ve). Audit de next/image, feature 28.
+   */
+  priority?: boolean
 }
 
-export function FeaturedStoryCard ({ post }: FeaturedStoryCardProps) {
+export function FeaturedStoryCard ({ post, priority = false }: FeaturedStoryCardProps) {
   const topic = post.topics[0]
   const reading = readingTimeLabel(post.content)
   const meta = post.published_at === null
@@ -28,13 +35,19 @@ export function FeaturedStoryCard ({ post }: FeaturedStoryCardProps) {
     : `${formatPostDate(post.published_at)} · ${reading}`
 
   return (
-    <article className='flex overflow-hidden rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply shadow-featured max-md:flex-col'>
-      <div className='relative h-[414px] w-[560px] shrink-0 bg-surface-secondary max-md:h-[200px] max-md:w-full'>
+    <article className='motion-card-rise motion-hover-lift flex overflow-hidden rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply shadow-featured max-md:flex-col'>
+      {/* Shared element (f25): portada del featured → hero del artículo,
+          nombre por slug (único por post). */}
+      <div
+        className='relative h-[414px] w-[560px] shrink-0 bg-surface-secondary max-md:h-[200px] max-md:w-full'
+        style={sharedElementStyle('postCover', post.slug)}
+      >
         {post.cover_image !== null && (
           <Image
             src={post.cover_image}
             alt=''
             fill
+            priority={priority}
             sizes='(max-width: 768px) 100vw, 560px'
             className='object-cover'
           />
@@ -49,7 +62,10 @@ export function FeaturedStoryCard ({ post }: FeaturedStoryCardProps) {
           )}
         </div>
 
-        <h2 className='font-heading text-4xl font-bold leading-[1.18] text-text-primary max-md:text-[26px]'>
+        <h2
+          className='font-heading text-4xl font-bold leading-[1.18] text-text-primary max-md:text-[26px]'
+          style={sharedElementStyle('postTitle', post.slug)}
+        >
           {post.title}
         </h2>
 
@@ -61,7 +77,7 @@ export function FeaturedStoryCard ({ post }: FeaturedStoryCardProps) {
 
         <div className='flex items-center gap-2.5'>
           {post.author.avatar_url !== null && (
-            <Avatar src={post.author.avatar_url} alt='' size={32} />
+            <Avatar src={post.author.avatar_url} alt={post.author.name} size={32} />
           )}
           <span className='font-caption text-[13px] font-medium text-text-primary'>
             {post.author.name}

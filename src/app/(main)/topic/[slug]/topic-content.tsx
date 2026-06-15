@@ -34,7 +34,7 @@ export async function TopicContent ({ slug }: { slug: string }) {
   )
 
   return (
-    <main>
+    <main id='main' tabIndex={-1}>
       <TopicHeader
         topic={topic}
         stats={stats}

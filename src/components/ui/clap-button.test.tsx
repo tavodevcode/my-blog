@@ -26,11 +26,14 @@ describe('ClapButton', () => {
     expect(screen.getByText('17')).toHaveClass('font-caption', 'text-[13px]', 'text-text-muted')
   })
 
-  it('con claps propios: aria-pressed=true y accent-primary', () => {
+  it('con claps propios: aria-pressed=true y accent-text (token accesible, ≥3:1)', () => {
     render(<ClapButton postId='post-1' totalClaps={20} userClaps={3} />)
     const button = screen.getByRole('button', { name: 'Clap for this story (20 claps, 3 yours)' })
     expect(button).toHaveAttribute('aria-pressed', 'true')
-    expect(button).toHaveClass('text-accent-primary')
+    // El color es el único diferenciador del estado clapped → debe cumplir
+    // WCAG 1.4.11 (≥3:1). accent-text pasa; accent-primary (2.20:1) no.
+    expect(button).toHaveClass('text-accent-text')
+    expect(button).not.toHaveClass('text-accent-primary')
   })
 
   it('al clickar llama a clapPost y refleja los totales reales que devuelve', async () => {

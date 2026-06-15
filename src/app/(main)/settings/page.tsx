@@ -45,7 +45,7 @@ export default async function SettingsPage ({ searchParams }: SettingsPageProps)
     .map((file) => `/images/${file}`)
 
   return (
-    <main>
+    <main id='main' tabIndex={-1}>
       {/* Mobile (tjxYs): header [24,16,16,16] gap 4, título 32 + sub 13. */}
       <header className='flex flex-col gap-2 px-[120px] pb-7 pt-12 max-md:gap-1 max-md:px-4 max-md:pb-4 max-md:pt-6'>
         <h1 className='font-heading text-[44px] font-bold leading-[1.15] text-text-primary max-md:text-[32px]'>

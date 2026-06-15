@@ -34,7 +34,7 @@ export default async function CheckEmailPage ({ searchParams }: CheckEmailPagePr
     : 'We sent a reset link to your email address. It expires in 24 hours.'
 
   return (
-    <main className='flex min-h-dvh w-full'>
+    <main id='main' tabIndex={-1} className='flex min-h-dvh w-full'>
       <AuthIllustrationPanel
         quote='“The mail always arrives, eventually.”'
         caption='— The gusblog field guide, page five'

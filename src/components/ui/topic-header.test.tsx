@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { TopicHeader } from './topic-header'
 
 const TOPIC = {
+  slug: 'essays',
   name: 'Essays',
   description: 'Personal, slow-cooked nonfiction about things that refuse to be hurried.',
 }
@@ -79,10 +80,18 @@ describe('TopicHeader', () => {
     )
   })
 
+  it('crest y título llevan el view-transition-name del slug (shared element, f25)', () => {
+    const { container } = renderHeader({ topic: { slug: 'unique-topic', name: 'Essays', description: null } })
+    const crest = container.querySelector('div[aria-hidden="true"].rounded-xl')
+    expect(crest?.getAttribute('style')).toContain('view-transition-name: topic-crest-unique-topic')
+    const title = screen.getByRole('heading', { level: 1, name: 'Essays' })
+    expect(title.getAttribute('style')).toContain('view-transition-name: topic-title-unique-topic')
+  })
+
   it('sin relacionados omite la fila RELATED; sin descripción no deja <p> vacío', () => {
     renderHeader({
       related: [],
-      topic: { name: 'Essays', description: null },
+      topic: { slug: 'essays', name: 'Essays', description: null },
     })
     expect(screen.queryByText('RELATED')).toBeNull()
     expect(screen.queryByText(TOPIC.description)).toBeNull()

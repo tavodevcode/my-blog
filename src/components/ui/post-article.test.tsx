@@ -26,6 +26,7 @@ const CONTENT = PARAGRAPHS.join('\n\n')
 
 function makePost (overrides: Partial<ArticlePost> = {}): ArticlePost {
   return {
+    slug: 'lighthouse-keeper-attention',
     title: 'What the lighthouse keeper taught me about attention',
     excerpt: 'Three weeks on a rock in the North Atlantic with no signal.',
     content: CONTENT,
@@ -78,6 +79,14 @@ describe('PostArticle', () => {
     expect(title).toHaveClass('font-heading', 'text-5xl', 'font-bold', 'text-center')
   })
 
+  it('hero y título llevan el view-transition-name del slug (destino del shared element, f25)', () => {
+    const { container } = renderArticle({ slug: 'unique-article-slug' })
+    const title = screen.getByRole('heading', { level: 1 })
+    expect(title.getAttribute('style')).toContain('view-transition-name: post-title-unique-article-slug')
+    const hero = container.querySelector('.shadow-featured.bg-surface-secondary')
+    expect(hero?.getAttribute('style')).toContain('view-transition-name: post-cover-unique-article-slug')
+  })
+
   it('muestra el byline con fecha CON año ("Jun 8, 2026 · 1 min read") y avatar 44', () => {
     const { container } = renderArticle()
     // El nombre aparece dos veces (byline + bio card): el del byline es el
@@ -88,6 +97,14 @@ describe('PostArticle', () => {
     expect(bylineName).toBeDefined()
     expect(screen.getByText('Jun 8, 2026 · 1 min read')).toHaveClass('text-text-muted')
     expect(container.querySelector('img[width="44"]')).not.toBeNull()
+  })
+
+  it('los avatares del autor (byline + bio card) llevan el nombre como alt (A-001)', () => {
+    renderArticle()
+    // Dos retratos del mismo autor: byline (44) y bio card (64). Ambos no
+    // decorativos → alt con el nombre.
+    const portraits = screen.getAllByRole('img', { name: 'Marta Ellison' })
+    expect(portraits).toHaveLength(2)
   })
 
   it('byline y bio card enlazan al perfil del autor (/author/[username], f12)', () => {
@@ -136,12 +153,14 @@ describe('PostArticle', () => {
     ).toBeInTheDocument()
   })
 
-  it('Follow sigue deshabilitado honesto; clap, los 2 bookmarks (byline + barra mobile) y back son el resto', () => {
+  it('Follow sigue deshabilitado honesto; clap, los 2 bookmarks (byline + barra mobile), back y los iconos share/ellipsis son el resto', () => {
     renderArticle()
     // Desde la f21: Back y Bookmark de la M Article Bar (solo visibles
-    // <768px) + clap y bookmark del byline + Follow de la bio card.
+    // <768px) + clap y bookmark del byline + Follow de la bio card. A-002 añade
+    // share/ellipsis como botones deshabilitados accesibles en ambas filas
+    // (byline desktop + barra mobile): 2 share + 2 ellipsis.
     const buttons = screen.getAllByRole('button')
-    expect(buttons).toHaveLength(5)
+    expect(buttons).toHaveLength(9)
 
     const follow = screen.getByRole('button', { name: 'Follow' })
     expect(follow).toBeDisabled()
@@ -161,7 +180,7 @@ describe('PostArticle', () => {
 
     const clap = screen.getByRole('button', { name: 'Clap for this story (21 claps, 4 yours)' })
     expect(clap).toHaveAttribute('aria-pressed', 'true')
-    expect(clap).toHaveClass('text-accent-primary')
+    expect(clap).toHaveClass('text-accent-text')
     expect(screen.getByText('21')).toHaveClass('font-caption', 'text-[13px]')
 
     // El estado guardado se refleja en ambos bookmarks (byline + barra mobile).
@@ -172,12 +191,13 @@ describe('PostArticle', () => {
     }
   })
 
-  it('la M Article Bar mobile (f21) lleva back + bookmark y es solo-mobile (md:hidden)', () => {
+  it('la M Article Bar mobile (f21) lleva back + bookmark + share/ellipsis accesibles y es solo-mobile (md:hidden)', () => {
     renderArticle()
     const back = screen.getByRole('button', { name: 'Go back' })
     const bar = back.parentElement
     expect(bar).toHaveClass('md:hidden')
-    expect(bar?.querySelectorAll('button')).toHaveLength(2) // back + bookmark
+    // back + bookmark + share + ellipsis (A-002: ya no son iconos aria-hidden).
+    expect(bar?.querySelectorAll('button')).toHaveLength(4)
   })
 
   it('la fila de iconos del byline es solo-desktop (max-md:hidden, k2AKJQ)', () => {
@@ -186,12 +206,22 @@ describe('PostArticle', () => {
     expect(clap.closest('div.flex.items-center')).toHaveClass('max-md:hidden')
   })
 
-  it('share y ellipsis siguen decorativos (aria-hidden) en byline y barra mobile', () => {
-    const { container } = renderArticle()
-    const iconRows = container.querySelectorAll('span[aria-hidden="true"].text-text-secondary')
-    expect(iconRows).toHaveLength(2)
-    for (const iconRow of iconRows) {
-      expect(iconRow.querySelectorAll('svg')).toHaveLength(2)
+  it('share y ellipsis son botones deshabilitados accesibles en byline y barra mobile (A-002)', () => {
+    renderArticle()
+    // Ya no son iconos aria-hidden invisibles a teclado/AT: cada uno aparece
+    // dos veces (byline desktop + M Article Bar) como <button disabled> con
+    // aria-label explicativo y title.
+    const shareButtons = screen.getAllByRole('button', { name: 'Share (not available yet)' })
+    expect(shareButtons).toHaveLength(2)
+    for (const button of shareButtons) {
+      expect(button).toBeDisabled()
+      expect(button).toHaveAttribute('title', 'Sharing is not available yet')
+    }
+    const moreButtons = screen.getAllByRole('button', { name: 'More options (not available yet)' })
+    expect(moreButtons).toHaveLength(2)
+    for (const button of moreButtons) {
+      expect(button).toBeDisabled()
+      expect(button).toHaveAttribute('title', 'More options are not available yet')
     }
   })
 

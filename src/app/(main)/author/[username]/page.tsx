@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { getAuthorByUsername } from '@/lib/queries/get-author-by-username'
+import { absoluteUrl, SITE_NAME } from '@/lib/site'
 import { createClient } from '@/lib/supabase/server'
 import { AuthorProfileContent } from './profile-content'
 import { AuthorProfileSkeleton } from './profile-skeleton'
@@ -20,11 +21,28 @@ export async function generateMetadata ({ params }: AuthorPageProps): Promise<Me
   const { username } = await params
   const supabase = await createClient()
   const author = await getAuthorByUsername(supabase, username)
-  if (!author) return { title: 'gusblog' }
+  if (!author) return { title: { absolute: SITE_NAME } }
+
+  const title = `${author.name} — ${SITE_NAME}`
+  const description = author.bio ?? `Essays and field notes by ${author.name}.`
+  const url = absoluteUrl(`/author/${author.username}`)
 
   return {
-    title: `${author.name} — gusblog`,
-    description: author.bio ?? undefined,
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'profile',
+      title: author.name,
+      description,
+      url,
+      siteName: SITE_NAME,
+    },
+    twitter: {
+      card: 'summary',
+      title: author.name,
+      description,
+    },
   }
 }
 

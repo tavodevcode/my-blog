@@ -1,5 +1,5 @@
-import Link from 'next/link'
 import type { HTMLAttributes } from 'react'
+import { TransitionLink } from '@/components/ui/transition-link'
 
 // Fiel a n2Hj0 del frame Components (gd7Nc): fill accent-secondary,
 // radius-full, padding 5/14, label Geist 12 medium + trazo crayon.
@@ -19,10 +19,14 @@ export interface TagPillProps extends HTMLAttributes<HTMLElement> {
   href?: string
 }
 
+// El label sigue el fondo: default/featured tienen fills CLAROS en ambos temas
+// (accent-secondary/accent-primary no cambian en dark) → label oscuro fijo
+// (text-on-light) para cumplir AA. muted usa surface-secondary, que SÍ sigue al
+// tema (claro en light, oscuro en dark) → label text-primary, que invierte con él.
 const TONE_CLASSES: Record<TagPillTone, string> = {
-  default: 'bg-accent-secondary',
-  featured: 'bg-accent-primary',
-  muted: 'bg-surface-secondary',
+  default: 'bg-accent-secondary text-text-on-light',
+  featured: 'bg-accent-primary text-text-on-light',
+  muted: 'bg-surface-secondary text-text-primary',
 }
 
 function CrayonStroke () {
@@ -46,14 +50,14 @@ function CrayonStroke () {
 }
 
 export function TagPill ({ tone = 'default', href, className = '', children, ...rest }: TagPillProps) {
-  const classes = `relative inline-flex items-center rounded-full ${TONE_CLASSES[tone]} px-3.5 py-[5px] font-caption text-xs font-medium text-text-primary ${className}`.trim()
+  const classes = `relative inline-flex items-center rounded-full ${TONE_CLASSES[tone]} px-3.5 py-[5px] font-caption text-xs font-medium ${className}`.trim()
 
   if (href !== undefined) {
     return (
-      <Link href={href} className={classes} {...rest}>
+      <TransitionLink href={href} className={classes} {...rest}>
         {children}
         <CrayonStroke />
-      </Link>
+      </TransitionLink>
     )
   }
 

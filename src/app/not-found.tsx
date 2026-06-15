@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 }
 
 // Sparkles decorativos del frame (en viewport 1440: ~(305,268), (1124,310)
-// rot15, (348,724) rot30 y (1088,690) rot-20), reanclados al <main> para
+// rot15, (348,724) rot30 y (1088,690) rot-20), reanclados al <main id='main' tabIndex={-1}> para
 // que sobrevivan a cualquier alto de contenido. Ocultos en mobile (Q2IWC).
 const SPARKLE_MARKS = [
   'left-[305px] top-[160px] h-4 w-4',
@@ -50,7 +50,7 @@ export default async function NotFound () {
 
       {/* Desktop: pt-[110px]; mobile (Q2IWC): cuerpo centrado vertical
           (justify-center), gap 14, padding lateral 16 sin TabBar abajo. */}
-      <main className='relative flex flex-1 flex-col items-center gap-[18px] px-16 pb-24 pt-[110px] max-md:justify-center max-md:gap-3.5 max-md:px-4 max-md:pb-6 max-md:pt-6'>
+      <main id='main' tabIndex={-1} className='relative flex flex-1 flex-col items-center gap-[18px] px-16 pb-24 pt-[110px] max-md:justify-center max-md:gap-3.5 max-md:px-4 max-md:pb-6 max-md:pt-6'>
         {SPARKLE_MARKS.map((positionClass) => (
           <Sparkle
             key={positionClass}
@@ -73,7 +73,7 @@ export default async function NotFound () {
           />
         </div>
 
-        <p className='font-caption text-[13px] font-medium tracking-[2px] text-accent-primary max-md:text-xs'>
+        <p className='font-caption text-[13px] font-medium tracking-[2px] text-accent-text max-md:text-xs'>
           ERROR 404
         </p>
 

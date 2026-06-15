@@ -313,6 +313,71 @@
         "progress/history.md refleja las 23 features cerradas"
       ],
       "status": "done"
+    },
+    {
+      "id": 24,
+      "name": "view_transitions_zero_dep",
+      "title": "View Transitions API — wrapper propio sin dependencias",
+      "description": "Wrapper que envuelve la navegación soft del App Router en document.startViewTransition() sin añadir dependencias. TransitionRouterProvider (client) que resuelve la promesa de startViewTransition cuando usePathname() cambia (commit de React 19), montado en layout.tsx; TransitionLink (client) que reemplaza next/link respetando modificadores/target/defaultPrevented y con feature-detection + fallback a navegación normal cuando no existe la API o prefers-reduced-motion: reduce; hook use-prefers-reduced-motion SSR-safe. Crossfade raíz ::view-transition-old/new(root) en globals.css con token --duration-page, todo gated por prefers-reduced-motion.",
+      "acceptance": [
+        "TransitionRouterProvider montado en layout.tsx y TransitionLink reemplaza next/link en los puntos de navegación reales (nav, cards, back links)",
+        "Con la View Transitions API disponible hay crossfade al navegar; sin la API (Safari/Firefox) la navegación es instantánea (feature-detection)",
+        "Con prefers-reduced-motion: reduce no hay animación de transición",
+        "Cero hex fuera de globals.css; cero nuevas dependencias en package.json",
+        "Unit tests del provider y del link (mock de document.startViewTransition y useRouter); E2E de navegación verde en desktop-1440 y mobile-390; ./init.sh --full verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 25,
+      "name": "view_transitions_named",
+      "title": "View Transitions — shared elements",
+      "description": "Sobre el núcleo de la feature 24: view-transition-name únicos en elementos que persisten entre rutas (portada Home→Article, título de artículo, avatar autor card→perfil, cabecera de topic) derivados del slug/id para no colisionar. Animaciones ::view-transition-group(...) en globals.css gated por reduced-motion. El movimiento debe ser fiel al espíritu del diseño leído vía MCP pencil.",
+      "acceptance": [
+        "Portada/título/avatar morfean entre páginas en Chromium sin colisiones de nombre cuando hay varias cards en pantalla",
+        "prefers-reduced-motion: reduce desactiva las transiciones de shared element",
+        "Consulta al .pen vía MCP pencil registrada en progress/impl_view_transitions_named.md",
+        "Cero hex fuera de globals.css; E2E de navegación sigue verde; ./init.sh verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 26,
+      "name": "motion_microinteractions",
+      "title": "Microinteracciones con prefers-reduced-motion",
+      "description": "Microinteracciones sutiles: fade/slide-in de cards del feed, hover-lift en cards, press del botón crayon, focus/hover del squiggle de NavLink. Implementadas con utilidades Tailwind + @keyframes y tokens --duration-*/--ease-* en globals.css. Regla global de corte bajo @media (prefers-reduced-motion: reduce).",
+      "acceptance": [
+        "Microinteracciones visibles sin reduced-motion y completamente estáticas con reduce (regla global de corte en globals.css)",
+        "Sin cambios de layout (no CLS) introducidos por las animaciones",
+        "Cero hex fuera de globals.css; unit tests no regresan; ./init.sh verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 27,
+      "name": "dark_mode",
+      "title": "Dark mode (prefers-color-scheme)",
+      "description": "Segunda paleta de tokens en globals.css (único sitio con hex permitido) bajo @media (prefers-color-scheme: dark), redefiniendo surfaces, text, border, crayon y sombras coherentes con los 16 tokens light. Estrategia auto por prefers-color-scheme (sin toggle). Antes de codear, consultar pencil get_variables por si el .pen define colores dark; si no, derivar y documentar la decisión en progress/current.md.",
+      "acceptance": [
+        "En modo oscuro del SO los contrastes cumplen WCAG AA (verificado con axe)",
+        "Los 16 tokens light quedan intactos; toda la paleta dark vive en globals.css (cero hex fuera)",
+        "Decisión de paleta (del .pen o derivada) registrada en progress/impl_dark_mode.md",
+        "E2E con emulateMedia colorScheme dark sin regresiones; ./init.sh verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 28,
+      "name": "a11y_and_seo",
+      "title": "Accesibilidad y performance/SEO",
+      "description": "Accesibilidad: skip-link a <main id>, :focus-visible con anillo basado en token, gestión de foco al terminar la View Transition (mover foco al h1/main de la nueva página en el provider de la feature 24), audit con a11y-auditor/axe y corrección de violaciones. Performance/SEO: generateMetadata por ruta dinámica (post/[slug], author/[username], topic/[slug]) usando las queries existentes, JSON-LD Article en el post, src/app/sitemap.ts y src/app/robots.ts, audit de next/image (sizes/priority) y prefetch de Links.",
+      "acceptance": [
+        "Skip-link funcional, :focus-visible visible y foco movido al contenido tras navegar; axe sin violaciones serias/críticas",
+        "generateMetadata correcta (title/description/OpenGraph) verificable en el HTML SSR de post/author/topic; JSON-LD Article presente en el post",
+        "GET /sitemap.xml y /robots.txt responden; next/image con sizes/priority en hero/portadas",
+        "Cero hex fuera de globals.css; ./init.sh --full verde"
+      ],
+      "status": "done"
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AvatarPicker } from './avatar-picker'
@@ -62,5 +62,30 @@ describe('AvatarPicker', () => {
     expect(
       screen.getByRole('button', { name: 'Use portrait generated-1781129325239.png' })
     ).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('el dialog es modal (aria-modal) y al abrir mueve el foco a su primer control (A-004/AA-005)', async () => {
+    const user = userEvent.setup()
+    render(<AvatarPicker options={OPTIONS} value={null} onChange={vi.fn()} name='June' />)
+
+    await user.click(screen.getByRole('button', { name: 'Change photo' }))
+    const dialog = screen.getByRole('dialog', { name: 'Choose a profile photo' })
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    expect(
+      within(dialog).getByRole('button', { name: 'Use portrait generated-1781129325239.png' })
+    ).toHaveFocus()
+  })
+
+  it('Escape cierra el dialog y devuelve el foco al disparador (focus trap, A-004)', async () => {
+    const user = userEvent.setup()
+    render(<AvatarPicker options={OPTIONS} value={null} onChange={vi.fn()} name='June' />)
+
+    const trigger = screen.getByRole('button', { name: 'Change photo' })
+    await user.click(trigger)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(trigger).toHaveFocus()
   })
 })

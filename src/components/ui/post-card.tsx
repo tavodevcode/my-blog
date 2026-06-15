@@ -1,9 +1,10 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import { Avatar } from '@/components/ui/avatar'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { TagPill } from '@/components/ui/tag-pill'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { formatPostDate } from '@/lib/format-date'
+import { sharedElementStyle } from '@/lib/motion/view-transition-name'
 import { readingTimeLabel } from '@/lib/reading-time'
 
 // Fiel a W4saxa del frame Home (ogQAa): cover 220 radius-xl (fallback
@@ -52,8 +53,14 @@ export function PostCard ({ post, bookmarked = false, meta: metaOverride }: Post
     // La card entera navega a /post/[slug] vía el stretched link del título
     // (after:inset-0): un solo link, nombre accesible = título, sin links
     // anidados (el autor no es link dentro de la card en este diseño).
-    <article className='relative flex flex-col gap-4'>
-      <div className='relative h-[220px] w-full overflow-hidden rounded-xl bg-surface-secondary'>
+    <article className='motion-card-rise motion-hover-lift-crayon relative flex flex-col gap-4'>
+      {/* Shared element (f25): la portada morfea hacia el hero del artículo.
+          El nombre se deriva del slug (único por post) → cero colisión entre
+          cards del feed. */}
+      <div
+        className='motion-cover relative h-[220px] w-full overflow-hidden rounded-xl bg-surface-secondary'
+        style={sharedElementStyle('postCover', post.slug)}
+      >
         {post.cover_image !== null && (
           <Image
             src={post.cover_image}
@@ -74,10 +81,13 @@ export function PostCard ({ post, bookmarked = false, meta: metaOverride }: Post
             {topic.name}
           </TagPill>
         )}
-        <h3 className='font-heading text-2xl font-bold leading-[1.2] text-text-primary'>
-          <Link href={`/post/${post.slug}`} className='after:absolute after:inset-0'>
+        <h3
+          className='font-heading text-2xl font-bold leading-[1.2] text-text-primary'
+          style={sharedElementStyle('postTitle', post.slug)}
+        >
+          <TransitionLink href={`/post/${post.slug}`} className='after:absolute after:inset-0'>
             {post.title}
-          </Link>
+          </TransitionLink>
         </h3>
         {post.excerpt !== null && (
           <p className='font-body text-sm leading-[1.55] text-text-secondary'>{post.excerpt}</p>
@@ -86,7 +96,7 @@ export function PostCard ({ post, bookmarked = false, meta: metaOverride }: Post
 
       <div className='flex items-center gap-2.5'>
         {post.author.avatar_url !== null && (
-          <Avatar src={post.author.avatar_url} alt='' size={28} />
+          <Avatar src={post.author.avatar_url} alt={post.author.name} size={28} />
         )}
         <span className='font-caption text-[13px] font-medium text-text-primary'>
           {post.author.name}

@@ -17,6 +17,18 @@ describe('NavLink', () => {
     expect(link.querySelector('svg')).toBeNull()
   })
 
+  it('lleva la clase de transición suave de color al hover/focus (f26)', () => {
+    render(<NavLink href='/topics'>Topics</NavLink>)
+    const link = screen.getByRole('link', { name: 'Topics' })
+    expect(link).toHaveClass('motion-nav-link', 'hover:text-text-primary')
+  })
+
+  it('activo: el squiggle transiciona suave (clase de microinteracción, f26)', () => {
+    render(<NavLink href='/' active>Stories</NavLink>)
+    const link = screen.getByRole('link', { name: 'Stories' })
+    expect(link.querySelector('svg')).toHaveClass('motion-nav-squiggle')
+  })
+
   it('activo: marca aria-current="page" y pasa a semibold text-primary', () => {
     render(<NavLink href='/' active>Stories</NavLink>)
     const link = screen.getByRole('link', { name: 'Stories' })

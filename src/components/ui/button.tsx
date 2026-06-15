@@ -1,5 +1,5 @@
-import Link from 'next/link'
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react'
+import { TransitionLink } from '@/components/ui/transition-link'
 
 // Fiel a EyXGJ (primary) / jMLFa (secondary) del frame Components (gd7Nc).
 // Estructura exacta en progress/explore_ui_core_components.md.
@@ -61,15 +61,15 @@ function CrayonStrokes () {
 
 export function Button (props: ButtonProps) {
   const variant = props.variant ?? 'primary'
-  const classes = `relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-text-primary px-6 py-3 font-body text-[15px] font-semibold shadow-crayon ${VARIANT_CLASSES[variant]} ${props.className ?? ''}`.trim()
+  const classes = `motion-press relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-text-primary px-6 py-3 font-body text-[15px] font-semibold shadow-crayon ${VARIANT_CLASSES[variant]} ${props.className ?? ''}`.trim()
 
   if (props.href !== undefined) {
     const { variant: _variant, className: _className, href, children, ...rest } = props
     return (
-      <Link href={href} className={classes} {...rest}>
+      <TransitionLink href={href} className={classes} {...rest}>
         {children}
         <CrayonStrokes />
-      </Link>
+      </TransitionLink>
     )
   }
 

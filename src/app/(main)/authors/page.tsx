@@ -40,7 +40,7 @@ export default async function AuthorsPage () {
   // 38, desc 14/1.55 a 320w, SIN línea de stats), lista de cards 1 col
   // full-width y CTA accent-secondary sin el sub de marketing.
   return (
-    <main>
+    <main id='main' tabIndex={-1}>
       <header className='flex flex-col items-center gap-3.5 px-[120px] pb-10 pt-[52px] max-md:gap-2.5 max-md:px-4 max-md:pb-5 max-md:pt-7'>
         <span className='font-caption text-xs font-medium tracking-[1.5px] text-text-muted max-md:text-[11px]'>
           THE PEOPLE

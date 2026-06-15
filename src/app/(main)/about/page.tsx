@@ -97,7 +97,7 @@ function ValueCard ({ icon, title, description }: ValueCardContent) {
 // Start writing (el frame recorta Read stories).
 export default function AboutPage () {
   return (
-    <main>
+    <main id='main' tabIndex={-1}>
       <header className='flex flex-col items-center gap-[18px] px-[120px] pb-12 pt-14 max-md:gap-3.5 max-md:px-4 max-md:pb-6 max-md:pt-7'>
         <span className='font-caption text-xs font-medium tracking-[1.5px] text-text-muted max-md:text-[11px]'>
           ABOUT GUSBLOG
@@ -148,7 +148,7 @@ export default function AboutPage () {
       >
         {NUMBERS.map(({ value, label }) => (
           <div key={label} className='flex flex-col items-center gap-1 max-md:gap-0.5'>
-            <p className='font-heading text-[44px] font-bold leading-[1.1] text-accent-primary max-md:text-[30px]'>
+            <p className='font-heading text-[44px] font-bold leading-[1.1] text-accent-text max-md:text-[30px]'>
               {value}
             </p>
             <p className='text-center font-caption text-[13px] text-text-muted max-md:text-[11px]'>{label}</p>

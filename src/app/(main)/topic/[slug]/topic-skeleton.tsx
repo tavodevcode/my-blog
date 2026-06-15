@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 
 export function TopicSkeleton () {
   return (
-    <main aria-busy='true'>
+    <main id='main' tabIndex={-1} aria-busy='true'>
       <p role='status' className='sr-only'>Loading topic…</p>
 
       {/* <768px (f22): misma geometría del frame i0dk9h — crest 72, 1 col;

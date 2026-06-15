@@ -34,7 +34,7 @@ export async function AuthorProfileContent ({ author }: { author: Author }) {
   ]
 
   return (
-    <main>
+    <main id='main' tabIndex={-1}>
       <AuthorProfileHeader author={author} stats={stats} />
       <div className='px-[120px] max-md:px-4'>
         <AuthorProfileTabs />

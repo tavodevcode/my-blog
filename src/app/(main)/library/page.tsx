@@ -43,7 +43,7 @@ export default async function LibraryPage () {
   )
 
   return (
-    <main>
+    <main id='main' tabIndex={-1}>
       {/* Mobile (XUkWY): header [24,16,16,16] gap 6, título 32 y el count
           caption 12 como sub (la descripción es solo desktop). */}
       <header className='flex flex-col gap-3 px-[120px] pb-8 pt-[52px] max-md:gap-1.5 max-md:px-4 max-md:pb-4 max-md:pt-6'>

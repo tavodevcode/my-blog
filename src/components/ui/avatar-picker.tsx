@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useState } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { useDialogFocusTrap } from '@/lib/a11y/use-dialog-focus-trap'
 
 // Avatar Row del Profile Form Card de /settings (frame VgRWr): ellipse 76
 // con stroke crayon + botón secondary "Change photo" + hint Geist 12 muted.
@@ -27,6 +28,8 @@ function portraitLabel (src: string): string {
 
 export function AvatarPicker ({ options, value, onChange, name }: AvatarPickerProps) {
   const [open, setOpen] = useState(false)
+  // A-004/AA-005: foco inicial + trap de Tab + Escape + retorno de foco.
+  const dialogRef = useDialogFocusTrap<HTMLDivElement>({ open, onClose: () => setOpen(false) })
 
   return (
     <div className='relative flex items-center gap-5'>
@@ -58,7 +61,9 @@ export function AvatarPicker ({ options, value, onChange, name }: AvatarPickerPr
 
       {open && (
         <div
+          ref={dialogRef}
           role='dialog'
+          aria-modal='true'
           aria-label='Choose a profile photo'
           className='absolute left-0 top-[calc(100%+8px)] z-10 flex max-h-80 w-[560px] flex-col gap-3 overflow-y-auto rounded-xl border border-border-subtle bg-surface-card p-4 shadow-featured'
         >

@@ -13,12 +13,29 @@ const AUTHOR = {
 }
 
 describe('AuthorDirectoryCard', () => {
+  it('lleva las clases de microinteracción: entrada animada + hover-lift (f26)', () => {
+    render(<AuthorDirectoryCard author={AUTHOR} />)
+    expect(screen.getByRole('article')).toHaveClass('motion-card-rise', 'motion-hover-lift')
+  })
+
   it('la card navega al perfil del autor vía el link estirado del nombre', () => {
     render(<AuthorDirectoryCard author={AUTHOR} />)
     const link = screen.getByRole('link', { name: 'Maya Linde' })
     expect(link).toHaveAttribute('href', '/author/mayalinde')
     // Stretched link: la card entera es clicable (patrón f14).
     expect(link).toHaveClass('after:absolute', 'after:inset-0')
+  })
+
+  it('el avatar lleva el view-transition-name del username (shared element, f25)', () => {
+    const { container } = render(<AuthorDirectoryCard author={{ ...AUTHOR, username: 'unique-user' }} />)
+    expect(container.querySelector('img')?.getAttribute('style')).toContain(
+      'view-transition-name: author-avatar-unique-user'
+    )
+  })
+
+  it('el avatar lleva el nombre del autor como alt (retrato no decorativo, A-001)', () => {
+    render(<AuthorDirectoryCard author={AUTHOR} />)
+    expect(screen.getByRole('img', { name: 'Maya Linde' })).toBeInTheDocument()
   })
 
   it('muestra la bio con line-clamp de 2 líneas', () => {

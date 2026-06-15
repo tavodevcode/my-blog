@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { getTopicBySlug } from '@/lib/queries/get-topic-by-slug'
+import { absoluteUrl, SITE_NAME } from '@/lib/site'
 import { createClient } from '@/lib/supabase/server'
 import { TopicContent } from './topic-content'
 import { TopicSkeleton } from './topic-skeleton'
@@ -21,11 +22,28 @@ export async function generateMetadata ({ params }: TopicPageProps): Promise<Met
   const { slug } = await params
   const supabase = await createClient()
   const topic = await getTopicBySlug(supabase, slug)
-  if (!topic) return { title: 'gusblog' }
+  if (!topic) return { title: { absolute: SITE_NAME } }
+
+  const title = `${topic.name} — ${SITE_NAME}`
+  const description = topic.description ?? `Stories filed under ${topic.name}.`
+  const url = absoluteUrl(`/topic/${topic.slug}`)
 
   return {
-    title: `${topic.name} — gusblog`,
-    description: topic.description ?? undefined,
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'website',
+      title: topic.name,
+      description,
+      url,
+      siteName: SITE_NAME,
+    },
+    twitter: {
+      card: 'summary',
+      title: topic.name,
+      description,
+    },
   }
 }
 

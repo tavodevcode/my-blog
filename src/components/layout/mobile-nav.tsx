@@ -1,11 +1,11 @@
 'use client'
 
 import { Feather, Menu, Search, UserRound } from 'lucide-react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { UserMenu } from '@/components/layout/user-menu'
 import { CrayonCircle } from '@/components/ui/crayon-circle'
+import { TransitionLink } from '@/components/ui/transition-link'
 import { WavyRule } from '@/components/ui/wavy-rule'
 import type { TopNavUser } from '@/components/layout/top-nav'
 
@@ -99,7 +99,7 @@ export function MobileNav ({ user = null }: MobileNavProps) {
             className='absolute left-0 top-[calc(100%+8px)] z-20 min-w-40 rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-crayon'
           >
             {MENU_ITEMS.map((item) => (
-              <Link
+              <TransitionLink
                 key={item.href}
                 href={item.href}
                 role='menuitem'
@@ -110,27 +110,27 @@ export function MobileNav ({ user = null }: MobileNavProps) {
                 }`}
               >
                 {item.label}
-              </Link>
+              </TransitionLink>
             ))}
             {user === null && (
               <>
                 <div aria-hidden='true' className='mx-3 my-1 h-px bg-border-subtle' />
-                <Link
+                <TransitionLink
                   href='/signin'
                   role='menuitem'
                   onClick={() => setOpen(false)}
                   className='block w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
                 >
                   Sign in
-                </Link>
-                <Link
+                </TransitionLink>
+                <TransitionLink
                   href='/signup'
                   role='menuitem'
                   onClick={() => setOpen(false)}
                   className='block w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
                 >
                   Get started
-                </Link>
+                </TransitionLink>
               </>
             )}
           </div>
@@ -139,7 +139,7 @@ export function MobileNav ({ user = null }: MobileNavProps) {
 
       {/* Logo centrado real (absolute) para que el desequilibrio izquierda/
           derecha no lo desplace, como en el frame. */}
-      <Link
+      <TransitionLink
         href='/'
         className='absolute left-1/2 flex -translate-x-1/2 items-center gap-2'
       >
@@ -148,17 +148,17 @@ export function MobileNav ({ user = null }: MobileNavProps) {
           <Feather aria-hidden='true' className='relative h-[13px] w-[13px] text-text-inverse' />
         </span>
         <span className='font-heading text-[19px] font-bold text-text-primary'>gusblog</span>
-      </Link>
+      </TransitionLink>
 
       <div className='flex items-center gap-3.5'>
-        <Link href='/search' aria-label='Search stories' className='flex text-text-secondary'>
+        <TransitionLink href='/search' aria-label='Search stories' className='flex text-text-secondary'>
           <Search aria-hidden='true' className='h-5 w-5' />
-        </Link>
+        </TransitionLink>
         {user === null
           ? (
-            <Link href='/signin' aria-label='Sign in' className='flex text-text-secondary'>
+            <TransitionLink href='/signin' aria-label='Sign in' className='flex text-text-secondary'>
               <UserRound aria-hidden='true' className='h-[22px] w-[22px]' />
-            </Link>
+            </TransitionLink>
             )
           : <UserMenu name={user.name} avatarUrl={user.avatarUrl} size={30} />}
       </div>

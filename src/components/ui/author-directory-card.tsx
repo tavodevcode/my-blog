@@ -1,7 +1,8 @@
 import { ChevronRight } from 'lucide-react'
-import Link from 'next/link'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { TransitionLink } from '@/components/ui/transition-link'
+import { viewTransitionName } from '@/lib/motion/view-transition-name'
 
 // Author Card del Authors Directory (J27HlC): surface-card + grain,
 // radius-xl, sombra featured, padding [32,28], gap 10, centrada: avatar 76
@@ -36,14 +37,17 @@ function countLabel (count: number, singular: string, plural: string): string {
 
 export function AuthorDirectoryCard ({ author }: AuthorDirectoryCardProps) {
   return (
-    <article className='relative flex flex-col items-center gap-2.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-7 py-8 text-center shadow-featured max-md:flex-row max-md:gap-3.5 max-md:p-[18px] max-md:text-left'>
+    <article className='motion-card-rise motion-hover-lift relative flex flex-col items-center gap-2.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-7 py-8 text-center shadow-featured max-md:flex-row max-md:gap-3.5 max-md:p-[18px] max-md:text-left'>
       {author.avatar_url !== null
         ? (
           <Avatar
             src={author.avatar_url}
-            alt=''
+            alt={author.name}
             size={AVATAR_SIZE}
             sizeMobile={62}
+            // Shared element (f25): morfea hacia el avatar del perfil. Único
+            // por username (un autor por card en el directorio).
+            viewTransitionName={viewTransitionName('authorAvatar', author.username)}
             className='shrink-0 border-[1.5px] border-crayon'
           />
           )
@@ -56,9 +60,9 @@ export function AuthorDirectoryCard ({ author }: AuthorDirectoryCardProps) {
 
       <div className='flex min-w-0 flex-col items-center gap-2.5 max-md:flex-1 max-md:items-start max-md:gap-1'>
         <h2 className='font-heading text-[22px] font-bold leading-[1.2] text-text-primary max-md:text-lg'>
-          <Link href={`/author/${author.username}`} className='after:absolute after:inset-0'>
+          <TransitionLink href={`/author/${author.username}`} className='after:absolute after:inset-0'>
             {author.name}
-          </Link>
+          </TransitionLink>
         </h2>
 
         {author.bio !== null && (

@@ -28,7 +28,7 @@ export function StatCard ({ value, label, icon, delta }: StatCardProps) {
       </div>
       <span className='font-caption text-[13px] text-text-secondary max-md:text-center max-md:text-[11px]'>{label}</span>
       {delta !== undefined && (
-        <span className='font-caption text-xs text-accent-primary max-md:hidden'>{delta}</span>
+        <span className='font-caption text-xs text-accent-text max-md:hidden'>{delta}</span>
       )}
     </article>
   )

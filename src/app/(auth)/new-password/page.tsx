@@ -37,7 +37,7 @@ export default async function NewPasswordPage ({ searchParams }: NewPasswordPage
   const hasSession = user !== null
 
   return (
-    <main className='flex min-h-dvh w-full'>
+    <main id='main' tabIndex={-1} className='flex min-h-dvh w-full'>
       <AuthIllustrationPanel
         quote='“A fresh key for an old door.”'
         caption='— The gusblog field guide, page four'

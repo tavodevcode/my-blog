@@ -1,9 +1,9 @@
 'use client'
 
 import { Ellipsis } from 'lucide-react'
-import Link from 'next/link'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { deleteDraft } from '@/lib/actions/posts'
+import { TransitionLink } from '@/components/ui/transition-link'
 
 // Row More del Writer Dashboard (frame Vspox): el icono ellipsis 18 muted de
 // cada fila, convertido en menú real (decisión 5 del explore — sin iconos
@@ -97,15 +97,15 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
         >
           {story.status === 'published'
             ? (
-              <Link role='menuitem' href={`/post/${story.slug}`} className={`block ${MENU_ITEM_CLASSES}`}>
+              <TransitionLink role='menuitem' href={`/post/${story.slug}`} className={`block ${MENU_ITEM_CLASSES}`}>
                 View story
-              </Link>
+              </TransitionLink>
               )
             : (
               <>
-                <Link role='menuitem' href={`/write?draft=${story.id}`} className={`block ${MENU_ITEM_CLASSES}`}>
+                <TransitionLink role='menuitem' href={`/write?draft=${story.id}`} className={`block ${MENU_ITEM_CLASSES}`}>
                   Edit draft
-                </Link>
+                </TransitionLink>
                 <button
                   type='button'
                   role='menuitem'

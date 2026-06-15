@@ -17,15 +17,16 @@ function renderField (name?: string) {
 }
 
 describe('AuthPasswordField', () => {
-  it('arranca oculto: input type password, requerido y con autocomplete', () => {
+  it('arranca oculto: input type password, requerido (aria-required) y con autocomplete', () => {
     renderField()
     const input = screen.getByLabelText('Password')
     expect(input).toHaveAttribute('type', 'password')
     expect(input).toHaveAttribute('autocomplete', 'current-password')
     expect(input).toBeRequired()
+    expect(input).toHaveAttribute('aria-required', 'true')
   })
 
-  it('el eye toggle alterna visibilidad con aria-pressed y label estable', async () => {
+  it('el eye toggle alterna visibilidad y el label refleja la acción (AA-007)', async () => {
     const user = userEvent.setup()
     renderField()
     const input = screen.getByLabelText('Password')
@@ -37,12 +38,13 @@ describe('AuthPasswordField', () => {
     await user.click(toggle)
     expect(input).toHaveAttribute('type', 'text')
     expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    // El label no cambia con el estado: el estado lo lleva aria-pressed.
-    expect(screen.getByRole('button', { name: 'Show password' })).toBe(toggle)
+    // El label es dinámico: con la password visible, la acción es ocultarla.
+    expect(screen.getByRole('button', { name: 'Hide password' })).toBe(toggle)
 
     await user.click(toggle)
     expect(input).toHaveAttribute('type', 'password')
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Show password' })).toBe(toggle)
   })
 
   it('name por defecto password, sustituible para el signup', () => {

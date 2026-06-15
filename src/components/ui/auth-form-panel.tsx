@@ -1,8 +1,8 @@
 import { Feather } from 'lucide-react'
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { CrayonFieldOutline } from '@/components/ui/crayon-field-outline'
+import { TransitionLink } from '@/components/ui/transition-link'
 
 // Panel derecho de las pantallas auth (Auth Form Panel de WLzu1/c5vZ7X y de
 // las pantallas de reset BBocL/c7b1zI/r4RbTx): logo crayon 36 + gusblog
@@ -76,7 +76,7 @@ function AuthToggle ({ active }: { active: AuthRoute }) {
       {TOGGLE_SEGMENTS.map((segment) => {
         const isActive = segment.route === active
         return (
-          <Link
+          <TransitionLink
             key={segment.route}
             href={segment.href}
             aria-current={isActive ? 'page' : undefined}
@@ -85,7 +85,7 @@ function AuthToggle ({ active }: { active: AuthRoute }) {
             }`}
           >
             {segment.label}
-          </Link>
+          </TransitionLink>
         )
       })}
     </nav>

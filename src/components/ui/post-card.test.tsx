@@ -71,6 +71,11 @@ describe('PostCard', () => {
     expect(avatar).not.toBeNull()
   })
 
+  it('el avatar del autor lleva el nombre como alt (retrato no decorativo, A-001)', () => {
+    render(<PostCard post={makePost()} />)
+    expect(screen.getByRole('img', { name: 'June Okafor' })).toHaveAttribute('width', '28')
+  })
+
   it('el título usa Playfair 24/700 y el excerpt Inter 14', () => {
     render(<PostCard post={makePost()} />)
     const title = screen.getByRole('heading', { level: 3 })
@@ -86,6 +91,25 @@ describe('PostCard', () => {
     expect(cover).not.toBeNull()
     expect(cover).toHaveClass('rounded-xl', 'h-[220px]')
     expect(cover?.querySelector('img')).toBeNull()
+  })
+
+  it('portada y título llevan el view-transition-name derivado del slug (shared element, f25)', () => {
+    const { container } = render(<PostCard post={makePost({ slug: 'unique-slug-x' })} />)
+    const cover = container.querySelector('.bg-surface-secondary')
+    expect(cover?.getAttribute('style')).toContain('view-transition-name: post-cover-unique-slug-x')
+    const title = screen.getByRole('heading', { level: 3 })
+    expect(title.getAttribute('style')).toContain('view-transition-name: post-title-unique-slug-x')
+  })
+
+  it('lleva las clases de microinteracción: entrada animada + hover-lift crayon (f26)', () => {
+    render(<PostCard post={makePost()} />)
+    const article = screen.getByRole('article')
+    expect(article).toHaveClass('motion-card-rise', 'motion-hover-lift-crayon')
+  })
+
+  it('marca la portada como motion-cover para la sombra crayon del hover-lift (f26)', () => {
+    const { container } = render(<PostCard post={makePost({ cover_image: null })} />)
+    expect(container.querySelector('.bg-surface-secondary')).toHaveClass('motion-cover')
   })
 
   it('sin published_at muestra solo el tiempo de lectura', () => {
