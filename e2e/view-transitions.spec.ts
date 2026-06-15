@@ -32,6 +32,25 @@ test('navegar entre rutas del nav deja la página interactiva (sin congelarse po
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
+test('ancla same-page (#latest en Home): sin TimeoutError y hace scroll al ancla', async ({ page }) => {
+  const pageErrors: Error[] = []
+  page.on('pageerror', (error) => { pageErrors.push(error) })
+
+  await page.goto('/')
+
+  const startReading = page.getByRole('link', { name: 'Start reading' })
+  await expect(startReading).toHaveAttribute('href', '#latest')
+  await startReading.click()
+
+  // El ancla #latest debe entrar en el viewport (scroll nativo del navegador).
+  await expect(page.locator('#latest')).toBeInViewport()
+
+  // Damos margen por si una VT colgada fuese a expirar (~4s) e inyectar el error.
+  await page.waitForTimeout(500)
+  const timeoutErrors = pageErrors.filter((error) => /TimeoutError|timeout in DOM update/i.test(error.message))
+  expect(timeoutErrors, timeoutErrors.map((e) => e.message).join('\n')).toHaveLength(0)
+})
+
 test('con prefers-reduced-motion: reduce la navegación es instantánea y correcta', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

@@ -86,6 +86,52 @@ describe('TransitionRouterProvider', () => {
     expect(push).toHaveBeenCalledWith('/authors', { scroll: undefined })
   })
 
+  it('mismo pathname (hash-only #latest): NO abre View Transition, push directo', async () => {
+    pathname = '/'
+    const startViewTransition = vi.fn()
+    ;(document as { startViewTransition?: unknown }).startViewTransition = startViewTransition
+    render(
+      <TransitionRouterProvider>
+        <Consumer href='#latest' />
+      </TransitionRouterProvider>
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'go' }))
+    expect(startViewTransition).not.toHaveBeenCalled()
+    expect(push).toHaveBeenCalledWith('#latest', { scroll: undefined })
+  })
+
+  it('mismo pathname con query distinta: NO abre View Transition', async () => {
+    pathname = '/search'
+    const startViewTransition = vi.fn()
+    ;(document as { startViewTransition?: unknown }).startViewTransition = startViewTransition
+    window.history.replaceState({}, '', '/search')
+    render(
+      <TransitionRouterProvider>
+        <Consumer href='/search?q=foo' />
+      </TransitionRouterProvider>
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'go' }))
+    expect(startViewTransition).not.toHaveBeenCalled()
+    expect(push).toHaveBeenCalledWith('/search?q=foo', { scroll: undefined })
+  })
+
+  it('pathname distinto: SÍ abre View Transition', async () => {
+    pathname = '/'
+    const startViewTransition = vi.fn((cb: () => Promise<void>) => {
+      cb().catch(() => {})
+      return { finished: Promise.resolve(), ready: Promise.resolve(), updateCallbackDone: Promise.resolve() }
+    })
+    ;(document as { startViewTransition?: unknown }).startViewTransition = startViewTransition
+    render(
+      <TransitionRouterProvider>
+        <Consumer href='/about' />
+      </TransitionRouterProvider>
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'go' }))
+    expect(startViewTransition).toHaveBeenCalledTimes(1)
+    expect(push).toHaveBeenCalledWith('/about', { scroll: undefined })
+  })
+
   it('respeta replace y scroll', async () => {
     delete (document as { startViewTransition?: unknown }).startViewTransition
     render(

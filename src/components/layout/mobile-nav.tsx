@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { UserMenu } from '@/components/layout/user-menu'
 import { CrayonCircle } from '@/components/ui/crayon-circle'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { WavyRule } from '@/components/ui/wavy-rule'
 import type { TopNavUser } from '@/components/layout/top-nav'
@@ -151,6 +152,7 @@ export function MobileNav ({ user = null }: MobileNavProps) {
       </TransitionLink>
 
       <div className='flex items-center gap-3.5'>
+        <ThemeToggle />
         <TransitionLink href='/search' aria-label='Search stories' className='flex text-text-secondary'>
           <Search aria-hidden='true' className='h-5 w-5' />
         </TransitionLink>

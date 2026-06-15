@@ -59,7 +59,7 @@ describe('AuthTextField', () => {
     expect(icon).toHaveAttribute('aria-hidden', 'true')
     expect(icon).toHaveClass('text-text-muted')
     const wrapper = container.firstElementChild
-    expect(wrapper).toHaveClass('h-[46px]', 'w-[360px]', 'rounded-full', 'bg-text-inverse')
+    expect(wrapper).toHaveClass('h-[46px]', 'w-[360px]', 'rounded-full', 'bg-surface-input')
   })
 
   it('en <768px el campo es fluido (max-md:w-full = 358 con el padding 16 de los frames mobile)', () => {

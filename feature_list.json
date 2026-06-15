@@ -378,6 +378,47 @@
         "Cero hex fuera de globals.css; ./init.sh --full verde"
       ],
       "status": "done"
+    },
+    {
+      "id": 29,
+      "name": "fix_same_page_view_transition",
+      "title": "Fix: TimeoutError de View Transition en navegación a la misma página",
+      "description": "Eliminar el runtime error 'TimeoutError: Transition was aborted because of timeout in DOM update' que ocurre al hacer una transición que referencia un ancla de la misma página (href '#...' o que resuelve al pathname actual). Causa: TransitionLink intercepta el click, router.push('#latest') no cambia usePathname(), el resolveRef del provider nunca se resuelve y la VT expira (~4s). Fix: TransitionLink deja caer a navegación nativa los hrefs hash-only; el provider no abre startViewTransition cuando el pathname destino es igual al actual; backstop defensivo que resuelve la promesa si el pathname no cambia en un margen corto.",
+      "acceptance": [
+        "Clicar un ancla de la misma página (p. ej. #latest en Home) NO produce TimeoutError y hace scroll al ancla",
+        "La navegación entre rutas distintas sigue con crossfade; reduced-motion intacto",
+        "Unit: TransitionLink ignora hrefs '#...'; el provider no abre VT si el pathname no cambia",
+        "E2E que escucha pageerror al clicar #latest y verifica que no hay TimeoutError",
+        "./init.sh --full verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 30,
+      "name": "dark_mode_pencil_fidelity",
+      "title": "Dark mode fiel a Pencil + theme toggle",
+      "description": "Sustituir la paleta dark derivada por la paleta OFICIAL de Pencil (eje de tema mode: light/dark, leído vía MCP pencil get_variables): surface-primary #1A1714, surface-card #231F1B, surface-secondary #2C2723, text-primary #F2EAE0, text-secondary #C7BEB4, text-muted #948A80, accent-primary #DDA07C, accent-secondary #3E4C5A, border-subtle #3A342E; añadir token surface-input (light #FFFFFF / dark #2C2723). accent-primary/secondary cambian en dark, re-derivar --color-accent-text y re-verificar WCAG AA. Cambiar la estrategia de theming de solo prefers-color-scheme a por atributo data-theme en <html> (default sistema cuando no hay preferencia explícita; forzado por data-theme). Theme toggle fiel al componente ViYCa de Pencil en TopNav y MobileNav, client component que fija data-theme y persiste en cookie (legible en server para SSR sin flash). Sin librerías de estado.",
+      "acceptance": [
+        "La paleta dark coincide con get_variables de Pencil (verificado, no de memoria); los 16 tokens light intactos",
+        "El theme toggle cambia el tema y persiste tras recargar sin flash; default sigue al sistema",
+        "Nav (TopNav/MobileNav/TabBar) fiel a los frames dark de Pencil; axe sin violaciones de contraste en dark con los accents nuevos",
+        "Cero hex fuera de globals.css; consulta a Pencil registrada en progress/impl_dark_mode_pencil_fidelity.md",
+        "./init.sh --full verde (incluye E2E de dark + persistencia del toggle)"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 31,
+      "name": "loading_skeletons_pencil_fidelity",
+      "title": "Loading skeletons fieles a Pencil + loading en feeds",
+      "description": "Alinear el skeleton de loading al componente reutilizable WF7s1 (Skeleton Post Card) del frame System States R13FeO, leído vía MCP pencil: cover 180px radius-xl, tag 64x22 radius-full, línea 1 18px full-width, línea 2 18px 240px, fila meta (avatar 28x28 + nombre 120x13), color placeholder = border-subtle al 50% (token, respeta dark). Añadir loading.tsx a las rutas data-driven sin skeleton (search, library, authors, dashboard) reusando PostCardSkeleton con el nº de columnas de cada página; alinear el loading.tsx de Home y los skeletons de author/[username] y topic/[slug] al mismo estilo de card de Pencil. Reusar PostCardSkeleton y Skeleton existentes, no duplicar.",
+      "acceptance": [
+        "PostCardSkeleton coincide con el spec de WF7s1 (verificación visual contra get_screenshot registrada en el review)",
+        "search/library/authors/dashboard tienen loading.tsx fiel; home/author/topic alineados al mismo estilo",
+        "Sin CLS introducido por los skeletons",
+        "Cero hex fuera de globals.css; ./init.sh verde"
+      ],
+      "status": "done"
     }
   ]
 }

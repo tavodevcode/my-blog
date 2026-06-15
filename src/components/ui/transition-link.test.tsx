@@ -52,6 +52,12 @@ describe('TransitionLink', () => {
     expect(navigate).not.toHaveBeenCalled()
   })
 
+  it('href hash-only (#foo): NO llama navigate (cae al ancla nativo)', async () => {
+    render(<TransitionLink href='#foo'>Latest</TransitionLink>)
+    await userEvent.click(screen.getByRole('link', { name: 'Latest' }))
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
   it('llama al onClick provisto antes de navegar', async () => {
     const onClick = vi.fn()
     render(<TransitionLink href='/about' onClick={onClick}>About</TransitionLink>)

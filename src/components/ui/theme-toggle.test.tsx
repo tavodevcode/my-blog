@@ -1,0 +1,74 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ThemeToggle } from './theme-toggle'
+
+describe('ThemeToggle', () => {
+  beforeEach(() => {
+    // Estado limpio: sin cookie y sistema en light.
+    document.cookie = 'theme=; path=/; max-age=0'
+    document.documentElement.removeAttribute('data-theme')
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+  })
+
+  afterEach(() => {
+    document.cookie = 'theme=; path=/; max-age=0'
+    document.documentElement.removeAttribute('data-theme')
+    vi.unstubAllGlobals()
+  })
+
+  it('renderiza un switch accesible con aria-label', () => {
+    render(<ThemeToggle />)
+    expect(screen.getByRole('switch', { name: 'Toggle dark mode' })).toBeInTheDocument()
+  })
+
+  it('al click fija data-theme="dark" en <html>, escribe la cookie y marca aria-checked', async () => {
+    const user = userEvent.setup()
+    render(<ThemeToggle />)
+    const toggle = screen.getByRole('switch')
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+
+    await user.click(toggle)
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+    expect(document.cookie).toContain('theme=dark')
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('un segundo click vuelve a light (data-theme y cookie)', async () => {
+    const user = userEvent.setup()
+    render(<ThemeToggle />)
+    const toggle = screen.getByRole('switch')
+
+    await user.click(toggle)
+    await user.click(toggle)
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light')
+    expect(document.cookie).toContain('theme=light')
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+  })
+
+  it('inicializa desde la cookie existente (dark) sin tocar el sistema', async () => {
+    document.cookie = 'theme=dark; path=/'
+    render(<ThemeToggle />)
+    const toggle = await screen.findByRole('switch')
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('sin cookie, sigue al sistema cuando prefiere dark', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    render(<ThemeToggle />)
+    const toggle = await screen.findByRole('switch')
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+  })
+})

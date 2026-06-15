@@ -32,6 +32,13 @@
 **Efecto crayon** (botones): sombra outer `#5B463652` offset (2,3) + stroke
 `$text-primary` con `strokeAlignment: inner` + `radius-full`.
 
+**Eje de tema `mode: [light, dark]`** (feature 30, `get_variables`): los 9 tokens
+de color de arriba son los valores LIGHT; el `.pen` define también su variante
+DARK (paleta oficial registrada en `progress/design-refs/pencil-dark-toggle-loading.md`
+y aplicada en `globals.css` por `data-theme`). La f30 añade además el token
+`surface-input` (light `#FFFFFF` / dark `#2C2723`) para el fondo de los campos de
+formulario. El theme toggle es el componente `ViYCa` (switch píldora 62×30).
+
 ## Componentes reutilizables (frame Components `gd7Nc`)
 
 | Componente | nodeId | Notas |

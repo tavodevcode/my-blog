@@ -30,6 +30,14 @@ function isExternal (href: string): boolean {
   return /^[a-z][a-z\d+.-]*:/i.test(href) || href.startsWith('//')
 }
 
+// Un href hash-only (`#latest`) referencia un ancla de la página actual: no
+// cambia la ruta, así que interceptarlo abriría una View Transition que nunca
+// se cerraría (el efecto de `pathname` del provider no se dispara) y expiraría
+// con TimeoutError. Lo dejamos caer al scroll de ancla nativo de <Link>.
+function isHashOnly (href: string): boolean {
+  return href.startsWith('#')
+}
+
 // Drop-in de <Link> que envuelve la navegación soft en una View Transition vía
 // el TransitionRouterProvider. Fuera del provider, o ante cualquier caso que el
 // navegador deba manejar (modificadores, target externo, href externo), delega
@@ -53,7 +61,7 @@ export function TransitionLink ({
     if (target !== undefined && target !== '_self') return
 
     const url = hrefToString(href)
-    if (url === null || isExternal(url)) return
+    if (url === null || isExternal(url) || isHashOnly(url)) return
 
     event.preventDefault()
     router.navigate(url, { replace, scroll })

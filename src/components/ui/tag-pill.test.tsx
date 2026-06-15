@@ -17,8 +17,9 @@ describe('TagPill', () => {
       'font-caption',
       'text-xs',
       'font-medium',
-      // accent-secondary es claro en ambos temas → label oscuro fijo (AA en dark)
-      'text-text-on-light'
+      // accent-secondary INVIERTE con el tema (claro en light, oscuro en dark) →
+      // label tag-label, que también invierte para cumplir AA en ambos temas.
+      'text-tag-label'
     )
   })
 

@@ -53,6 +53,19 @@ function focusNewPageHeading (): void {
   target.focus({ preventScroll: true })
 }
 
+// Resuelve el pathname destino de un href (relativo, absoluto o hash-only)
+// ignorando query y hash. `navigate` corre en cliente, pero protegemos
+// `window` por seguridad SSR; sin él no podemos comparar, así que devolvemos
+// `null` para no bloquear la navegación.
+function resolveTargetPathname (href: string): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    return new URL(href, window.location.href).pathname
+  } catch {
+    return null
+  }
+}
+
 export function TransitionRouterProvider ({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -66,10 +79,19 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
   // en el primer render (el usuario podría estar leyendo desde el SSR).
   const didMountRef = useRef(false)
 
+  // Backstop: timer que resuelve la promesa de la VT si el pathname no cambia
+  // en un margen corto (navegación same-page imprevista). Lo limpiamos cuando
+  // el efecto de pathname llega primero (navegación normal entre rutas).
+  const backstopRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   useEffect(() => {
     // El pathname cambió ⇒ React ya pintó la nueva ruta: cerramos la VT.
     resolveRef.current?.()
     resolveRef.current = null
+    if (backstopRef.current !== null) {
+      clearTimeout(backstopRef.current)
+      backstopRef.current = null
+    }
 
     if (!didMountRef.current) {
       didMountRef.current = true
@@ -88,6 +110,10 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
     return () => {
       resolveRef.current?.()
       resolveRef.current = null
+      if (backstopRef.current !== null) {
+        clearTimeout(backstopRef.current)
+        backstopRef.current = null
+      }
     }
   }, [])
 
@@ -102,6 +128,15 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
         }
       }
 
+      // Navegación same-page (cambio de hash o de query sin cambiar de ruta):
+      // el commit de pathname no llega, así que abrir una VT la dejaría colgada
+      // hasta el TimeoutError. Hacemos el push directo sin transición.
+      const targetPathname = resolveTargetPathname(href)
+      if (targetPathname !== null && targetPathname === pathname) {
+        push()
+        return
+      }
+
       if (!supportsViewTransitions() || prefersReducedMotion()) {
         push()
         return
@@ -111,6 +146,10 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
       // promesas colgadas.
       resolveRef.current?.()
       resolveRef.current = null
+      if (backstopRef.current !== null) {
+        clearTimeout(backstopRef.current)
+        backstopRef.current = null
+      }
 
       const transition = document.startViewTransition(
         () =>
@@ -126,9 +165,20 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
         resolveRef.current = null
       })
 
+      // Backstop defensivo: si el pathname no cambia en el próximo tick (una
+      // navegación same-page que no detectamos arriba), el efecto de pathname no
+      // se dispara y la promesa colgaría 4s. La resolvemos nosotros, igual que
+      // hace el efecto, solo si sigue pendiente. La navegación normal entre
+      // rutas limpia este timer desde el efecto de pathname antes de que corra.
+      backstopRef.current = setTimeout(() => {
+        backstopRef.current = null
+        resolveRef.current?.()
+        resolveRef.current = null
+      }, 0)
+
       push()
     },
-    [router]
+    [router, pathname]
   )
 
   return (

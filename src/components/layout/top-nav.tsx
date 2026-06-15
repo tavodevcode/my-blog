@@ -6,6 +6,7 @@ import { UserMenu } from '@/components/layout/user-menu'
 import { Button } from '@/components/ui/button'
 import { CrayonCircle } from '@/components/ui/crayon-circle'
 import { NavLink } from '@/components/ui/nav-link'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { WavyRule } from '@/components/ui/wavy-rule'
 
@@ -119,6 +120,7 @@ export function TopNav ({ user = null, currentPath }: TopNavProps) {
 
       <div className='flex items-center gap-4'>
         <SearchPill />
+        <ThemeToggle />
         {user === null
           ? (
             <>

@@ -6,7 +6,10 @@
  * Único archivo del repo donde se permiten literales hex de color.
  */
 @theme {
-  /* Colores (9) */
+  /* Colores (9) — valores LIGHT (eje de tema `mode` del .pen, pencil
+     get_variables; ver progress/design-refs/pencil-dark-toggle-loading.md).
+     El @theme define light por defecto; dark se redefine por selector más
+     abajo (theming por data-theme, feature 30). */
   --color-accent-primary: #d4916e;
   --color-accent-secondary: #c4cfde;
   --color-surface-primary: #f3ebe2;
@@ -16,6 +19,15 @@
   --color-text-secondary: #3d3d3d;
   --color-text-muted: #6b6b6b;
   --color-border-subtle: #c5beb6;
+
+  /*
+   * surface-input (token nuevo, feature 30): fondo de los campos de formulario.
+   * En el .pen es #FFFFFF en light y #2C2723 (= surface-secondary) en dark. Hasta
+   * la f30 los campos usaban `bg-text-inverse` (blanco fijo, que en dark quedaba
+   * oscuro cálido por casualidad); ahora es un token propio con su valor dark
+   * oficial. text-primary sobre él da 12.40 en dark (AA ✓).
+   */
+  --color-surface-input: #ffffff;
 
   /* Radios (4) */
   --radius-md: 6px;
@@ -33,15 +45,23 @@
   --color-text-inverse: #ffffff; /* label del Button Primary */
 
   /*
-   * Label oscuro fijo para superficies que SON claras en ambos temas
-   * (TagPill default sobre accent-secondary, featured sobre accent-primary).
-   * No es uno de los 16 tokens light ni se redefine en dark: los accents
-   * permanecen claros en dark (se usan también como `text-accent-primary`
-   * sobre fondo oscuro), así que su label necesita ser oscuro siempre para
-   * cumplir WCAG AA. Ratios: 11.05 sobre accent-secondary, 6.69 sobre
-   * accent-primary. Ver progress/impl_dark_mode.md.
+   * Label oscuro fijo para superficies que son claras en AMBOS temas. Con la
+   * paleta oficial de Pencil (f30) solo accent-primary cumple eso: light
+   * #D4916E / dark #DDA07C, ambos terracota claro. El TagPill `featured` y el
+   * Featured Card lo usan como fondo → label oscuro fijo. Ratios oscuro #1A1A1A:
+   * 6.69 (light) / 7.79 (dark) sobre accent-primary (AA-normal ✓).
    */
   --color-text-on-light: #1a1a1a;
+
+  /*
+   * Label del TagPill `default` (fondo accent-secondary). accent-secondary SÍ
+   * invierte con el tema en la paleta oficial: claro en light (#C4CFDE) pero
+   * OSCURO en dark (#3E4C5A, azul grisáceo). Un label fijo fallaría AA en uno de
+   * los dos temas (oscuro sobre #3E4C5A da 1.98). Por eso este token invierte:
+   * oscuro en light, claro en dark. Ratios: 11.05 (#1A1A1A sobre #C4CFDE light) /
+   * 7.38 (#F2EAE0 sobre #3E4C5A dark) — AA-normal ✓ en ambos.
+   */
+  --color-tag-label: #1a1a1a;
 
   /*
    * Accent legible (feature 28, audit a11y). El token de marca
@@ -51,8 +71,9 @@
    * familia terracota oscurecida lo justo para texto/iconos legibles. NO es uno
    * de los 16 tokens del .pen y NO sustituye a accent-primary en decoración.
    * Ratios en light (#955534): surface-primary 4.91, surface-card 5.38
-   * (AA-normal ✓ ≥4.5, 1.4.11 ✓ ≥3). En dark se redefine a accent-primary, que
-   * sobre las superficies oscuras ya pasa (6.83 / 6.21).
+   * (AA-normal ✓ ≥4.5, 1.4.11 ✓ ≥3). En dark se redefine a accent-primary dark
+   * (#DDA07C), que sobre las superficies oscuras pasa AA-normal (surface-primary
+   * 7.98 / surface-card 7.32 / surface-secondary 6.61). Ver impl f30.
    */
   --color-accent-text: #955534;
 
@@ -87,73 +108,111 @@
 }
 
 /*
- * Dark mode (feature 27) — AUTOMÁTICO por prefers-color-scheme: dark, sin
- * toggle. Los 16 tokens light del @theme NO se tocan: aquí se REDEFINEN solo
- * los tokens de color que lo necesitan, sobreescribiendo las custom properties
- * que Tailwind 4 ya expuso en :root. globals.css es el único archivo del repo
- * con literales hex permitidos (init.sh lo verifica).
+ * Dark mode (feature 30) — paleta OFICIAL de Pencil (eje de tema `mode`,
+ * get_variables; ver progress/design-refs/pencil-dark-toggle-loading.md). Los
+ * 16 tokens light del @theme NO se tocan: aquí se REDEFINEN solo los tokens de
+ * color que cambian en dark, sobreescribiendo las custom properties que
+ * Tailwind 4 ya expuso en :root. globals.css es el único archivo del repo con
+ * literales hex permitidos (init.sh lo verifica).
  *
- * Paleta DERIVADA (las MCP pencil no estaban disponibles esta sesión; el .pen
- * no expone tokens dark — ver progress/impl_dark_mode.md). Se invierte la
- * calidez del beige a marrón cálido oscuro (NO gris frío): superficies
- * #1c1714/#25201b/#3a342d y textos crema #f1e8dd/#d8cdbf/#a89e90.
+ * THEMING POR ATRIBUTO (f30): la estrategia ya no es solo prefers-color-scheme.
+ * El bloque dark se aplica en dos casos, definidos en `dark-vars` (mixin de
+ * facto, repetido por los selectores de abajo porque CSS no agrupa declaraciones
+ * reutilizables):
+ *   1. `@media (prefers-color-scheme: dark) :root:not([data-theme])` → sigue al
+ *      sistema cuando el usuario NO ha forzado tema (sin cookie).
+ *   2. `:root[data-theme="dark"]` → forzado por el toggle (cookie theme=dark),
+ *      gana al sistema.
+ * El tema light forzado (`:root[data-theme="light"]`) no necesita declaraciones:
+ * el @theme ya es light; basta con que el atributo exista para anular el @media.
  *
- * Contraste WCAG AA (calculado, ver informe):
- *   text-primary  / surface-primary 14.66 · / surface-card 13.32   (AA-normal ✓)
- *   text-secondary/ surface-primary 11.34 · / surface-card 10.30   (AA-normal ✓)
- *   text-muted    / surface-primary  6.73 · / surface-card  6.12   (AA-normal ✓)
- *   accent-primary/ surface-primary  6.83 · / surface-card  6.21   (UI/large ✓)
- *   text-inverse  / accent-primary (label botón primary)    6.69   (AA-normal ✓)
- *   text-on-light / accent-secondary 11.05 · / accent-primary 6.69 (AA-normal ✓)
- * Los accents permanecen claros (sirven como `text-accent-primary` sobre fondo
- * oscuro); por eso el label del pill usa --color-text-on-light (oscuro fijo).
+ * Paleta dark oficial (Pencil):
+ *   surface-primary #1A1714 · surface-card #231F1B · surface-secondary #2C2723
+ *   surface-input #2C2723 · text-primary #F2EAE0 · text-secondary #C7BEB4
+ *   text-muted #948A80 · accent-primary #DDA07C · accent-secondary #3E4C5A
+ *   border-subtle #3A342E
+ *
+ * Contraste WCAG AA dark (calculado a mano, ver progress/impl f30):
+ *   text-primary  / surface-primary 14.98 · / surface-card 13.73 · / input 12.40 (AA ✓)
+ *   text-secondary/ surface-primary  9.73 · / surface-card  8.92                 (AA ✓)
+ *   text-muted    / surface-primary  5.27 · / surface-card  4.84                 (AA ✓)
+ *   accent-text(=accent-primary) / surface-primary 7.98 · / card 7.32 · / sec 6.61 (AA ✓)
+ *   tag-label dark (#F2EAE0) / accent-secondary #3E4C5A   7.38                   (AA ✓)
+ *   text-on-light (#1A1A1A) / accent-primary #DDA07C      7.79                   (AA ✓)
+ *   focus ring (text-primary) / surface-primary           14.98                  (1.4.11 ✓)
+ *   TabBar/ClapButton activo (accent-primary) / surface-card 7.32                (AA ✓)
  */
+
+/* Caso 1: sin tema forzado, el sistema pide dark. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    /* Superficies: marrón cálido oscuro, escalonado primary < card < secondary. */
-    --color-surface-primary: #1c1714;
-    --color-surface-card: #25201b;
-    --color-surface-secondary: #3a342d;
+  :root:not([data-theme]) {
+    --color-surface-primary: #1a1714;
+    --color-surface-card: #231f1b;
+    --color-surface-secondary: #2c2723;
+    --color-surface-input: #2c2723;
 
-    /* Texto: crema cálida con jerarquía primary > secondary > muted. */
-    --color-text-primary: #f1e8dd;
-    --color-text-secondary: #d8cdbf;
-    --color-text-muted: #a89e90;
+    --color-text-primary: #f2eae0;
+    --color-text-secondary: #c7beb4;
+    --color-text-muted: #948a80;
 
-    /* Inverse: oscuro cálido (label sobre accents claros + fondo de inputs). */
+    --color-accent-primary: #dda07c;
+    --color-accent-secondary: #3e4c5a;
+    --color-border-subtle: #3a342e;
+
+    /* accent-text dark = accent-primary oficial (#DDA07C): AA sobre surfaces. */
+    --color-accent-text: #dda07c;
+    /* Label del TagPill default invierte a claro (fondo accent-secondary oscuro). */
+    --color-tag-label: #f2eae0;
+
+    /* Tokens auxiliares NO definidos en Pencil: tratamiento dark del repo. */
     --color-text-inverse: #2b251f;
-
-    /* Borde/separador sutil, perceptible pero discreto sobre el fondo oscuro. */
-    --color-border-subtle: #4a443c;
-
-    /*
-     * Accent legible en dark: accent-primary (#d4916e) sobre las superficies
-     * oscuras ya supera AA (surface-primary 6.83 / surface-card 6.21), así que
-     * el token legible vuelve al tono de marca para conservar la identidad.
-     */
-    --color-accent-text: #d4916e;
-
-    /*
-     * Crayon: el trazo a mano y el squiggle pasan de marrón tinta a un beige
-     * tostado claro para verse sobre el fondo oscuro (7.48 sobre surface-primary).
-     */
     --color-crayon: #caa07e;
     --color-crayon-shadow: #00000066;
-
-    /* Sombras: negro más denso para que se lean sobre superficies oscuras. */
     --shadow-crayon: 2px 3px 0 var(--color-crayon-shadow);
     --shadow-featured: 0 2px 4px 0 #00000040, 0 12px 32px 0 #0000006b;
   }
+}
 
-  /*
-   * Textura de papel: en light va en `multiply` (oscurece el grano sobre el
-   * beige). Sobre fondo oscuro `multiply` lo apagaría por completo, así que en
-   * dark se cambia a `soft-light`: aclara levemente el grano para que el papel
-   * se intuya como relieve sutil sin emblanquecer el fondo cálido oscuro.
-   */
-  body {
+/* Caso 2: tema forzado a dark por el toggle (cookie theme=dark). Mismas
+   declaraciones; gana al @media por especificidad y por no depender de él. */
+:root[data-theme="dark"] {
+  --color-surface-primary: #1a1714;
+  --color-surface-card: #231f1b;
+  --color-surface-secondary: #2c2723;
+  --color-surface-input: #2c2723;
+
+  --color-text-primary: #f2eae0;
+  --color-text-secondary: #c7beb4;
+  --color-text-muted: #948a80;
+
+  --color-accent-primary: #dda07c;
+  --color-accent-secondary: #3e4c5a;
+  --color-border-subtle: #3a342e;
+
+  --color-accent-text: #dda07c;
+  --color-tag-label: #f2eae0;
+
+  --color-text-inverse: #2b251f;
+  --color-crayon: #caa07e;
+  --color-crayon-shadow: #00000066;
+  --shadow-crayon: 2px 3px 0 var(--color-crayon-shadow);
+  --shadow-featured: 0 2px 4px 0 #00000040, 0 12px 32px 0 #0000006b;
+}
+
+/*
+ * Textura de papel: en light va en `multiply` (oscurece el grano sobre el
+ * beige). Sobre fondo oscuro `multiply` lo apagaría por completo, así que en
+ * dark se cambia a `soft-light`. Se aplica en los mismos dos casos del tema
+ * oscuro (sistema sin override + forzado), nunca en light forzado.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) body {
     background-blend-mode: soft-light;
   }
+}
+
+:root[data-theme="dark"] body {
+  background-blend-mode: soft-light;
 }
 
 /*

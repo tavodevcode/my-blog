@@ -19,12 +19,15 @@ export interface TagPillProps extends HTMLAttributes<HTMLElement> {
   href?: string
 }
 
-// El label sigue el fondo: default/featured tienen fills CLAROS en ambos temas
-// (accent-secondary/accent-primary no cambian en dark) → label oscuro fijo
-// (text-on-light) para cumplir AA. muted usa surface-secondary, que SÍ sigue al
-// tema (claro en light, oscuro en dark) → label text-primary, que invierte con él.
+// El label sigue el fondo (paleta oficial Pencil, f30):
+//  · default = accent-secondary, que INVIERTE con el tema (azul claro en light,
+//    azul grisáceo oscuro en dark) → label `tag-label`, que también invierte
+//    (11.05 light / 7.38 dark, AA ✓).
+//  · featured = accent-primary, terracota claro en AMBOS temas → label oscuro
+//    fijo `text-on-light` (6.69 light / 7.79 dark, AA ✓).
+//  · muted = surface-secondary, sigue al tema → label `text-primary`, invierte.
 const TONE_CLASSES: Record<TagPillTone, string> = {
-  default: 'bg-accent-secondary text-text-on-light',
+  default: 'bg-accent-secondary text-tag-label',
   featured: 'bg-accent-primary text-text-on-light',
   muted: 'bg-surface-secondary text-text-primary',
 }

@@ -48,7 +48,7 @@ export function NewsletterForm () {
           type='email'
           placeholder='you@example.com'
           autoComplete='email'
-          className='h-[43px] w-80 rounded-full bg-text-inverse px-5 font-body text-sm text-text-primary outline-none placeholder:text-text-muted'
+          className='h-[43px] w-80 rounded-full bg-surface-input px-5 font-body text-sm text-text-primary outline-none placeholder:text-text-muted'
         />
         <CrayonInputOutline />
       </span>

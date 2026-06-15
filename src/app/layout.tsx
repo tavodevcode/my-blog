@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { Geist, Inter, Playfair_Display as PlayfairDisplay } from 'next/font/google'
+import { cookies } from 'next/headers'
 import { TransitionRouterProvider } from '@/components/providers/transition-router-provider'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
+import { normalizeTheme, THEME_COOKIE } from '@/lib/theme/theme'
 import './globals.css'
 
 const playfairDisplay = PlayfairDisplay({
@@ -28,13 +30,23 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
 }
 
-export default function RootLayout ({
+export default async function RootLayout ({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  // SSR sin flash (feature 30): si el usuario forzó tema (cookie), se pinta
+  // data-theme en <html> para que el server emita ya el tema correcto. Sin
+  // cookie no se pinta el atributo y manda el @media prefers-color-scheme.
+  const cookieStore = await cookies()
+  const theme = normalizeTheme(cookieStore.get(THEME_COOKIE)?.value)
+
   return (
-    <html lang='en' className={`${playfairDisplay.variable} ${inter.variable} ${geist.variable}`}>
+    <html
+      lang='en'
+      data-theme={theme ?? undefined}
+      className={`${playfairDisplay.variable} ${inter.variable} ${geist.variable}`}
+    >
       <body>
         {/* Skip-link: primer focusable del <body>, oculto hasta :focus (clase
             skip-link en globals.css). Salta al <main id="main"> de cada ruta. */}
