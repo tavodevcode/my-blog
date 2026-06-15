@@ -9,6 +9,8 @@ import { formatMonthYear } from '@/lib/format-date'
 // link (website), que NO existen en el esquema — solo queda la fila
 // calendar con "Joined {Mes Año}" REAL desde profiles.created_at. Los
 // topics son los reales del autor (distinct de sus posts published).
+// Solo-desktop (max-md:hidden, f22): el frame mobile tC60Z cierra el perfil
+// en el feed — la pestaña About del diseño queda para esta info.
 
 export interface AuthorAboutCardProps {
   name: string
@@ -21,7 +23,7 @@ export function AuthorAboutCard ({ name, joinedAt, topics }: AuthorAboutCardProp
   return (
     <aside
       aria-label={`About ${name}`}
-      className='flex w-[332px] shrink-0 flex-col gap-5 self-start rounded-xl border-[1.5px] border-crayon bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-6 shadow-crayon'
+      className='flex w-[332px] shrink-0 flex-col gap-5 self-start rounded-xl border-[1.5px] border-crayon bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-6 shadow-crayon max-md:hidden'
     >
       <h2 className='font-heading text-xl font-bold text-text-primary'>About {name}</h2>
 

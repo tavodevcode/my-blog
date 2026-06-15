@@ -36,10 +36,12 @@ export async function AuthorProfileContent ({ author }: { author: Author }) {
   return (
     <main>
       <AuthorProfileHeader author={author} stats={stats} />
-      <div className='px-[120px]'>
+      <div className='px-[120px] max-md:px-4'>
         <AuthorProfileTabs />
       </div>
-      <div className='flex items-start gap-12 px-[120px] pb-[72px] pt-10'>
+      {/* <768px (M Profile Feed de tC60Z, f22): 1 col con padding [24,16,28,16];
+          la About Card es solo-desktop (el frame mobile cierra en el feed). */}
+      <div className='flex items-start gap-12 px-[120px] pb-[72px] pt-10 max-md:px-4 max-md:pb-7 max-md:pt-6'>
         <div className='flex-1'>
           <AuthorStoriesGrid posts={posts} bookmarkedPostIds={bookmarkedPostIds} />
         </div>

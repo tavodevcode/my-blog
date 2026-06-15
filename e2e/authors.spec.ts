@@ -4,26 +4,37 @@ import { expect, test } from '@playwright/test'
 // Asserts relativos (≥): la DB es real y otros E2E crean usuarios (signup,
 // int de auth) cuyos profiles también aparecen en el directorio.
 
-test.skip(({ isMobile }) => isMobile === true, 'el directorio responsive llega en la f22')
-
-test('el nav Authors lleva a /authors y cada card navega al perfil', async ({ page }) => {
+test('el nav Authors lleva a /authors y cada card navega al perfil', async ({ page, isMobile }) => {
   await page.goto('/')
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Authors' }).click()
+  if (isMobile) {
+    // <768px el TopNav no existe: se navega por el menú del MobileNav (f21).
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('menuitem', { name: 'Authors' }).click()
+  } else {
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Authors' }).click()
+  }
 
   await expect(page).toHaveURL('/authors')
   await expect(page.getByRole('heading', { level: 1, name: 'Authors' })).toBeVisible()
 
   // Stats reales del header (el dot es un span decorativo, el párrafo
   // concatena ambos labels). El regex completo evita el match con el copy
-  // estático del CTA ("Join 38 writers…").
-  await expect(page.getByText(/^\d+ writers\d+ stor(y|ies)$/)).toBeVisible()
+  // estático del CTA ("Join 38 writers…"). El frame mobile xUDZJ (f22) no
+  // dibuja la línea de stats: oculta con CSS, sigue en el DOM.
+  const headerStats = page.getByText(/^\d+ writers\d+ stor(y|ies)$/)
+  if (isMobile) {
+    await expect(headerStats).toBeHidden()
+  } else {
+    await expect(headerStats).toBeVisible()
+  }
 
   // Grid con una card por profile: ≥6 del seed (más los usuarios e2e).
   const grid = page.getByRole('region', { name: 'All authors' })
   expect(await grid.locator('article').count()).toBeGreaterThanOrEqual(6)
 
-  // Follow visual: disabled honesto, sin robar la navegación de la card.
-  await expect(grid.getByRole('button', { name: 'Follow' }).first()).toBeDisabled()
+  // Follow visual: disabled honesto, sin robar la navegación de la card
+  // (solo-desktop desde la f22: la fila mobile usa el chevron).
+  await expect(grid.locator('button[title="Following authors is not available yet"]').first()).toBeDisabled()
 
   // junokade no se muta en otros E2E: card → perfil con sus stats.
   await grid.getByRole('link', { name: 'Juno Kade' }).click()

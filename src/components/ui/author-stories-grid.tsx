@@ -34,7 +34,7 @@ export function AuthorStoriesGrid ({ posts, bookmarkedPostIds = [] }: AuthorStor
 
   return (
     <div className='flex flex-col gap-9'>
-      <div className='grid grid-cols-2 gap-x-10 gap-y-12'>
+      <div className='grid grid-cols-2 gap-x-10 gap-y-12 max-md:grid-cols-1 max-md:gap-y-8'>
         {visiblePosts.map((post) => (
           <PostCard key={post.slug} post={post} bookmarked={bookmarked.has(post.id)} />
         ))}

@@ -1,4 +1,4 @@
-import { Bell, KeyRound, LogOut, Mail, UserRound, type LucideIcon } from 'lucide-react'
+import { Bell, ChevronRight, KeyRound, LogOut, Mail, UserRound, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { signOut } from '@/lib/actions/auth'
 import type { SettingsSection } from '@/lib/settings-section'
@@ -9,34 +9,51 @@ import type { SettingsSection } from '@/lib/settings-section'
 // Profile y Account son links reales por ?section= (patrón tabs f18);
 // Notifications y Newsletter quedan presentacionales muted (sin feature
 // detrás, sin links muertos — decisión 1 del explore); Sign out dispara la
-// Server Action real de la f8.
+// Server Action real de la f8. En mobile (frame tjxYs, f22) el menú es la
+// lista de 4 filas bajo la card (Account/Notifications/Newsletter/Sign out,
+// padding [14,16], chevron decorativo a la derecha): la fila Profile es
+// solo-desktop porque la card de perfil ya está encima.
 
 export interface SettingsMenuProps {
   active: SettingsSection
 }
 
-const ITEM_CLASSES = 'flex items-center gap-3 rounded-lg px-4 py-3'
+const ITEM_CLASSES = 'flex items-center gap-3 rounded-lg px-4 py-3 max-md:py-3.5'
+
+// Chevron de las filas mobile (tjxYs): afordancia visual del frame, sin
+// handler propio (patrón de los chevrons de Authors/Search de la f22A).
+function RowChevron () {
+  return (
+    <ChevronRight
+      aria-hidden='true'
+      className='ml-auto hidden h-[18px] w-[18px] text-text-muted max-md:block'
+    />
+  )
+}
 
 interface SectionLinkProps {
   href: string
   label: string
   icon: LucideIcon
   active: boolean
+  className?: string
 }
 
-function SectionLink ({ href, label, icon: Icon, active }: SectionLinkProps) {
+function SectionLink ({ href, label, icon: Icon, active, className = '' }: SectionLinkProps) {
   if (active) {
     return (
-      <Link href={href} aria-current='page' className={`${ITEM_CLASSES} bg-accent-secondary`}>
+      <Link href={href} aria-current='page' className={`${ITEM_CLASSES} bg-accent-secondary ${className}`.trim()}>
         <Icon aria-hidden='true' className='h-[17px] w-[17px] text-text-primary' />
         <span className='font-body text-[15px] font-semibold text-text-primary'>{label}</span>
+        <RowChevron />
       </Link>
     )
   }
   return (
-    <Link href={href} className={ITEM_CLASSES}>
+    <Link href={href} className={`${ITEM_CLASSES} ${className}`.trim()}>
       <Icon aria-hidden='true' className='h-[17px] w-[17px] text-text-muted' />
       <span className='font-body text-[15px] text-text-secondary'>{label}</span>
+      <RowChevron />
     </Link>
   )
 }
@@ -46,14 +63,15 @@ function PresentationalItem ({ label, icon: Icon }: { label: string, icon: Lucid
     <div className={ITEM_CLASSES}>
       <Icon aria-hidden='true' className='h-[17px] w-[17px] text-text-muted' />
       <span className='font-body text-[15px] text-text-secondary'>{label}</span>
+      <RowChevron />
     </div>
   )
 }
 
 export function SettingsMenu ({ active }: SettingsMenuProps) {
   return (
-    <nav aria-label='Settings sections' className='flex w-[260px] shrink-0 flex-col gap-1'>
-      <SectionLink href='/settings' label='Profile' icon={UserRound} active={active === 'profile'} />
+    <nav aria-label='Settings sections' className='flex w-[260px] shrink-0 flex-col gap-1 max-md:w-full'>
+      <SectionLink href='/settings' label='Profile' icon={UserRound} active={active === 'profile'} className='max-md:hidden' />
       <SectionLink href='/settings?section=account' label='Account' icon={KeyRound} active={active === 'account'} />
       <PresentationalItem label='Notifications' icon={Bell} />
       <PresentationalItem label='Newsletter' icon={Mail} />
@@ -61,6 +79,7 @@ export function SettingsMenu ({ active }: SettingsMenuProps) {
         <button type='submit' className={`${ITEM_CLASSES} w-full text-left`}>
           <LogOut aria-hidden='true' className='h-[17px] w-[17px] text-text-muted' />
           <span className='font-body text-[15px] text-text-secondary'>Sign out</span>
+          <RowChevron />
         </button>
       </form>
     </nav>

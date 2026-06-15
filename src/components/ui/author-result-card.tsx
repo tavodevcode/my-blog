@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -9,6 +10,9 @@ import { Button } from '@/components/ui/button'
 // patrón que el header del perfil, f12: no hay backend de follows). La card
 // entera navega a /author/[username] vía stretched link del nombre; el
 // Follow disabled queda encima con z-10 y no roba la navegación.
+// <768px (frame qadJm, f22): card full-width (padding [14,16]) con chevron
+// de navegación a la derecha; el Follow es solo-desktop (el frame mobile no
+// lo dibuja).
 
 export interface AuthorResultCardProps {
   author: {
@@ -26,7 +30,7 @@ export function AuthorResultCard ({ author }: AuthorResultCardProps) {
   const tagline = `Wrote ${author.stories} ${author.stories === 1 ? 'story' : 'stories'}`
 
   return (
-    <article className='relative flex w-[560px] items-center gap-3.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-5 py-4 shadow-featured'>
+    <article className='relative flex w-[560px] items-center gap-3.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-5 py-4 shadow-featured max-md:w-full max-md:gap-3 max-md:px-4 max-md:py-3.5'>
       {author.avatar_url !== null
         ? (
           <Avatar
@@ -56,10 +60,17 @@ export function AuthorResultCard ({ author }: AuthorResultCardProps) {
         variant='secondary'
         disabled
         title='Following authors is not available yet'
-        className='z-10 shrink-0'
+        className='z-10 shrink-0 max-md:hidden'
       >
         Follow
       </Button>
+
+      {/* Chevron de la fila mobile (qadJm): afordancia de navegación, la
+          acción real es el stretched link del nombre. */}
+      <ChevronRight
+        aria-hidden='true'
+        className='hidden h-[18px] w-[18px] shrink-0 text-text-muted max-md:block'
+      />
     </article>
   )
 }

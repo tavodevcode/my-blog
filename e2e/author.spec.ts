@@ -5,9 +5,6 @@ import { expect, test } from '@playwright/test'
 // y claps de mayalinde, así que nada de igualdades frágiles con el seed.
 
 test('desde un artículo, click en el autor del byline lleva a su perfil', async ({ page, isMobile }) => {
-  // El artículo ya es responsive (f21); el perfil de autor llega en la f22.
-  test.skip(isMobile, 'el perfil de autor responsive llega en la f22')
-
   // 'el-rio-recuerda' es de mayalinde (Maya Linde) en el seed.
   await page.goto('/post/el-rio-recuerda')
 
@@ -26,9 +23,16 @@ test('desde un artículo, click en el autor del byline lleva a su perfil', async
   await expect(stats).toContainText(/\d+ stor(y|ies)/)
   expect(await page.locator('article').count()).toBeGreaterThanOrEqual(1)
 
-  // About card con Joined real y Follow/Message deshabilitados honestos.
-  await expect(page.getByRole('heading', { level: 2, name: 'About Maya Linde' })).toBeVisible()
-  await expect(page.getByText(/^Joined [A-Z][a-z]+ \d{4}$/)).toBeVisible()
+  // About card con Joined real — solo-desktop desde la f22: el frame mobile
+  // tC60Z cierra el perfil en el feed (la card se oculta con CSS).
+  if (isMobile) {
+    await expect(page.locator('aside[aria-label="About Maya Linde"]')).toBeHidden()
+  } else {
+    await expect(page.getByRole('heading', { level: 2, name: 'About Maya Linde' })).toBeVisible()
+    await expect(page.getByText(/^Joined [A-Z][a-z]+ \d{4}$/)).toBeVisible()
+  }
+
+  // Follow/Message del header: deshabilitados honestos en ambos viewports.
   await expect(page.getByRole('button', { name: 'Follow' })).toBeDisabled()
   await expect(page.getByRole('button', { name: 'Message' })).toBeDisabled()
 })

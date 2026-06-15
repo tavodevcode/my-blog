@@ -71,6 +71,11 @@ export function MobileNav ({ user = null }: MobileNavProps) {
   // M Article Bar propia de la pantalla (back + acciones).
   if (pathname.startsWith('/post/')) return null
 
+  // Los frames Mobile/Search (qadJm) y Search Empty (Tyr47) tampoco lo
+  // llevan: la cabecera es el propio campo de búsqueda y la navegación
+  // inferior la cubre el TabBar (search activo).
+  if (pathname === '/search') return null
+
   return (
     <nav
       aria-label='Mobile'

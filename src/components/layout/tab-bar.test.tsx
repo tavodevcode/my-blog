@@ -57,6 +57,17 @@ describe('TabBar', () => {
     }
   })
 
+  it('marca Profile activo también en el perfil de autor (frame tC60Z, f22)', () => {
+    usePathnameMock.mockReturnValue('/author/mayalinde')
+    render(<TabBar />)
+    const profile = screen.getByRole('link', { name: 'Profile' })
+    expect(profile).toHaveAttribute('aria-current', 'page')
+    expect(profile).toHaveClass('text-accent-primary')
+    for (const label of ['Home', 'Search', 'Library']) {
+      expect(screen.getByRole('link', { name: label })).not.toHaveAttribute('aria-current')
+    }
+  })
+
   it('en una ruta de detalle (/post/[slug]) ningún item queda activo', () => {
     usePathnameMock.mockReturnValue('/post/el-rio-recuerda')
     render(<TabBar />)

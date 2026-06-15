@@ -44,28 +44,36 @@ export default async function LibraryPage () {
 
   return (
     <main>
-      <header className='flex flex-col gap-3 px-[120px] pb-8 pt-[52px]'>
-        <h1 className='font-heading text-[44px] font-bold leading-[1.15] text-text-primary'>
+      {/* Mobile (XUkWY): header [24,16,16,16] gap 6, título 32 y el count
+          caption 12 como sub (la descripción es solo desktop). */}
+      <header className='flex flex-col gap-3 px-[120px] pb-8 pt-[52px] max-md:gap-1.5 max-md:px-4 max-md:pb-4 max-md:pt-6'>
+        <h1 className='font-heading text-[44px] font-bold leading-[1.15] text-text-primary max-md:text-[32px]'>
           Your library
         </h1>
-        <p className='font-body text-[15px] leading-[1.6] text-text-secondary'>
+        <p className='font-body text-[15px] leading-[1.6] text-text-secondary max-md:hidden'>
           {PAGE_DESCRIPTION}
         </p>
+        {bookmarks.length > 0 && (
+          <p className='hidden font-caption text-xs text-text-muted max-md:block'>
+            {savedCountLabel(bookmarks.length, totalMinutes)}
+          </p>
+        )}
       </header>
 
-      <div className='px-[120px]'>
+      <div className='px-[120px] max-md:px-4'>
         <LibraryTabs />
       </div>
 
-      <section aria-label='Saved stories' className='flex flex-col gap-6 px-[120px] pb-[72px] pt-9'>
+      <section aria-label='Saved stories' className='flex flex-col gap-6 px-[120px] pb-[72px] pt-9 max-md:px-4 max-md:pb-7 max-md:pt-5'>
         {bookmarks.length === 0
           ? <p className='font-caption text-[13px] text-text-muted'>No stories saved yet</p>
           : (
             <>
-              <p className='font-caption text-[13px] text-text-muted'>
+              {/* El count vive en el header en mobile (frame XUkWY). */}
+              <p className='font-caption text-[13px] text-text-muted max-md:hidden'>
                 {savedCountLabel(bookmarks.length, totalMinutes)}
               </p>
-              <div className='grid grid-cols-3 gap-x-10 gap-y-12'>
+              <div className='grid grid-cols-3 gap-x-10 gap-y-12 max-md:grid-cols-1 max-md:gap-y-8'>
                 {bookmarks.map((bookmark) => (
                   <PostCard
                     key={bookmark.post.slug}

@@ -32,6 +32,22 @@ describe('Avatar', () => {
     expect(img).toHaveStyle({ width: '28px', height: '28px' })
   })
 
+  it('con sizeMobile el diámetro va por CSS vars + clases responsive (f22)', () => {
+    render(<Avatar src={SRC} alt='June Okafor' size={76} sizeMobile={62} />)
+    const img = screen.getByRole('img', { name: 'June Okafor' })
+    expect(img).toHaveAttribute('width', '76')
+    expect(img).toHaveClass(
+      'h-[var(--avatar-size)]',
+      'w-[var(--avatar-size)]',
+      'max-md:h-[var(--avatar-size-m)]',
+      'max-md:w-[var(--avatar-size-m)]'
+    )
+    expect(img.style.getPropertyValue('--avatar-size')).toBe('76px')
+    expect(img.style.getPropertyValue('--avatar-size-m')).toBe('62px')
+    // Sin inline width/height: el override max-md: debe poder ganar.
+    expect(img.style.width).toBe('')
+  })
+
   it('sin outlined no lleva borde; con outlined añade el stroke crayon 1.5', () => {
     const { rerender } = render(<Avatar src={SRC} alt='June Okafor' />)
     let img = screen.getByRole('img', { name: 'June Okafor' })

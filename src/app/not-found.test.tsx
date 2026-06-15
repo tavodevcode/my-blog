@@ -45,7 +45,12 @@ describe('not-found raíz (iDUxR)', () => {
   it('CTAs del diseño: Back home → / y Search stories → /search', async () => {
     render(await NotFound())
     expect(screen.getByRole('link', { name: 'Back home' })).toHaveAttribute('href', '/')
-    expect(screen.getByRole('link', { name: 'Search stories' })).toHaveAttribute('href', '/search')
+    // El 404 monta MobileNav (Q2IWC, f22) que también tiene un link "Search stories";
+    // el CTA secundario vive en <main>; se aísla con querySelector.
+    const main = screen.getByRole('main')
+    const searchCta = main.querySelector('a[href="/search"]')
+    expect(searchCta).not.toBeNull()
+    expect(searchCta).toHaveAttribute('href', '/search')
   })
 
   it('monta el chrome completo: TopNav y Footer alrededor del 404', async () => {

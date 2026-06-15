@@ -56,11 +56,14 @@ test('draft desde /write → aparece en Drafts → Edit draft reabre el editor �
   await page.getByRole('link', { name: 'Drafts (1)' }).click()
   await expect(page).toHaveURL('/dashboard?tab=drafts')
   await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible()
-  await expect(page.getByText(/^Draft · edited today · 12 words · ~1 min read$/)).toBeVisible()
+  // Acotar al contenedor desktop para evitar strict-mode violation con el doble render desktop/mobile.
+  const draftsSection = page.getByLabel('Draft stories')
+  await expect(draftsSection.getByText(/^Draft · edited today · 12 words · ~1 min read$/)).toBeVisible()
+  // "1 draft in progress" vive en la stat card (Your stats), que no está duplicada — no requiere scoping.
   await expect(page.getByText('1 draft in progress')).toBeVisible()
 
   // ── Edit draft reabre /write con el contenido guardado ──
-  await page.getByRole('button', { name: `Actions for ${title}` }).click()
+  await draftsSection.getByRole('button', { name: `Actions for ${title}` }).click()
   await page.getByRole('menuitem', { name: 'Edit draft' }).click()
   await expect(page).toHaveURL(/\/write\?draft=[0-9a-f-]{36}$/)
   await expect(page.getByRole('textbox', { name: 'Title' })).toHaveValue(title)
@@ -73,10 +76,10 @@ test('draft desde /write → aparece en Drafts → Edit draft reabre el editor �
 
   await page.goto('/dashboard?tab=drafts')
   await expect(page.getByRole('link', { name: 'Drafts (1)' })).toBeVisible()
-  await expect(page.getByText(/^Draft · edited today · 13 words · ~1 min read$/)).toBeVisible()
+  await expect(draftsSection.getByText(/^Draft · edited today · 13 words · ~1 min read$/)).toBeVisible()
 
   // ── Delete draft: Cancel no borra; Delete confirmado sí ──
-  await page.getByRole('button', { name: `Actions for ${title}` }).click()
+  await draftsSection.getByRole('button', { name: `Actions for ${title}` }).click()
   await page.getByRole('menuitem', { name: 'Delete draft' }).click()
   const dialog = page.getByRole('alertdialog', { name: `Delete draft ${title}` })
   await expect(dialog).toContainText('Delete this draft?')
@@ -84,7 +87,7 @@ test('draft desde /write → aparece en Drafts → Edit draft reabre el editor �
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible()
 
-  await page.getByRole('button', { name: `Actions for ${title}` }).click()
+  await draftsSection.getByRole('button', { name: `Actions for ${title}` }).click()
   await page.getByRole('menuitem', { name: 'Delete draft' }).click()
   await dialog.getByRole('button', { name: 'Delete' }).click()
 

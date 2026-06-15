@@ -107,6 +107,12 @@ describe('MobileNav', () => {
     expect(screen.queryByRole('navigation', { name: 'Mobile' })).toBeNull()
   })
 
+  it('en /search no se renderiza (los frames qadJm/Tyr47 abren con el campo de búsqueda)', () => {
+    usePathnameMock.mockReturnValue('/search')
+    render(<MobileNav user={USER} />)
+    expect(screen.queryByRole('navigation', { name: 'Mobile' })).toBeNull()
+  })
+
   it('Escape cierra el menú', async () => {
     const user = userEvent.setup()
     render(<MobileNav user={USER} />)

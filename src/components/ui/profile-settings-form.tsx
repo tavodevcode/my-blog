@@ -30,8 +30,10 @@ export function ProfileSettingsForm ({ profile, avatarOptions }: ProfileSettings
   const [avatar, setAvatar] = useState(profile.avatar_url)
 
   return (
-    <form action={formAction} aria-label='Public profile' className='flex flex-col gap-6'>
-      <h2 className='font-heading text-2xl font-bold text-text-primary'>Public profile</h2>
+    <form action={formAction} aria-label='Public profile' className='flex flex-col gap-6 max-md:gap-[18px]'>
+      {/* La card mobile (tjxYs) arranca directa en el avatar row: el título
+          de sección es solo desktop. */}
+      <h2 className='font-heading text-2xl font-bold text-text-primary max-md:hidden'>Public profile</h2>
 
       {state.error !== null && (
         <p

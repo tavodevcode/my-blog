@@ -299,7 +299,7 @@
         "Sin scroll horizontal en ninguna ruta a 390px (E2E lo verifica)",
         "Verificación visual por muestreo (mínimo 4 pantallas) registrada en el review; ./init.sh verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 23,

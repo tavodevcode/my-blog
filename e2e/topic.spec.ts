@@ -5,10 +5,7 @@ import { expect, test } from '@playwright/test'
 // posts en Craft y engagement.spec añade claps a el-rio-recuerda. Poetry
 // no se toca en ningún otro spec: ahí los asserts pueden ser más finos.
 
-test('desde un artículo del seed, click en el TagPill del header lleva a su topic', async ({ page, isMobile }) => {
-  // El topic responsive llega en la f22 (frame i0dk9h).
-  test.skip(isMobile, 'topic responsive llega en la f22')
-
+test('desde un artículo del seed, click en el TagPill del header lleva a su topic', async ({ page }) => {
   await page.goto('/post/el-rio-recuerda')
 
   // Pill del header del artículo (el-rio-recuerda pertenece a nature y
@@ -27,7 +24,7 @@ test('desde un artículo del seed, click en el TagPill del header lleva a su top
   expect(await page.locator('article').count()).toBeGreaterThanOrEqual(1)
 })
 
-test('la página del topic muestra header con stats reales, featured y grid Trending', async ({ page }) => {
+test('la página del topic muestra header con stats reales, featured y grid Trending', async ({ page, isMobile }) => {
   await page.goto('/topic/poetry')
 
   // Header: kicker, h1 y stats reales "N stories · N writers".
@@ -37,13 +34,23 @@ test('la página del topic muestra header con stats reales, featured y grid Tren
   await expect(stats).toBeVisible()
   await expect(stats).toContainText(/\d+ writers?/)
 
-  // Follow topic / Share deshabilitados honestos.
+  // Follow topic / Share deshabilitados honestos (Share es solo-desktop
+  // desde la f22: el frame mobile i0dk9h solo dibuja Follow topic).
   await expect(page.getByRole('button', { name: 'Follow topic' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Share' })).toBeDisabled()
+  await expect(page.locator('button[title="Sharing is not available yet"]')).toBeDisabled()
 
   // Featured = el post con más claps del topic: 'esquinas' (20 en el seed).
-  const featured = page.getByRole('region', { name: 'Featured story' })
-  await expect(featured.getByText('Featured', { exact: true })).toBeVisible()
+  // Desde la f22 la sección featured y los tabs son solo-desktop (el frame
+  // i0dk9h va del header al feed 1 col): en mobile se asserta el DOM
+  // (ocultos con CSS, no desmontados) y en desktop la visibilidad.
+  const featured = page.locator('section[aria-label="Featured story"]')
+  if (isMobile) {
+    await expect(featured).toBeHidden()
+    await expect(page.getByText('Trending', { exact: true })).toBeHidden()
+  } else {
+    await expect(featured.getByText('Featured', { exact: true })).toBeVisible()
+    await expect(page.getByText('Trending', { exact: true })).toBeVisible()
+  }
   // El CTA "Read the story" es solo desktop desde la f21 (el frame mobile
   // M Featured cierra la card en la meta): el destino se asserta sobre el
   // DOM, válido en ambos projects.
@@ -51,9 +58,8 @@ test('la página del topic muestra header con stats reales, featured y grid Tren
     'href', '/post/esquinas'
   )
 
-  // Tab activo Trending + grid: poetry tiene 4 posts en el seed →
-  // featured + 3 cards (todas <article>).
-  await expect(page.getByText('Trending', { exact: true })).toBeVisible()
+  // Grid: poetry tiene 4 posts en el seed → featured + 3 cards (todas
+  // <article> en el DOM, también en mobile).
   expect(await page.locator('article').count()).toBeGreaterThanOrEqual(4)
   // El featured no se duplica en el grid: 'esquinas' solo aparece como CTA.
   await expect(page.locator('a[href="/post/esquinas"]')).toHaveCount(1)

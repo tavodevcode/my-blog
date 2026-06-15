@@ -2,13 +2,16 @@ import { expect, test } from '@playwright/test'
 
 // Búsqueda (feature 14), contra pnpm dev + Supabase local seedeado.
 // Asserts relativos (≥) donde otros E2E mutan datos (write.spec publica
-// posts). El search responsive llega en la f22 (frames qadJm/Tyr47).
+// posts). Responsive desde la f22 (frames qadJm/Tyr47): corre en ambos
+// projects; en mobile la entrada es el icono search del MobileNav.
 
-test.skip(({ isMobile }) => isMobile === true, 'search responsive llega en la f22')
-
-test('el search pill del nav lleva a /search y muestra el buscador', async ({ page }) => {
+test('el search pill del nav lleva a /search y muestra el buscador', async ({ page, isMobile }) => {
   await page.goto('/')
-  await page.getByRole('link', { name: 'Search stories…' }).click()
+  if (isMobile) {
+    await page.getByRole('link', { name: 'Search stories' }).click()
+  } else {
+    await page.getByRole('link', { name: 'Search stories…' }).click()
+  }
 
   await expect(page).toHaveURL('/search')
   await expect(
@@ -42,7 +45,7 @@ test('buscar un término del seed EN MAYÚSCULAS encuentra resultados (ilike)', 
   ).toHaveAttribute('href', '/post/mapas-que-mienten-un-poco')
 })
 
-test('un término imposible muestra el empty state con sugerencias reales', async ({ page }) => {
+test('un término imposible muestra el empty state con sugerencias reales', async ({ page, isMobile }) => {
   await page.goto('/search')
 
   const input = page.getByRole('textbox', { name: 'Search stories, authors and topics' })
@@ -63,13 +66,18 @@ test('un término imposible muestra el empty state con sugerencias reales', asyn
   const suggestions = empty.locator('a[href^="/topic/"]')
   await expect(suggestions).toHaveCount(3)
 
-  // Acciones del diseño: Write it yourself (primary) y Browse topics.
+  // Acciones del diseño: Write it yourself (primary) y Browse topics
+  // (solo-desktop desde la f22: el frame Tyr47 lo recorta en mobile).
   await expect(empty.getByRole('link', { name: 'Write it yourself' })).toHaveAttribute(
     'href', '/write'
   )
-  await expect(empty.getByRole('link', { name: 'Browse topics' })).toHaveAttribute(
-    'href', '/topics'
-  )
+  if (isMobile) {
+    await expect(empty.locator('a[href="/topics"]')).toBeHidden()
+  } else {
+    await expect(empty.getByRole('link', { name: 'Browse topics' })).toHaveAttribute(
+      'href', '/topics'
+    )
+  }
 
   // Sin secciones de resultados huérfanas.
   await expect(page.getByText('STORIES', { exact: true })).toHaveCount(0)

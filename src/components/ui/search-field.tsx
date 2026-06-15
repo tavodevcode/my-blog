@@ -7,6 +7,7 @@ import { CrayonFieldOutline } from '@/components/ui/crayon-field-outline'
 // Big Search Field de /search (LA8cn/FKUgJ): 560×52, fill surface-card,
 // radius-full, padding [0,22], gap 12, outline crayon 1.4 (mismo path del
 // Search Pill estirado), icono search 18 + input Inter 16/500 + clear ×16.
+// <768px (M Search Head de qadJm/Tyr47, f22): full-width 46h, padding [0,18].
 // Es la búsqueda REAL: form GET nativo a /search — Enter navega con ?q= y
 // el Server Component lee searchParams. Client island solo por el clear
 // (limpia el input y devuelve el foco); el clear se muestra únicamente con
@@ -31,7 +32,7 @@ export function SearchField ({ initialQuery = '' }: SearchFieldProps) {
       action='/search'
       method='get'
       role='search'
-      className='relative flex h-[52px] w-[560px] items-center gap-3 rounded-full bg-surface-card px-[22px]'
+      className='relative flex h-[52px] w-[560px] items-center gap-3 rounded-full bg-surface-card px-[22px] max-md:h-[46px] max-md:w-full max-md:px-[18px]'
     >
       <CrayonFieldOutline strokeWidth={1.4} />
       <Search aria-hidden='true' className='h-[18px] w-[18px] shrink-0 text-text-secondary' />

@@ -101,16 +101,17 @@ describe('Your Library (/library)', () => {
 
   it('el count real suma los tiempos de lectura: "2 stories saved · about 6 minutes of reading"', async () => {
     await renderLibraryPage()
-    expect(
-      screen.getByText('2 stories saved · about 6 minutes of reading')
-    ).toHaveClass('font-caption', 'text-text-muted')
+    // El count se renderiza dos veces (header mobile + section desktop), ambas con las mismas clases.
+    const allCounts = screen.getAllByText('2 stories saved · about 6 minutes of reading')
+    expect(allCounts.length).toBeGreaterThanOrEqual(1)
+    expect(allCounts[0]).toHaveClass('font-caption', 'text-text-muted')
   })
 
   it('con un solo bookmark el count va en singular', async () => {
     vi.mocked(getLibraryBookmarks).mockResolvedValue([BOOKMARKS[0]])
     await renderLibraryPage()
     expect(
-      screen.getByText('1 story saved · about 2 minutes of reading')
+      screen.getAllByText('1 story saved · about 2 minutes of reading')[0]
     ).toBeInTheDocument()
   })
 

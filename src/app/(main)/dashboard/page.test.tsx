@@ -94,9 +94,10 @@ describe('Writer Dashboard (/dashboard)', () => {
     expect(
       screen.getByText('Hello Juno — your words have 20 claps and counting.')
     ).toHaveClass('font-body', 'text-text-secondary')
-    expect(screen.getByRole('link', { name: 'Write a new story' })).toHaveAttribute(
-      'href', '/write'
-    )
+    // El botón aparece dos veces (header desktop + footer mobile); ambos apuntan a /write.
+    const ctaLinks = screen.getAllByRole('link', { name: 'Write a new story' })
+    expect(ctaLinks.length).toBeGreaterThanOrEqual(1)
+    expect(ctaLinks[0]).toHaveAttribute('href', '/write')
   })
 
   it('las 3 stat cards salen de la DB: published, claps y bookmarks con deltas derivadas', async () => {
@@ -149,9 +150,10 @@ describe('Writer Dashboard (/dashboard)', () => {
 
   it('cada fila draft tiene su menú con Edit draft y Delete draft', async () => {
     await renderDashboard('drafts')
-    expect(
-      screen.getByRole('button', { name: 'Actions for Field notes from the window seat' })
-    ).toHaveAttribute('aria-haspopup', 'menu')
+    // El botón aparece dos veces: sección desktop (con tabs) + sección mobile (todas las stories).
+    const actionBtns = screen.getAllByRole('button', { name: 'Actions for Field notes from the window seat' })
+    expect(actionBtns.length).toBeGreaterThanOrEqual(1)
+    expect(actionBtns[0]).toHaveAttribute('aria-haspopup', 'menu')
   })
 
   it('estados vacíos honestos por tab, con stats a 0', async () => {

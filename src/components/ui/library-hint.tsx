@@ -7,7 +7,7 @@ import { Bookmark } from 'lucide-react'
 
 export function LibraryHint () {
   return (
-    <p className='flex items-center gap-2 pt-4'>
+    <p className='flex items-center gap-2 pt-4 max-md:justify-center'>
       <Bookmark aria-hidden='true' className='h-3.5 w-3.5 text-accent-primary' />
       <span className='font-caption text-[13px] text-text-muted'>
         Tap the bookmark on any story to add it here.

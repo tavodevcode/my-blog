@@ -55,4 +55,13 @@ describe('AuthorDirectoryCard', () => {
     expect(screen.queryByRole('img')).toBeNull()
     expect(screen.getByRole('link', { name: 'Maya Linde' })).toBeInTheDocument()
   })
+
+  it('en mobile la card es una fila con chevron y sin Follow (frame xUDZJ, f22)', () => {
+    const { container } = render(<AuthorDirectoryCard author={AUTHOR} />)
+    expect(container.querySelector('article')).toHaveClass('max-md:flex-row', 'max-md:text-left')
+    expect(screen.getByRole('button', { name: 'Follow' })).toHaveClass('max-md:hidden')
+    const chevron = container.querySelector('svg.lucide-chevron-right')
+    expect(chevron).toHaveAttribute('aria-hidden', 'true')
+    expect(chevron).toHaveClass('hidden', 'max-md:block')
+  })
 })

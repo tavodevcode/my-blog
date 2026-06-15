@@ -77,37 +77,46 @@ function ValueMark ({ icon: Icon }: { icon: LucideIcon }) {
   )
 }
 
+// <768px (M Values de E4IT27, f22): la card pasa a fila full-width — mark a
+// la izquierda y título+texto alineados a la izquierda (padding 16, gap 14).
 function ValueCard ({ icon, title, description }: ValueCardContent) {
   return (
-    <article className='flex flex-1 flex-col items-center gap-3 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-7 text-center shadow-featured'>
+    <article className='flex flex-1 flex-col items-center gap-3 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-7 text-center shadow-featured max-md:flex-row max-md:items-center max-md:gap-3.5 max-md:p-4 max-md:text-left'>
       <ValueMark icon={icon} />
-      <h3 className='font-heading text-[21px] font-bold text-text-primary'>{title}</h3>
-      <p className='font-body text-sm leading-[1.6] text-text-secondary'>{description}</p>
+      <div className='flex min-w-0 flex-col items-center gap-3 max-md:flex-1 max-md:items-start max-md:gap-1'>
+        <h3 className='font-heading text-[21px] font-bold text-text-primary max-md:text-[17px]'>{title}</h3>
+        <p className='font-body text-sm leading-[1.6] text-text-secondary max-md:text-[13px] max-md:leading-[1.5]'>{description}</p>
+      </div>
     </article>
   )
 }
 
+// <768px (frame E4IT27, f22): hero centrado compacto (kicker 11, título
+// 32/1.18, intro 14/1.6 a 330w, plate full-width 200h rotado −1.5°), values
+// 1 col, numbers 3 col compactos (padding [0,32,28,32]) y CTA solo con
+// Start writing (el frame recorta Read stories).
 export default function AboutPage () {
   return (
     <main>
-      <header className='flex flex-col items-center gap-[18px] px-[120px] pb-12 pt-14'>
-        <span className='font-caption text-xs font-medium tracking-[1.5px] text-text-muted'>
+      <header className='flex flex-col items-center gap-[18px] px-[120px] pb-12 pt-14 max-md:gap-3.5 max-md:px-4 max-md:pb-6 max-md:pt-7'>
+        <span className='font-caption text-xs font-medium tracking-[1.5px] text-text-muted max-md:text-[11px]'>
           ABOUT GUSBLOG
         </span>
 
-        <h1 className='w-[720px] text-center font-heading text-[50px] font-bold leading-[1.15] text-text-primary'>
+        <h1 className='w-[720px] text-center font-heading text-[50px] font-bold leading-[1.15] text-text-primary max-md:w-full max-md:text-[32px] max-md:leading-[1.18]'>
           A quiet corner of the internet
         </h1>
 
-        <p className='w-[580px] text-center font-body text-[17px] leading-[1.7] text-text-secondary'>
+        <p className='w-[580px] text-center font-body text-[17px] leading-[1.7] text-text-secondary max-md:w-[330px] max-md:max-w-full max-md:text-sm max-md:leading-[1.6]'>
           {PAGE_INTRO}
         </p>
 
-        {/* About Plate 860×380: ilustración decorativa rotada con stroke y
-            sombra crayon (los lectores de pantalla ya tienen la intro). */}
+        {/* About Plate 860×380 (full-width 200h rotado −1.5° en mobile):
+            ilustración decorativa rotada con stroke y sombra crayon (los
+            lectores de pantalla ya tienen la intro). */}
         <div
           aria-hidden='true'
-          className='h-[380px] w-[860px] rotate-[1.5deg] overflow-hidden rounded-xl border-[1.5px] border-crayon shadow-crayon'
+          className='h-[380px] w-[860px] rotate-[1.5deg] overflow-hidden rounded-xl border-[1.5px] border-crayon shadow-crayon max-md:h-[200px] max-md:w-full max-md:-rotate-[1.5deg]'
         >
           <Image
             src='/images/generated-1781142970070.png'
@@ -121,12 +130,12 @@ export default function AboutPage () {
 
       <section
         aria-label='Our quiet terms'
-        className='flex flex-col items-center gap-8 px-[120px] pb-14 pt-6'
+        className='flex flex-col items-center gap-8 px-[120px] pb-14 pt-6 max-md:items-stretch max-md:gap-4 max-md:px-4 max-md:pb-6 max-md:pt-2'
       >
-        <h2 className='font-heading text-[30px] font-bold leading-[1.2] text-text-primary'>
+        <h2 className='font-heading text-[30px] font-bold leading-[1.2] text-text-primary max-md:text-[22px]'>
           Our quiet terms
         </h2>
-        <div className='flex w-full items-stretch gap-10'>
+        <div className='flex w-full items-stretch gap-10 max-md:flex-col max-md:gap-4'>
           {VALUES.map((value) => (
             <ValueCard key={value.title} {...value} />
           ))}
@@ -135,30 +144,30 @@ export default function AboutPage () {
 
       <section
         aria-label='gusblog in numbers'
-        className='flex items-start justify-between px-[220px] pb-14 pt-4'
+        className='flex items-start justify-between px-[220px] pb-14 pt-4 max-md:px-8 max-md:pb-7 max-md:pt-0'
       >
         {NUMBERS.map(({ value, label }) => (
-          <div key={label} className='flex flex-col items-center gap-1'>
-            <p className='font-heading text-[44px] font-bold leading-[1.1] text-accent-primary'>
+          <div key={label} className='flex flex-col items-center gap-1 max-md:gap-0.5'>
+            <p className='font-heading text-[44px] font-bold leading-[1.1] text-accent-primary max-md:text-[30px]'>
               {value}
             </p>
-            <p className='font-caption text-[13px] text-text-muted'>{label}</p>
+            <p className='text-center font-caption text-[13px] text-text-muted max-md:text-[11px]'>{label}</p>
           </div>
         ))}
       </section>
 
       <section
         aria-label='Pull up a chair'
-        className='flex flex-col items-center gap-4 px-[120px] pb-[72px]'
+        className='flex flex-col items-center gap-4 px-[120px] pb-[72px] max-md:gap-3 max-md:px-4 max-md:pb-7'
       >
-        <h2 className='font-heading text-[30px] font-bold leading-[1.2] text-text-primary'>
+        <h2 className='font-heading text-[30px] font-bold leading-[1.2] text-text-primary max-md:text-[22px]'>
           Pull up a chair
         </h2>
         <div className='flex items-center gap-3.5'>
           <Button href='/write' className='h-[42px] w-[138px]'>
             Start writing
           </Button>
-          <Button variant='secondary' href='/' className='h-[42px] w-[131px]'>
+          <Button variant='secondary' href='/' className='h-[42px] w-[131px] max-md:hidden'>
             Read stories
           </Button>
         </div>

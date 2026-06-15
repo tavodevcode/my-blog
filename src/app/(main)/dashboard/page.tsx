@@ -1,11 +1,10 @@
 import { Bookmark, Feather, HandHeart } from 'lucide-react'
 import { redirect } from 'next/navigation'
-import { Fragment } from 'react'
 import type { Metadata } from 'next'
 import { Button } from '@/components/ui/button'
 import { DashboardTabs } from '@/components/ui/dashboard-tabs'
 import { StatCard } from '@/components/ui/stat-card'
-import { StoryRow } from '@/components/ui/story-row'
+import { StoryListCard } from '@/components/ui/story-list-card'
 import { getSessionProfile } from '@/lib/queries/get-session-profile'
 import { getWriterStories } from '@/lib/queries/get-writer-stories'
 import { createClient } from '@/lib/supabase/server'
@@ -20,7 +19,8 @@ import { computeWriterStats, parseDashboardTab, storiesForTab } from '@/lib/writ
 // claps received / bookmarks received). Ruta protegida: el middleware (f8)
 // redirige a /signin; el redirect de aquí es el cinturón (patrón f10/f17).
 // El frame corta tras la lista, pero la ruta vive en (main) y hereda
-// Nav + Footer (desviación aceptada, decisión 8).
+// Nav + Footer (desviación aceptada, decisión 8). <768px (f22, frame fXa3U):
+// header compacto, stat cards en fila, lista única sin tabs y CTA al final.
 
 export const metadata: Metadata = {
   title: 'Your stories — gusblog',
@@ -64,21 +64,23 @@ export default async function DashboardPage ({ searchParams }: DashboardPageProp
 
   return (
     <main>
-      <header className='flex items-center justify-between px-[120px] pb-8 pt-[52px]'>
-        <div className='flex flex-col gap-2'>
-          <h1 className='font-heading text-[44px] font-bold leading-[1.15] text-text-primary'>
+      {/* Mobile (fXa3U): header [24,16,16,16] gap 10, título 32 + saludo 13;
+          el CTA del header baja al MD CTA centrado del final. */}
+      <header className='flex items-center justify-between px-[120px] pb-8 pt-[52px] max-md:px-4 max-md:pb-4 max-md:pt-6'>
+        <div className='flex flex-col gap-2 max-md:gap-2.5'>
+          <h1 className='font-heading text-[44px] font-bold leading-[1.15] text-text-primary max-md:text-[32px]'>
             Your stories
           </h1>
-          <p className='font-body text-[15px] leading-[1.6] text-text-secondary'>
+          <p className='font-body text-[15px] leading-[1.6] text-text-secondary max-md:text-[13px] max-md:leading-[1.5]'>
             {greeting(profile.name, stats.claps)}
           </p>
         </div>
-        <Button href='/write' className='h-[42px] w-[186px] px-0'>
+        <Button href='/write' className='h-[42px] w-[186px] px-0 max-md:hidden'>
           Write a new story
         </Button>
       </header>
 
-      <section aria-label='Your stats' className='flex gap-8 px-[120px] pb-8 pt-2'>
+      <section aria-label='Your stats' className='flex gap-8 px-[120px] pb-8 pt-2 max-md:gap-3 max-md:px-4 max-md:pb-5 max-md:pt-0'>
         <StatCard
           value={stats.published}
           label='stories published'
@@ -99,7 +101,10 @@ export default async function DashboardPage ({ searchParams }: DashboardPageProp
         />
       </section>
 
-      <div className='px-[120px]'>
+      {/* Los tabs son solo desktop: el frame fXa3U no los dibuja (su lista
+          mezcla published y drafts). Ocultos con CSS, no desmontados, como
+          el featured/tabs del Topic en la f22A. */}
+      <div className='px-[120px] max-md:hidden'>
         <DashboardTabs
           active={activeTab}
           publishedCount={stats.published}
@@ -109,31 +114,23 @@ export default async function DashboardPage ({ searchParams }: DashboardPageProp
 
       <section
         aria-label={activeTab === 'published' ? 'Published stories' : 'Draft stories'}
-        className='px-[120px] pb-[72px] pt-8'
+        className='px-[120px] pb-[72px] pt-8 max-md:hidden'
       >
-        <div className='rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply py-2 shadow-featured'>
-          {rows.length === 0
-            ? (
-              <p className='px-7 py-[18px] font-caption text-[13px] text-text-muted'>
-                {emptyLabel}
-              </p>
-              )
-            : (
-              <ul className='flex flex-col'>
-                {rows.map((story, index) => (
-                  <Fragment key={story.id}>
-                    {index > 0 && (
-                      <li role='presentation' aria-hidden='true' className='px-7'>
-                        <span className='block h-px bg-border-subtle' />
-                      </li>
-                    )}
-                    <StoryRow story={story} />
-                  </Fragment>
-                ))}
-              </ul>
-              )}
-        </div>
+        <StoryListCard stories={rows} emptyLabel={emptyLabel} />
       </section>
+
+      {/* MD List (fXa3U): en mobile la card lista TODAS las stories, con sus
+          pills Published/Draft mezcladas, sin tabs. */}
+      <section aria-label='All your stories' className='px-4 pb-5 md:hidden'>
+        <StoryListCard stories={stories} emptyLabel='No stories yet.' />
+      </section>
+
+      {/* MD CTA (fXa3U): botón 186w centrado, padding [4,16,28,16]. */}
+      <div className='flex justify-center px-4 pb-7 pt-1 md:hidden'>
+        <Button href='/write' className='h-[42px] w-[186px] px-0'>
+          Write a new story
+        </Button>
+      </div>
     </main>
   )
 }

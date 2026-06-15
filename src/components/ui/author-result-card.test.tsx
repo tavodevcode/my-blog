@@ -40,4 +40,13 @@ describe('AuthorResultCard', () => {
     expect(screen.getByRole('link', { name: 'Maya Linde' })).toBeInTheDocument()
     expect(screen.queryByRole('img')).toBeNull()
   })
+
+  it('en mobile la card es full-width con chevron y sin Follow (frame qadJm, f22)', () => {
+    const { container } = render(<AuthorResultCard author={AUTHOR} />)
+    expect(container.querySelector('article')).toHaveClass('max-md:w-full')
+    expect(screen.getByRole('button', { name: 'Follow' })).toHaveClass('max-md:hidden')
+    const chevron = container.querySelector('svg.lucide-chevron-right')
+    expect(chevron).toHaveAttribute('aria-hidden', 'true')
+    expect(chevron).toHaveClass('hidden', 'max-md:block')
+  })
 })

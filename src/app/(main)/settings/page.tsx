@@ -46,20 +46,23 @@ export default async function SettingsPage ({ searchParams }: SettingsPageProps)
 
   return (
     <main>
-      <header className='flex flex-col gap-2 px-[120px] pb-7 pt-12'>
-        <h1 className='font-heading text-[44px] font-bold leading-[1.15] text-text-primary'>
+      {/* Mobile (tjxYs): header [24,16,16,16] gap 4, título 32 + sub 13. */}
+      <header className='flex flex-col gap-2 px-[120px] pb-7 pt-12 max-md:gap-1 max-md:px-4 max-md:pb-4 max-md:pt-6'>
+        <h1 className='font-heading text-[44px] font-bold leading-[1.15] text-text-primary max-md:text-[32px]'>
           Settings
         </h1>
-        <p className='font-body text-[15px] leading-[1.6] text-text-secondary'>
+        <p className='font-body text-[15px] leading-[1.6] text-text-secondary max-md:text-[13px]'>
           Your corner, your rules.
         </p>
       </header>
 
-      <div className='flex items-start gap-12 px-[120px] pb-[72px] pt-2'>
+      {/* En mobile el frame tjxYs apila card de formulario PRIMERO y menú
+          debajo: flex-col-reverse mantiene el DOM (menú → card) intacto. */}
+      <div className='flex items-start gap-12 px-[120px] pb-[72px] pt-2 max-md:flex-col-reverse max-md:items-stretch max-md:gap-5 max-md:px-4 max-md:pb-7 max-md:pt-1'>
         <SettingsMenu active={activeSection} />
         <section
           aria-label={activeSection === 'profile' ? 'Public profile settings' : 'Account settings'}
-          className='flex-1 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-10 py-9 shadow-featured'
+          className='flex-1 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-10 py-9 shadow-featured max-md:px-5 max-md:py-6'
         >
           {activeSection === 'profile'
             ? <ProfileSettingsForm profile={profile} avatarOptions={avatarOptions} />

@@ -26,32 +26,37 @@ function countLabel (count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`
 }
 
+// <768px (M Topic Header de i0dk9h, f22): padding [28,16,20,16], gap 12,
+// crest 72 rotado −2°, kicker 11/ls1.5, nombre 38, descripción 14/1.55 a
+// 320w, stats 12 y solo el botón Follow topic (135×42); el frame recorta
+// Share y el label RELATED (quedan solo las pills).
 export function TopicHeader ({ topic, stats, related, crestSrc }: TopicHeaderProps) {
   return (
-    <header className='flex flex-col items-center gap-4 px-[120px] pb-9 pt-[52px]'>
-      {/* Topic Crest: 92×92 radius-xl, rotación 2°, stroke crayon 1.5 + sombra */}
+    <header className='flex flex-col items-center gap-4 px-[120px] pb-9 pt-[52px] max-md:gap-3 max-md:px-4 max-md:pb-5 max-md:pt-7'>
+      {/* Topic Crest: 92×92 radius-xl, rotación 2°, stroke crayon 1.5 + sombra
+          (72×72 rotado −2° en el frame mobile) */}
       <div
         aria-hidden='true'
-        className='relative h-[92px] w-[92px] shrink-0 rotate-2 overflow-hidden rounded-xl border-[1.5px] border-crayon shadow-crayon'
+        className='relative h-[92px] w-[92px] shrink-0 rotate-2 overflow-hidden rounded-xl border-[1.5px] border-crayon shadow-crayon max-md:h-[72px] max-md:w-[72px] max-md:-rotate-2'
       >
         <Image src={crestSrc} alt='' fill sizes='92px' className='object-cover' />
       </div>
 
-      <span className='font-caption text-xs font-medium tracking-[1.5px] text-text-muted'>
+      <span className='font-caption text-xs font-medium tracking-[1.5px] text-text-muted max-md:text-[11px]'>
         TOPIC
       </span>
 
-      <h1 className='font-heading text-[54px] font-bold leading-[1.15] text-text-primary'>
+      <h1 className='font-heading text-[54px] font-bold leading-[1.15] text-text-primary max-md:text-[38px]'>
         {topic.name}
       </h1>
 
       {topic.description !== null && (
-        <p className='w-[520px] text-center font-body text-base leading-[1.6] text-text-secondary'>
+        <p className='w-[520px] text-center font-body text-base leading-[1.6] text-text-secondary max-md:w-[320px] max-md:max-w-full max-md:text-sm max-md:leading-[1.55]'>
           {topic.description}
         </p>
       )}
 
-      <p className='flex items-center gap-2.5 font-caption text-[13px] font-medium text-text-primary'>
+      <p className='flex items-center gap-2.5 font-caption text-[13px] font-medium text-text-primary max-md:text-xs'>
         {countLabel(stats.stories, 'story', 'stories')}
         <span aria-hidden='true' className='h-[3px] w-[3px] rounded-full bg-text-muted' />
         {countLabel(stats.writers, 'writer', 'writers')}
@@ -60,17 +65,26 @@ export function TopicHeader ({ topic, stats, related, crestSrc }: TopicHeaderPro
       {/* Follow topic/Share visuales: deshabilitados honestos (sin backend),
           mismo patrón que Follow/Message del Author Profile (f12) */}
       <div className='flex items-center gap-3.5 pt-1'>
-        <Button disabled title='Following topics is not available yet'>
+        <Button
+          disabled
+          title='Following topics is not available yet'
+          className='max-md:h-[42px] max-md:w-[135px]'
+        >
           Follow topic
         </Button>
-        <Button variant='secondary' disabled title='Sharing is not available yet'>
+        <Button
+          variant='secondary'
+          disabled
+          title='Sharing is not available yet'
+          className='max-md:hidden'
+        >
           Share
         </Button>
       </div>
 
       {related.length > 0 && (
-        <div className='flex items-center gap-2.5 pt-2.5'>
-          <span className='font-caption text-xs font-medium tracking-[1px] text-text-muted'>
+        <div className='flex items-center gap-2.5 pt-2.5 max-md:flex-wrap max-md:justify-center max-md:gap-2 max-md:pt-1.5'>
+          <span className='font-caption text-xs font-medium tracking-[1px] text-text-muted max-md:hidden'>
             RELATED
           </span>
           {related.map((relatedTopic) => (

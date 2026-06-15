@@ -20,6 +20,9 @@ interface TabItem {
   label: string
   href: string
   icon: LucideIcon
+  /** Prefijos extra que también activan el item (f22: los frames Mobile/*
+      marcan user-round activo en el Author Profile, no solo en /settings). */
+  activePrefixes?: readonly string[]
 }
 
 const LEFT_TABS: readonly TabItem[] = [
@@ -29,12 +32,13 @@ const LEFT_TABS: readonly TabItem[] = [
 
 const RIGHT_TABS: readonly TabItem[] = [
   { label: 'Library', href: '/library', icon: Bookmark },
-  { label: 'Profile', href: '/settings', icon: UserRound },
+  { label: 'Profile', href: '/settings', icon: UserRound, activePrefixes: ['/author/'] },
 ]
 
-function isActive (pathname: string, href: string) {
-  if (href === '/') return pathname === '/'
-  return pathname === href || pathname.startsWith(`${href}/`)
+function isActive (pathname: string, item: TabItem) {
+  if (item.href === '/') return pathname === '/'
+  if (pathname === item.href || pathname.startsWith(`${item.href}/`)) return true
+  return (item.activePrefixes ?? []).some((prefix) => pathname.startsWith(prefix))
 }
 
 function TabLink ({ item, active }: { item: TabItem, active: boolean }) {
@@ -61,7 +65,7 @@ export function TabBar () {
     >
       <WavyRule position='top' />
       {LEFT_TABS.map((item) => (
-        <TabLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+        <TabLink key={item.href} item={item} active={isActive(pathname, item)} />
       ))}
       <Link
         href='/write'
@@ -72,7 +76,7 @@ export function TabBar () {
         <Feather aria-hidden='true' className='relative h-5 w-5 text-text-inverse' />
       </Link>
       {RIGHT_TABS.map((item) => (
-        <TabLink key={item.href} item={item} active={isActive(pathname, item.href)} />
+        <TabLink key={item.href} item={item} active={isActive(pathname, item)} />
       ))}
     </nav>
   )

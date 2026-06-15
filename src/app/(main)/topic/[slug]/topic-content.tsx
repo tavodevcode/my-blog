@@ -42,8 +42,11 @@ export async function TopicContent ({ slug }: { slug: string }) {
         crestSrc={topicCrestImage(topic.slug)}
       />
 
+      {/* <768px (M Topic Feed de i0dk9h, f22): el frame cierra el header en
+          las pills y va directo al feed 1 col — featured y tabs son
+          solo-desktop (CSS, no desmontaje: los asserts de DOM siguen vivos). */}
       {featured !== null && (
-        <section aria-label='Featured story' className='px-[120px] pb-14 pt-5'>
+        <section aria-label='Featured story' className='px-[120px] pb-14 pt-5 max-md:hidden'>
           <FeaturedStoryCard post={featured} />
         </section>
       )}
@@ -51,9 +54,11 @@ export async function TopicContent ({ slug }: { slug: string }) {
       {trending.length > 0 && (
         <section
           aria-label={`Stories in ${topic.name}`}
-          className='flex flex-col gap-9 px-[120px] pb-[72px] pt-9'
+          className='flex flex-col gap-9 px-[120px] pb-[72px] pt-9 max-md:gap-8 max-md:px-4 max-md:pb-7 max-md:pt-4'
         >
-          <TopicTabs />
+          <div className='max-md:hidden'>
+            <TopicTabs />
+          </div>
           <FeedGrid posts={trending} bookmarkedPostIds={bookmarkedPostIds} />
         </section>
       )}

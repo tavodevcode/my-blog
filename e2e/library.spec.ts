@@ -46,8 +46,9 @@ test('bookmark desde un artículo aparece en /library y al quitarlo vuelve el es
   await expect(
     page.getByRole('heading', { level: 3, name: ARTICLE_TITLE })
   ).toBeVisible()
+  // Acotar al contenedor de Saved stories para evitar strict-mode violation con el doble render desktop/mobile.
   await expect(
-    page.getByText(/^1 story saved · about \d+ minutes? of reading$/)
+    page.getByLabel('Saved stories').getByText(/^1 story saved · about \d+ minutes? of reading$/)
   ).toBeVisible()
   await expect(page.getByText('Saved today')).toBeVisible()
 

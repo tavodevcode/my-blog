@@ -76,4 +76,18 @@ describe('AuthorProfileHeader', () => {
     const sparkles = container.querySelectorAll('svg.lucide-sparkle[aria-hidden="true"]')
     expect(sparkles).toHaveLength(3)
   })
+
+  it('los sparkles son solo-desktop: sus posiciones absolutas desbordarían a 390px (f22)', () => {
+    const { container } = render(<AuthorProfileHeader {...makeProps()} />)
+    for (const sparkle of container.querySelectorAll('svg.lucide-sparkle')) {
+      expect(sparkle).toHaveClass('max-md:hidden')
+    }
+  })
+
+  it('en mobile el avatar baja a 92 vía CSS vars (M Profile Header tC60Z, f22)', () => {
+    const { container } = render(<AuthorProfileHeader {...makeProps()} />)
+    const avatar = container.querySelector('img')
+    expect(avatar).toHaveClass('max-md:h-[var(--avatar-size-m)]')
+    expect((avatar as HTMLElement).style.getPropertyValue('--avatar-size-m')).toBe('92px')
+  })
 })
