@@ -23,19 +23,24 @@ export async function getAuthorStats (
   // el propio autor logueado (que sí ve sus drafts por RLS) obtenga los
   // mismos counts públicos, y para que el stat "stories" coincida con el grid
   // (getAuthorPosts también excluye unlisted): nada de "5 stories, 4 visibles".
+  // published_at <= now() (f41): los programados no suman a stories ni claps
+  // del perfil público hasta su fecha (el grid getAuthorPosts tampoco los lista).
+  const nowIso = new Date().toISOString()
   const [postsResult, clapsResult] = await Promise.all([
     supabase
       .from('posts')
       .select('id', { count: 'exact', head: true })
       .eq('author_id', authorId)
       .eq('status', 'published')
-      .eq('visibility', 'public'),
+      .eq('visibility', 'public')
+      .lte('published_at', nowIso),
     supabase
       .from('claps')
-      .select('count, post:posts!inner(author_id, status, visibility)')
+      .select('count, post:posts!inner(author_id, status, visibility, published_at)')
       .eq('post.author_id', authorId)
       .eq('post.status', 'published')
-      .eq('post.visibility', 'public'),
+      .eq('post.visibility', 'public')
+      .lte('post.published_at', nowIso),
   ])
 
   if (postsResult.error) throw new Error(`getAuthorStats: ${postsResult.error.message}`)

@@ -550,7 +550,7 @@
         "Migración aditiva de la policy RLS; tests de integración de RLS y listados con fecha futura",
         "database.types.ts coherente; ./init.sh --full verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 42,

@@ -18,6 +18,8 @@ export async function getFeaturedPosts (
     .select(`${POST_SUMMARY_SELECT}, claps (count)`)
     .eq('status', 'published')
     .eq('visibility', 'public')
+    // published_at <= now() (f41): los posts programados no se destacan hasta su fecha.
+    .lte('published_at', new Date().toISOString())
 
   if (error) throw new Error(`getFeaturedPosts: ${error.message}`)
 

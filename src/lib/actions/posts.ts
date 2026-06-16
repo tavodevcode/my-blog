@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { deriveExcerpt } from '@/lib/excerpt'
-import { deleteDraftRow } from '@/lib/actions/posts-core'
+import { deleteDraftRow, resolvePublishAt } from '@/lib/actions/posts-core'
 import { slugify } from '@/lib/slugify'
 import { createClient } from '@/lib/supabase/server'
 import type { TypedSupabaseClient } from '@/lib/supabase/server'
@@ -191,6 +191,12 @@ export async function publishPost (
     return failed('Pick at least one tag so readers can find your story.')
   }
 
+  // Publish date (f41): vacío/pasada → now(); futura → post programado. Una
+  // fecha presente pero no parseable se rechaza con mensaje claro. Se resuelve
+  // ANTES de tocar la DB para no escribir nada si la fecha es inválida.
+  const publishAt = resolvePublishAt(String(formData.get('publishAt') ?? ''))
+  if (!publishAt.ok) return failed(publishAt.error)
+
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (user === null) redirect('/signin')
@@ -204,7 +210,7 @@ export async function publishPost (
       visibility: fields.visibility,
       slug,
       status: 'published' as const,
-      published_at: new Date().toISOString(),
+      published_at: publishAt.publishedAt,
     }
     if (fields.draftId === null) {
       return await supabase

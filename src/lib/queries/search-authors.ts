@@ -18,6 +18,8 @@ export async function searchAuthors (supabase: TypedSupabaseClient, query: strin
     .or(`name.ilike.${pattern},username.ilike.${pattern}`)
     .eq('posts.status', 'published')
     .eq('posts.visibility', 'public')
+    // published_at <= now() (f41): los programados no cuentan hasta su fecha.
+    .lte('posts.published_at', new Date().toISOString())
     .order('name', { ascending: true })
 
   if (error) throw new Error(`searchAuthors: ${error.message}`)

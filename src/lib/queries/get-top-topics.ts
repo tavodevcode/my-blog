@@ -11,6 +11,8 @@ export async function getTopTopics (supabase: TypedSupabaseClient, limit = 3) {
     .select('id, name, slug, posts(count)')
     .eq('posts.status', 'published')
     .eq('posts.visibility', 'public')
+    // published_at <= now() (f41): los programados no cuentan hasta su fecha.
+    .lte('posts.published_at', new Date().toISOString())
 
   if (error) throw new Error(`getTopTopics: ${error.message}`)
   return data

@@ -111,15 +111,48 @@ describe('WriteEditor', () => {
     expect(within(form).getByRole('textbox', { name: 'Story' })).toHaveAttribute('name', 'body')
   })
 
-  it('el sidebar muestra Story settings con ambas visibilidades y Publish now estático', () => {
+  it('el sidebar muestra Story settings con ambas visibilidades y el control de fecha (f41)', () => {
     renderEditor()
     const aside = screen.getByRole('complementary', { name: 'Story settings' })
     expect(within(aside).getByRole('heading', { name: 'Story settings' })).toBeInTheDocument()
     expect(within(aside).getByRole('radio', { name: /Public/ })).toBeChecked()
     expect(within(aside).getByRole('radio', { name: /Unlisted/ })).toBeEnabled()
-    expect(within(aside).getByText('Publish now')).toBeInTheDocument()
-    expect(within(aside).queryByRole('button', { name: 'Publish now' })).toBeNull()
+
+    // Publish date (f41): input datetime-local real, vacío por defecto, con la
+    // ayuda "Publishes now". Reemplaza el div estático "Publish now".
+    const publishAt = within(aside).getByLabelText('Publish date')
+    expect(publishAt).toHaveAttribute('type', 'datetime-local')
+    expect(publishAt).toHaveAttribute('name', 'publishAt')
+    expect(publishAt).toHaveValue('')
+    expect(within(aside).getByText('Publishes now')).toBeInTheDocument()
   })
+
+  it('al elegir una fecha futura el helper pasa a "Scheduled for later" (f41)', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    const aside = screen.getByRole('complementary', { name: 'Story settings' })
+    const publishAt = within(aside).getByLabelText('Publish date')
+
+    // fireEvent vía type del input datetime-local: el helper depende del value.
+    await user.type(publishAt, '2099-12-31T10:30')
+    expect(publishAt).toHaveValue('2099-12-31T10:30')
+    expect(within(aside).getByText('Scheduled for later')).toBeInTheDocument()
+    expect(within(aside).queryByText('Publishes now')).toBeNull()
+  }, 15000)
+
+  it('Publish envía publishAt al server action cuando se elige una fecha (f41)', async () => {
+    publishPostMock.mockResolvedValue({ error: 'forced', draftId: null, savedAt: null })
+    const user = userEvent.setup()
+    renderEditor()
+    const aside = screen.getByRole('complementary', { name: 'Story settings' })
+    await user.type(within(aside).getByLabelText('Publish date'), '2099-12-31T10:30')
+
+    await user.click(screen.getByRole('button', { name: 'Publish' }))
+    await screen.findByRole('alert')
+
+    const formData = publishPostMock.mock.calls[0]?.[1]
+    expect(formData?.get('publishAt')).toBe('2099-12-31T10:30')
+  }, 15000)
 
   it('las stats son reales: cuenta palabras del cuerpo y estima el min read', async () => {
     const user = userEvent.setup()

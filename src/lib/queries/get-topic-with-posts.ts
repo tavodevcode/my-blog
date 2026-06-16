@@ -27,6 +27,8 @@ export async function getTopicWithPosts (
     .eq('post_topics.topic_id', topic.id)
     .eq('status', 'published')
     .eq('visibility', 'public')
+    // published_at <= now() (f41): el grid del topic no muestra programados.
+    .lte('published_at', new Date().toISOString())
     .order('published_at', { ascending: false })
 
   if (postsError) throw new Error(`getTopicWithPosts: ${postsError.message}`)

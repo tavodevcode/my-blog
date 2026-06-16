@@ -11,6 +11,9 @@ export interface FeedPageOptions {
 
 // Feed principal: posts published y public (los unlisted, f40, no aparecen en
 // listados — solo se leen por link directo) ordenados de más reciente a antiguo.
+// El filtro published_at <= now() (f41) excluye los posts programados: la RLS ya
+// los oculta para anon, pero el dueño no debe verlos en listados públicos hasta
+// su fecha. Defensa en profundidad.
 export async function getFeedPosts (
   supabase: TypedSupabaseClient,
   { limit = DEFAULT_FEED_LIMIT, offset = 0 }: FeedPageOptions = {}
@@ -20,6 +23,7 @@ export async function getFeedPosts (
     .select(POST_SUMMARY_SELECT)
     .eq('status', 'published')
     .eq('visibility', 'public')
+    .lte('published_at', new Date().toISOString())
     .order('published_at', { ascending: false })
     .range(offset, offset + limit - 1)
 

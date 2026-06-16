@@ -25,17 +25,22 @@ export interface DirectoryAuthor {
 export async function getAuthorsDirectory (
   supabase: TypedSupabaseClient
 ): Promise<DirectoryAuthor[]> {
+  // published_at <= now() (f41): los programados no inflan stories ni claps del
+  // autor hasta su fecha (mismo criterio que getAuthorStats/getAuthorPosts).
+  const nowIso = new Date().toISOString()
   const [profilesResult, clapsResult] = await Promise.all([
     supabase
       .from('profiles')
       .select('id, username, name, avatar_url, bio, posts!posts_author_id_fkey(count)')
       .eq('posts.status', 'published')
-      .eq('posts.visibility', 'public'),
+      .eq('posts.visibility', 'public')
+      .lte('posts.published_at', nowIso),
     supabase
       .from('claps')
-      .select('count, post:posts!inner(author_id, status, visibility)')
+      .select('count, post:posts!inner(author_id, status, visibility, published_at)')
       .eq('post.status', 'published')
-      .eq('post.visibility', 'public'),
+      .eq('post.visibility', 'public')
+      .lte('post.published_at', nowIso),
   ])
 
   if (profilesResult.error) {

@@ -1,6 +1,6 @@
 'use client'
 
-import { Calendar, Check, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import Image from 'next/image'
 import { useActionState, useLayoutEffect, useRef, useState } from 'react'
 import { Avatar } from '@/components/ui/avatar'
@@ -111,6 +111,16 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
   // elección Public/Unlisted sobrevive a Save draft y a los errores. Precarga
   // la visibilidad del draft al editar (getDraftForEdit la incluye).
   const [visibility, setVisibility] = useState<PostVisibility>(initialDraft?.visibility ?? 'public')
+  // Publish date (f41): vacío = "Publish now" (publica al instante); una
+  // fecha/hora futura programa el post (published_at futura, no visible para
+  // anon hasta su fecha — el dueño sí lo ve). CONTROLADO como el resto: tras
+  // una form action React 19 resetea los campos no controlados y se perdería
+  // la elección. Los drafts no llevan fecha (getDraftForEdit no la trae), así
+  // que al editar un draft el control arranca vacío — el usuario reelige al
+  // publicar. El value del input datetime-local es hora LOCAL sin zona; la
+  // server action lo interpreta en la zona del servidor (mismo criterio que
+  // formatPostDate con published_at).
+  const [publishAt, setPublishAt] = useState('')
 
   // Toolbar funcional (f39): la inserción de markdown opera sobre la selección
   // del textarea del cuerpo. Tras setBody, React re-renderiza el textarea
@@ -288,11 +298,20 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
 
           <div className='flex flex-col gap-3'>
             <SettingsLabel>PUBLISH DATE</SettingsLabel>
-            {/* Estático no interactivo: no hay scheduling en el backlog */}
-            <div className='flex items-center gap-2.5 rounded-md border border-border-subtle px-3.5 py-2.5'>
-              <Calendar aria-hidden='true' className='h-4 w-4 text-text-muted' />
-              <span className='font-body text-sm text-text-primary'>Publish now</span>
-            </div>
+            {/* Control real (f41): vacío = "Publish now" (al instante); una
+                fecha/hora futura programa el post. Mismo contenedor del frame
+                (border-subtle, radius, Calendar icon nativo del input). */}
+            <input
+              type='datetime-local'
+              name='publishAt'
+              aria-label='Publish date'
+              value={publishAt}
+              onChange={(event) => setPublishAt(event.target.value)}
+              className='w-full rounded-md border border-border-subtle bg-surface-input px-3.5 py-2.5 font-body text-sm text-text-primary outline-none placeholder:text-text-muted'
+            />
+            <span className='font-caption text-xs text-text-muted'>
+              {publishAt === '' ? 'Publishes now' : 'Scheduled for later'}
+            </span>
           </div>
 
           <div aria-hidden='true' className='h-px w-full bg-border-subtle' />

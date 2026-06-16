@@ -27,6 +27,8 @@ export async function getTopicsDirectory (
     .select('id, name, slug, description, posts(count)')
     .eq('posts.status', 'published')
     .eq('posts.visibility', 'public')
+    // published_at <= now() (f41): los programados no cuentan hasta su fecha.
+    .lte('posts.published_at', new Date().toISOString())
 
   if (error) throw new Error(`getTopicsDirectory: ${error.message}`)
 
