@@ -8,7 +8,8 @@ import { normalizeTheme, serializeThemeCookie, THEME_COOKIE, type Theme } from '
 // icono suelto; ver progress/design-refs/pencil-dark-toggle-loading.md):
 //   · track 62×30, radius-full, padding 3, fill surface-secondary, stroke
 //     border-subtle (en el .pen ambos son el mismo beige light → tokens, adaptan en dark).
-//   · knob 24×24 radius-full fill surface-card con sombra; contiene el sol
+//   · knob 24×24 radius-full fill surface-card con sombra SUAVE (--shadow-toggle-knob,
+//     blur 3 offset 0,1 — no la crayon dura, f36); contiene el sol
 //     (lucide `sun` 14, accent-primary). Knob a la IZQUIERDA = light.
 //   · luna (lucide `moon` 13, text-muted @ ~0.55) fija a la derecha del track.
 // Al click alterna `data-theme` en <html> y persiste la cookie `theme`. Sin
@@ -65,9 +66,10 @@ export function ThemeToggle () {
         aria-hidden='true'
         className='pointer-events-none absolute right-[7px] h-[13px] w-[13px] text-text-muted opacity-55'
       />
-      {/* Knob deslizante con el sol; en dark se desplaza a la derecha. */}
+      {/* Knob deslizante con el sol; en dark se desplaza a la derecha. La sombra
+          es la suave del .pen (LWLVD: blur 3, offset 0,1), no la crayon dura. */}
       <span
-        className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full bg-surface-card shadow-crayon transition-transform duration-200 ${
+        className={`relative z-10 flex h-6 w-6 items-center justify-center rounded-full bg-surface-card shadow-(--shadow-toggle-knob) transition-transform duration-200 ${
           isDark ? 'translate-x-[32px]' : 'translate-x-0'
         }`}
       >

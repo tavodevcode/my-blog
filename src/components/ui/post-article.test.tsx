@@ -107,6 +107,19 @@ describe('PostArticle', () => {
     expect(portraits).toHaveLength(2)
   })
 
+  it('los avatares del autor llevan stroke crayon SOLO en mobile (f36, frame ViaBi)', () => {
+    // Fidelidad f36: en mobile el byline (44) y la bio card (64) llevan stroke
+    // crayon 1.5; en desktop no. Vía max-md: (no `outlined`, que sería always-on).
+    renderArticle()
+    const portraits = screen.getAllByRole('img', { name: 'Marta Ellison' })
+    expect(portraits).toHaveLength(2)
+    for (const portrait of portraits) {
+      expect(portrait).toHaveClass('max-md:border-[1.5px]', 'max-md:border-crayon')
+      // Desktop intacto: no hay borde always-on.
+      expect(portrait).not.toHaveClass('border-crayon')
+    }
+  })
+
   it('byline y bio card enlazan al perfil del autor (/author/[username], f12)', () => {
     renderArticle()
     const authorLinks = screen.getAllByRole('link', { name: 'Marta Ellison' })

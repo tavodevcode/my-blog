@@ -471,6 +471,20 @@
         "Cero hex fuera de globals.css; sin regresiones de a11y (axe/teclado); ./init.sh verde"
       ],
       "status": "done"
+    },
+    {
+      "id": 36,
+      "name": "dark_mode_component_fidelity",
+      "title": "Dark mode: fidelidad de tokens/componentes contra los frames dark de Pencil",
+      "description": "El audit (workflow dark-fidelity-audit, 14/14 pantallas, verificado por el leader contra los bindings crudos del .pen) detectó que el bloque dark de globals.css re-tematiza varios valores que en el .pen son LITERALES fijos (idénticos en light y dark), divergiendo del diseño en casi todas las pantallas. Fix (ver progress/audit_dark_mode_fidelity.md, sección CORRECCIÓN DEL LEADER): en los DOS bloques dark de globals.css quitar los overrides de --color-crayon (debe quedar #5b4636, no #caa07e), --color-crayon-shadow (#5b463652, no #00000066), --color-text-inverse (#ffffff, no #2b251f) y --shadow-featured (sombra suave #00000008/#0000000f, no la oscurecida). Componentes: tag-pill.tsx label de ambos tonos -> text-text-primary (sigue el tema, claro en dark) en vez del token fijo oscuro; theme-toggle.tsx knob -> sombra suave (#0000002e blur 3 offset 0,1) vía token nuevo en globals.css (no hex en el componente); post-article.tsx avatares byline/bio con stroke crayon SOLO en mobile (verificar en el frame ViaBi). DECISIÓN DE PRODUCTO (usuario): fidelidad estricta -> los labels del Button Primary y del pill Featured quedan claros/blancos sobre el accent terracota en dark, lo que está por debajo de WCAG AA (~1.9:1); desviación ACEPTADA y documentada. NO tocar: surface-input (ya tematiza bien a #2C2723), button secondary y tag pill default (usan $surface-card/$accent-secondary/$text-primary que ya tematizan correctamente) — el audit los marcó por error.",
+      "acceptance": [
+        "globals.css (los 2 bloques dark): --color-crayon=#5b4636, --color-crayon-shadow=#5b463652, --color-text-inverse=#ffffff, --shadow-featured con las sombras suaves light (sin override oscuro)",
+        "tag-pill label usa text-text-primary en ambos tonos; theme-toggle knob con sombra suave vía token; avatar stroke crayon mobile en /article (si el frame ViaBi lo lleva)",
+        "Verificación visual dark contra los frames de Pencil (home ds8BV, signin czLln, article i1Spm/ViaBi, write GwdzM) registrada en progress/impl_dark_mode_component_fidelity.md: trazos crayon marrones, sombras crayon cálidas, labels primary blancos, featured suave",
+        "Desviación WCAG AA de H3/H5 (texto claro sobre accent-primary dark) documentada explícitamente; el resto de contrastes dark intactos",
+        "Cero hex fuera de globals.css; light mode sin cambios; ./init.sh verde"
+      ],
+      "status": "done"
     }
   ]
 }

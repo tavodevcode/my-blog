@@ -275,3 +275,12 @@
 ## 2026-06-15 — Fix foco de campos de texto (feature 35) — DONE (35/35)
 - **Agentes:** leader → implementer → reviewer.
 - **35 fix_input_focus_style** — DONE (APPROVED). El anillo global :focus-visible (f28) pintaba un outline rectangular radius-md de 2px sobre el <input> interno de los campos crayon (rounded-full) → borde doble desalineado, visible también con click (los inputs de texto casan :focus-visible siempre). Fix: clase compartida `.crayon-field` en el contenedor + 2 reglas en globals.css: el contenedor pinta el anillo (text-primary, sigue su rounded-full) vía :has(input:focus-visible), y el input interno lo neutraliza (outline/box-shadow none). Aplicado a auth-text-field, auth-password-field (eye-toggle conserva su foco de botón), settings-text-field (+ textarea bio), settings-password-field, search-field y newsletter-form. Anillo de botones/links intacto. Contraste 17.4:1 light / 12.4:1 dark. 649 unit + E2E de foco verde.
+
+---
+
+## 2026-06-15 — Fidelidad dark mode contra Pencil (feature 36) — DONE (36/36)
+- **Agentes:** leader (workflow de audit + verificación contra bindings crudos del .pen) → implementer → reviewer.
+- **Audit:** workflow `dark-fidelity-audit` (15 agentes, 14/14 pantallas, 32 frames dark desktop+mobile, cobertura completa). Reporte en progress/audit_dark_mode_fidelity.md. 59 hallazgos → 9 consolidados. Causa raíz: la f30 re-tematizó en dark valores que en el .pen son LITERALES fijos.
+- **Corrección del leader:** releí los bindings crudos (EyXGJ/jMLFa/n2Hj0/OCTnb, resolveVariables:false) y separé literales (fijos) de $variables (tematizan). El audit tenía 2 falsos positivos (surface-input, button secondary/pill default ya tematizan bien → no se tocaron).
+- **36 dark_mode_component_fidelity** — DONE (APPROVED). globals.css (2 bloques dark): quitados overrides de --color-crayon (#5b4636), --color-crayon-shadow (#5b463652), --color-text-inverse (#ffffff), --shadow-featured (suave); eliminados --color-text-on-light y --color-tag-label; añadido --shadow-toggle-knob. tag-pill label -> text-text-primary (ambos tonos); theme-toggle knob -> sombra suave; post-article avatares stroke crayon mobile-only. Light mode intacto. 651 unit + dark E2E 12/12.
+- **Decisión de producto (usuario): FIDELIDAD estricta.** Labels del Button Primary (blanco) y pill Featured (claro) sobre accent-primary dark quedan <WCAG AA (~1.9:1) — desviación ACEPTADA y documentada en globals.css y el review. Resto de contrastes dark siguen AA.

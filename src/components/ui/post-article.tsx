@@ -129,7 +129,14 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
           {/* En mobile el byline se apila centrado (avatar sobre nombre/fecha, k2AKJQ) */}
           <div className='relative flex items-center gap-3 max-md:flex-col max-md:gap-2'>
             {post.author.avatar_url !== null && (
-              <Avatar src={post.author.avatar_url} alt={post.author.name} size={44} />
+              // Mobile (k2AKJQ/ViaBi): el byline avatar lleva stroke crayon 1.5;
+              // en desktop no. Vía className max-md: (no `outlined`, que es always-on).
+              <Avatar
+                src={post.author.avatar_url}
+                alt={post.author.name}
+                size={44}
+                className='max-md:border-[1.5px] max-md:border-crayon'
+              />
             )}
             <div className='flex flex-col gap-[3px] max-md:items-center'>
               <TransitionLink
@@ -221,7 +228,13 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
         {/* Author Bio Card Dl9kl — apilada y centrada en mobile (k2AKJQ) */}
         <div className='flex items-center gap-5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-8 py-7 shadow-featured max-md:flex-col max-md:gap-4 max-md:px-6 max-md:text-center'>
           {post.author.avatar_url !== null && (
-            <Avatar src={post.author.avatar_url} alt={post.author.name} size={64} />
+            // Mobile (k2AKJQ/ViaBi): el bio avatar lleva stroke crayon 1.5; desktop no.
+            <Avatar
+              src={post.author.avatar_url}
+              alt={post.author.name}
+              size={64}
+              className='max-md:border-[1.5px] max-md:border-crayon'
+            />
           )}
           <div className='flex flex-1 flex-col gap-1.5'>
             <h2 className='font-heading text-xl font-bold text-text-primary'>

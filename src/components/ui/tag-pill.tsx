@@ -19,16 +19,19 @@ export interface TagPillProps extends HTMLAttributes<HTMLElement> {
   href?: string
 }
 
-// El label sigue el fondo (paleta oficial Pencil, f30):
-//  · default = accent-secondary, que INVIERTE con el tema (azul claro en light,
-//    azul grisáceo oscuro en dark) → label `tag-label`, que también invierte
-//    (11.05 light / 7.38 dark, AA ✓).
-//  · featured = accent-primary, terracota claro en AMBOS temas → label oscuro
-//    fijo `text-on-light` (6.69 light / 7.79 dark, AA ✓).
-//  · muted = surface-secondary, sigue al tema → label `text-primary`, invierte.
+// El label de los TRES tonos es `$text-primary` en el .pen (binding tematizado,
+// verificado contra n2Hj0 en la f36): claro en dark, oscuro en light. Por
+// fidelidad, todos usan `text-text-primary` (antes default/featured forzaban un
+// label oscuro fijo `tag-label`/`text-on-light` que divergía del .pen en dark).
+//  · default = accent-secondary, que INVIERTE con el tema → label text-primary,
+//    que también invierte (11.05 light / 7.38 dark sobre accent-secondary, AA ✓).
+//  · featured = accent-primary, terracota claro en AMBOS temas → label
+//    text-primary: oscuro en light (AA ✓), CLARO en dark sobre accent-primary
+//    (~1.7:1, < AA): desviación de fidelidad ACEPTADA (f36, ver globals.css).
+//  · muted = surface-secondary, sigue al tema → label text-primary, invierte.
 const TONE_CLASSES: Record<TagPillTone, string> = {
-  default: 'bg-accent-secondary text-tag-label',
-  featured: 'bg-accent-primary text-text-on-light',
+  default: 'bg-accent-secondary text-text-primary',
+  featured: 'bg-accent-primary text-text-primary',
   muted: 'bg-surface-secondary text-text-primary',
 }
 

@@ -17,9 +17,10 @@ describe('TagPill', () => {
       'font-caption',
       'text-xs',
       'font-medium',
-      // accent-secondary INVIERTE con el tema (claro en light, oscuro en dark) →
-      // label tag-label, que también invierte para cumplir AA en ambos temas.
-      'text-tag-label'
+      // El label de los tres tonos es text-primary en el .pen (binding tematizado):
+      // claro en dark, oscuro en light. accent-secondary invierte con el tema, así
+      // que el label invierte con él y mantiene contraste AA en ambos.
+      'text-text-primary'
     )
   })
 
@@ -55,10 +56,12 @@ describe('TagPill', () => {
     expect(pill).not.toHaveClass('bg-accent-secondary')
   })
 
-  it('tone="featured" usa fill accent-primary y label oscuro fijo (Featured Card de Home)', () => {
+  it('tone="featured" usa fill accent-primary y label text-primary (sigue al tema, Featured Card de Home)', () => {
+    // El .pen liga el label a $text-primary también en featured (binding tematizado).
+    // En dark queda claro sobre el accent terracota: desviación AA aceptada (f36).
     render(<TagPill tone='featured'>Featured</TagPill>)
     const pill = screen.getByText('Featured')
-    expect(pill).toHaveClass('bg-accent-primary', 'rounded-full', 'text-text-on-light')
+    expect(pill).toHaveClass('bg-accent-primary', 'rounded-full', 'text-text-primary')
     expect(pill).not.toHaveClass('bg-accent-secondary')
   })
 

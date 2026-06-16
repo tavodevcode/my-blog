@@ -40,28 +40,20 @@
    * .pen (ver progress/explore_ui_core_components.md). No forman parte de
    * los 16 tokens de la feature 1.
    */
-  --color-crayon: #5b4636; /* trazos crayon de Button/TagPill y stroke de Avatar */
-  --color-crayon-shadow: #5b463652; /* sombra outer offset (2,3) de los botones */
-  --color-text-inverse: #ffffff; /* label del Button Primary */
-
   /*
-   * Label oscuro fijo para superficies que son claras en AMBOS temas. Con la
-   * paleta oficial de Pencil (f30) solo accent-primary cumple eso: light
-   * #D4916E / dark #DDA07C, ambos terracota claro. El TagPill `featured` y el
-   * Featured Card lo usan como fondo → label oscuro fijo. Ratios oscuro #1A1A1A:
-   * 6.69 (light) / 7.79 (dark) sobre accent-primary (AA-normal ✓).
+   * Trazos crayon, sombra crayon y label inverse del frame Components (gd7Nc).
+   * En el .pen (bindings CRUDOS verificados por el leader, f36) son LITERALES
+   * fijos: idénticos en light y dark — NO se re-tematizan. Por eso NO se
+   * redefinen en los bloques dark (heredan estos valores).
+   *   · --color-crayon #5b4636 → trazos de Button/TagPill y stroke de Avatar
+   *   · --color-crayon-shadow #5b463652 → sombra outer offset (2,3) de botones
+   *   · --color-text-inverse #ffffff → label del Button Primary (Yvo60). En dark
+   *     queda blanco sobre accent-primary terracota (~1.9:1, < WCAG AA):
+   *     desviación ACEPTADA por decisión de fidelidad del usuario (f36).
    */
-  --color-text-on-light: #1a1a1a;
-
-  /*
-   * Label del TagPill `default` (fondo accent-secondary). accent-secondary SÍ
-   * invierte con el tema en la paleta oficial: claro en light (#C4CFDE) pero
-   * OSCURO en dark (#3E4C5A, azul grisáceo). Un label fijo fallaría AA en uno de
-   * los dos temas (oscuro sobre #3E4C5A da 1.98). Por eso este token invierte:
-   * oscuro en light, claro en dark. Ratios: 11.05 (#1A1A1A sobre #C4CFDE light) /
-   * 7.38 (#F2EAE0 sobre #3E4C5A dark) — AA-normal ✓ en ambos.
-   */
-  --color-tag-label: #1a1a1a;
+  --color-crayon: #5b4636;
+  --color-crayon-shadow: #5b463652;
+  --color-text-inverse: #ffffff;
 
   /*
    * Accent legible (feature 28, audit a11y). El token de marca
@@ -80,8 +72,13 @@
   /* Efecto crayon: sombra outer #5B463652 offset (2,3), sin blur */
   --shadow-crayon: 2px 3px 0 var(--color-crayon-shadow);
 
-  /* Doble sombra suave del Featured Card de Home (OCTnb del .pen) */
+  /* Doble sombra suave del Featured Card de Home (OCTnb del .pen). Literal fijo
+     en ambos temas (effect de OCTnb, verificado f36): NO se oscurece en dark. */
   --shadow-featured: 0 2px 4px 0 #00000008, 0 12px 32px 0 #0000000f;
+
+  /* Sombra suave del knob del Theme Toggle (ViYCa/LWLVD del .pen): blur 3,
+     offset (0,1) — NO la sombra crayon dura. Literal fijo en ambos temas (f36). */
+  --shadow-toggle-knob: 0 1px 3px #0000002e;
 
   /* Motion (feature 24): tiempos/eases del crossfade de página entre rutas. */
   --duration-page: 220ms;
@@ -132,14 +129,21 @@
  *   text-muted #948A80 · accent-primary #DDA07C · accent-secondary #3E4C5A
  *   border-subtle #3A342E
  *
- * Contraste WCAG AA dark (calculado a mano, ver progress/impl f30):
+ * Contraste WCAG AA dark (calculado a mano, ver progress/impl f30 + f36):
  *   text-primary  / surface-primary 14.98 · / surface-card 13.73 · / input 12.40 (AA ✓)
  *   text-secondary/ surface-primary  9.73 · / surface-card  8.92                 (AA ✓)
  *   text-muted    / surface-primary  5.27 · / surface-card  4.84                 (AA ✓)
  *   accent-text(=accent-primary) / surface-primary 7.98 · / card 7.32 · / sec 6.61 (AA ✓)
- *   tag-label dark (#F2EAE0) / accent-secondary #3E4C5A   7.38                   (AA ✓)
- *   text-on-light (#1A1A1A) / accent-primary #DDA07C      7.79                   (AA ✓)
+ *   tag-label default (=text-primary #F2EAE0) / accent-secondary #3E4C5A  7.38   (AA ✓)
  *   focus ring (text-primary) / surface-primary           14.98                  (1.4.11 ✓)
+ *
+ * DESVIACIÓN AA ACEPTADA (f36, decisión de fidelidad del usuario): por fidelidad
+ * estricta a los frames dark de Pencil, dos labels claros quedan sobre el accent
+ * terracota dark (#DDA07C) por DEBAJO de WCAG AA:
+ *   text-inverse (#FFFFFF) / accent-primary #DDA07C       ~1.93                  (< AA)
+ *   featured pill label (=text-primary #F2EAE0) / accent-primary #DDA07C ~1.73   (< AA)
+ * Anula las afirmaciones AA de esos labels en el review de la f30 (text-inverse
+ * oscuro #2b251f y featured con #1A1A1A). El resto de contrastes dark siguen AA.
  *   TabBar/ClapButton activo (accent-primary) / surface-card 7.32                (AA ✓)
  */
 
@@ -161,15 +165,14 @@
 
     /* accent-text dark = accent-primary oficial (#DDA07C): AA sobre surfaces. */
     --color-accent-text: #dda07c;
-    /* Label del TagPill default invierte a claro (fondo accent-secondary oscuro). */
-    --color-tag-label: #f2eae0;
 
-    /* Tokens auxiliares NO definidos en Pencil: tratamiento dark del repo. */
-    --color-text-inverse: #2b251f;
-    --color-crayon: #caa07e;
-    --color-crayon-shadow: #00000066;
-    --shadow-crayon: 2px 3px 0 var(--color-crayon-shadow);
-    --shadow-featured: 0 2px 4px 0 #00000040, 0 12px 32px 0 #0000006b;
+    /*
+     * NOTA (f36): --color-crayon, --color-crayon-shadow, --color-text-inverse,
+     * --shadow-crayon y --shadow-featured NO se redefinen aquí: en el .pen son
+     * LITERALES fijos (idénticos en light y dark, verificado contra los bindings
+     * crudos), así que heredan los valores del @theme. Antes (f30) el dark los
+     * re-tematizaba por error, divergiendo de los frames dark de Pencil.
+     */
   }
 }
 
@@ -190,13 +193,10 @@
   --color-border-subtle: #3a342e;
 
   --color-accent-text: #dda07c;
-  --color-tag-label: #f2eae0;
 
-  --color-text-inverse: #2b251f;
-  --color-crayon: #caa07e;
-  --color-crayon-shadow: #00000066;
-  --shadow-crayon: 2px 3px 0 var(--color-crayon-shadow);
-  --shadow-featured: 0 2px 4px 0 #00000040, 0 12px 32px 0 #0000006b;
+  /* Ver NOTA (f36) del bloque @media de arriba: crayon/crayon-shadow/
+     text-inverse/shadow-crayon/shadow-featured son literales fijos del .pen y
+     heredan los valores light; no se redefinen en dark. */
 }
 
 /*

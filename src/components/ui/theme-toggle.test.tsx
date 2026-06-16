@@ -27,6 +27,16 @@ describe('ThemeToggle', () => {
     expect(screen.getByRole('switch', { name: 'Toggle dark mode' })).toBeInTheDocument()
   })
 
+  it('el knob usa la sombra suave del .pen (token), no la crayon dura', () => {
+    // Fidelidad f36: el knob del toggle (ViYCa/LWLVD) lleva una sombra suave
+    // blur 3 offset (0,1) vía --shadow-toggle-knob, no `shadow-crayon`.
+    const { container } = render(<ThemeToggle />)
+    const knob = container.querySelector('span.rounded-full')
+    expect(knob).not.toBeNull()
+    expect(knob).toHaveClass('shadow-(--shadow-toggle-knob)')
+    expect(knob).not.toHaveClass('shadow-crayon')
+  })
+
   it('al click fija data-theme="dark" en <html>, escribe la cookie y marca aria-checked', async () => {
     const user = userEvent.setup()
     render(<ThemeToggle />)
