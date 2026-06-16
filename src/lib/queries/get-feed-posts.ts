@@ -9,7 +9,8 @@ export interface FeedPageOptions {
   offset?: number
 }
 
-// Feed principal: posts published ordenados del más reciente al más antiguo.
+// Feed principal: posts published y public (los unlisted, f40, no aparecen en
+// listados — solo se leen por link directo) ordenados de más reciente a antiguo.
 export async function getFeedPosts (
   supabase: TypedSupabaseClient,
   { limit = DEFAULT_FEED_LIMIT, offset = 0 }: FeedPageOptions = {}
@@ -18,6 +19,7 @@ export async function getFeedPosts (
     .from('posts')
     .select(POST_SUMMARY_SELECT)
     .eq('status', 'published')
+    .eq('visibility', 'public')
     .order('published_at', { ascending: false })
     .range(offset, offset + limit - 1)
 

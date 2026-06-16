@@ -53,6 +53,7 @@ export default async function WritePage ({ searchParams }: WritePageProps) {
       body: row.content,
       cover: row.cover_image,
       topics: row.topics,
+      visibility: row.visibility,
     }
   }
 

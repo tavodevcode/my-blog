@@ -74,6 +74,36 @@ describe('WriteEditor', () => {
     expect(within(aside).getByRole('radio', { name: /Public/ })).toBeChecked()
   })
 
+  it('el radio Unlisted está habilitado (f40) y arranca sin marcar; Public es el default', () => {
+    renderEditor()
+    const aside = screen.getByRole('complementary', { name: 'Story settings' })
+    const unlisted = within(aside).getByRole('radio', { name: /Unlisted/ })
+    expect(unlisted).toBeEnabled()
+    expect(unlisted).not.toBeChecked()
+    expect(within(aside).getByRole('radio', { name: /Public/ })).toBeChecked()
+  })
+
+  it('al elegir Unlisted, Publish envía visibility=unlisted a la action', async () => {
+    publishPostMock.mockResolvedValue({
+      error: 'Pick at least one tag so readers can find your story.',
+      draftId: null,
+      savedAt: null,
+    })
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.paste('La panadería')
+    await user.click(screen.getByRole('radio', { name: /Unlisted/ }))
+    expect(screen.getByRole('radio', { name: /Unlisted/ })).toBeChecked()
+
+    await user.click(screen.getByRole('button', { name: 'Publish' }))
+    await screen.findByRole('alert')
+
+    const formData = publishPostMock.mock.calls[0]?.[1]
+    expect(formData?.get('visibility')).toBe('unlisted')
+  }, 15000)
+
   it('expone título y cuerpo como campos accesibles dentro del form', () => {
     renderEditor()
     const form = screen.getByRole('form', { name: 'Write a story' })
@@ -81,12 +111,12 @@ describe('WriteEditor', () => {
     expect(within(form).getByRole('textbox', { name: 'Story' })).toHaveAttribute('name', 'body')
   })
 
-  it('el sidebar muestra Story settings con visibility honesto y Publish now estático', () => {
+  it('el sidebar muestra Story settings con ambas visibilidades y Publish now estático', () => {
     renderEditor()
     const aside = screen.getByRole('complementary', { name: 'Story settings' })
     expect(within(aside).getByRole('heading', { name: 'Story settings' })).toBeInTheDocument()
     expect(within(aside).getByRole('radio', { name: /Public/ })).toBeChecked()
-    expect(within(aside).getByRole('radio', { name: /Unlisted/ })).toBeDisabled()
+    expect(within(aside).getByRole('radio', { name: /Unlisted/ })).toBeEnabled()
     expect(within(aside).getByText('Publish now')).toBeInTheDocument()
     expect(within(aside).queryByRole('button', { name: 'Publish now' })).toBeNull()
   })
@@ -181,6 +211,7 @@ describe('WriteEditor', () => {
           body: 'El primer horneado es para los conductores.',
           cover: '/images/generated-2.png',
           topics: [TOPICS[1]],
+          visibility: 'public',
         }}
       />
     )
@@ -200,6 +231,27 @@ describe('WriteEditor', () => {
     expect(formData?.get('title')).toBe('La panadería del búho')
     expect(formData?.getAll('topicIds')).toEqual([TOPICS[1].id])
   }, 15000)
+
+  it('con initialDraft.visibility unlisted (f40) precarga el radio Unlisted', () => {
+    render(
+      <WriteEditor
+        user={USER}
+        topics={TOPICS}
+        coverOptions={COVERS}
+        initialDraft={{
+          id: 'draft-u',
+          title: 'Borrador no listado',
+          body: 'Solo por link.',
+          cover: null,
+          topics: [TOPICS[0]],
+          visibility: 'unlisted',
+        }}
+      />
+    )
+
+    expect(screen.getByRole('radio', { name: /Unlisted/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Public/ })).not.toBeChecked()
+  })
 
   it('sin initialDraft el editor arranca vacío (flujo f10 intacto)', () => {
     renderEditor()

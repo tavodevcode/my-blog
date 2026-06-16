@@ -22,6 +22,8 @@ async function readClapRanking (anon: TestClient): Promise<RankedPost[]> {
     .from('posts')
     .select('id, slug, published_at')
     .eq('status', 'published')
+    // Mismo filtro que getFeaturedPosts (f40): los unlisted no entran al ranking.
+    .eq('visibility', 'public')
   if (postsError !== null) throw new Error(postsError.message)
 
   const { data: claps, error: clapsError } = await anon

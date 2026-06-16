@@ -18,7 +18,7 @@ export async function getDraftForEdit (supabase: TypedSupabaseClient, draftId: s
 
   const { data, error } = await supabase
     .from('posts')
-    .select('id, title, content, cover_image, topics (id, name, slug, description)')
+    .select('id, title, content, cover_image, visibility, topics (id, name, slug, description)')
     .eq('id', draftId)
     .eq('author_id', user.id)
     .eq('status', 'draft')

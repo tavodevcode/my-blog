@@ -4,8 +4,9 @@ import type { TypedSupabaseClient } from '@/lib/supabase/server'
 // el sistema, header al estilo de /authors). TODOS los topics con su conteo de
 // posts published (embed m2m topics→posts vía post_topics con aggregate count,
 // mismo patrón que getTopTopics/getAuthorsDirectory). El filtro status
-// published es explícito para que un autor logueado (que ve sus drafts por RLS)
-// obtenga los mismos conteos públicos. Orden: stories desc con desempate
+// published + visibility public (f40) es explícito para que un autor logueado
+// (que ve sus drafts por RLS) obtenga los mismos conteos públicos y los
+// unlisted no inflen el conteo. Orden: stories desc con desempate
 // alfabético por nombre (orden determinista, igual criterio que el directorio
 // de autores). A diferencia de getTopTopics, NO filtra topics sin posts: el
 // índice los muestra todos (un topic vacío sigue siendo una sección válida).
@@ -25,6 +26,7 @@ export async function getTopicsDirectory (
     .from('topics')
     .select('id, name, slug, description, posts(count)')
     .eq('posts.status', 'published')
+    .eq('posts.visibility', 'public')
 
   if (error) throw new Error(`getTopicsDirectory: ${error.message}`)
 

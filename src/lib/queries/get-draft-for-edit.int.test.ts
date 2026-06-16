@@ -17,6 +17,7 @@ describe('getDraftForEdit (integración, stack local)', () => {
   let intruder: IntTestUser
   let draftId: string
   let publishedId: string
+  let unlistedDraftId: string
   let topicId: string
 
   beforeAll(async () => {
@@ -30,6 +31,9 @@ describe('getDraftForEdit (integración, stack local)', () => {
     const { data, error } = await owner.client
       .from('posts')
       .insert([
+        // visibility explícito en TODAS las filas: un insert por lotes de
+        // PostgREST con keys mixtas rellena las ausentes con NULL (no con el
+        // DEFAULT), lo que rompería el not-null de la columna.
         {
           author_id: owner.id,
           title: 'Borrador editable',
@@ -37,6 +41,7 @@ describe('getDraftForEdit (integración, stack local)', () => {
           content: 'El borrador que se reabre en el editor.',
           cover_image: '/images/generated-1781129667390.png',
           status: 'draft',
+          visibility: 'public',
         },
         {
           author_id: owner.id,
@@ -45,12 +50,22 @@ describe('getDraftForEdit (integración, stack local)', () => {
           content: 'palabra '.repeat(30),
           status: 'published',
           published_at: '2026-06-01T09:00:00Z',
+          visibility: 'public',
+        },
+        {
+          author_id: owner.id,
+          title: 'Borrador no listado',
+          slug: `int-edit-unlisted-${tag}`,
+          content: 'Solo por link.',
+          status: 'draft',
+          visibility: 'unlisted',
         },
       ])
       .select('id, slug')
     expect(error).toBeNull()
     draftId = data!.find((post) => post.slug.startsWith('int-edit-draft'))!.id
     publishedId = data!.find((post) => post.slug.startsWith('int-edit-published'))!.id
+    unlistedDraftId = data!.find((post) => post.slug.startsWith('int-edit-unlisted'))!.id
 
     const { error: topicError } = await owner.client
       .from('post_topics')
@@ -63,13 +78,20 @@ describe('getDraftForEdit (integración, stack local)', () => {
     await deleteIntTestUser(owner.id)
   })
 
-  it('devuelve el draft propio con título, cuerpo, cover y topics para precargar el editor', async () => {
+  it('devuelve el draft propio con título, cuerpo, cover, visibility y topics para precargar el editor', async () => {
     const draft = await getDraftForEdit(owner.client, draftId)
     expect(draft).not.toBeNull()
     expect(draft!.title).toBe('Borrador editable')
     expect(draft!.content).toBe('El borrador que se reabre en el editor.')
     expect(draft!.cover_image).toBe('/images/generated-1781129667390.png')
+    expect(draft!.visibility).toBe('public')
     expect(draft!.topics.map((topic) => topic.id)).toEqual([topicId])
+  })
+
+  it('un draft unlisted (f40) devuelve visibility=unlisted para precargar el radio', async () => {
+    const draft = await getDraftForEdit(owner.client, unlistedDraftId)
+    expect(draft).not.toBeNull()
+    expect(draft!.visibility).toBe('unlisted')
   })
 
   it('un draft ajeno es null (RLS + filtro de autor): el intruso no puede abrirlo', async () => {

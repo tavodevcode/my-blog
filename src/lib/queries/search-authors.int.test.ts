@@ -27,10 +27,11 @@ describe('searchAuthors', () => {
     expect(results.map((author) => author.username)).toContain('junokade')
   })
 
-  it('stories es el conteo real de posts published del autor (sin drafts)', async () => {
+  it('stories es el conteo real de posts published y public del autor (sin drafts ni unlisted)', async () => {
     // junokade tiene un draft en el seed ('borrador-poemas-del-puerto') que
-    // NO debe contar. El esperado se calcula con una query independiente
-    // para que el test sea robusto a posts publicados por los E2E.
+    // NO debe contar. El esperado se calcula con una query independiente que
+    // filtra published + visibility public (f40), igual que searchAuthors, para
+    // que el test sea robusto a posts publicados por los E2E.
     const [result] = await searchAuthors(anon, 'junokade')
     expect(result).toBeDefined()
 
@@ -39,6 +40,7 @@ describe('searchAuthors', () => {
       .select('id', { count: 'exact', head: true })
       .eq('author_id', result.id)
       .eq('status', 'published')
+      .eq('visibility', 'public')
     expect(error).toBeNull()
     expect(result.stories).toBe(count ?? 0)
     expect(result.stories).toBeGreaterThanOrEqual(4)

@@ -4,7 +4,8 @@ import { toIlikePattern } from './ilike-pattern'
 import { POST_SUMMARY_SELECT } from './post-summary'
 
 // Búsqueda case-insensitive (ilike) por título o excerpt, solo sobre posts
-// published, del más reciente al más antiguo. Query vacía devuelve [].
+// published y public (los unlisted, f40, no se indexan), del más reciente al
+// más antiguo. Query vacía devuelve [].
 export async function searchPosts (supabase: TypedSupabaseClient, query: string) {
   const pattern = toIlikePattern(query)
   if (!pattern) return []
@@ -13,6 +14,7 @@ export async function searchPosts (supabase: TypedSupabaseClient, query: string)
     .from('posts')
     .select(POST_SUMMARY_SELECT)
     .eq('status', 'published')
+    .eq('visibility', 'public')
     .or(`title.ilike.${pattern},excerpt.ilike.${pattern}`)
     .order('published_at', { ascending: false })
 

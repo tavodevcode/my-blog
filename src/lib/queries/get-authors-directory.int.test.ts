@@ -64,9 +64,10 @@ describe('getAuthorsDirectory', () => {
     })
   })
 
-  it('stories es el conteo real de posts published (los drafts no cuentan)', async () => {
+  it('stories es el conteo real de posts published y public (drafts/unlisted no cuentan)', async () => {
     // junokade tiene un draft en el seed ('borrador-poemas-del-puerto') que
-    // NO debe contar. El esperado se calcula con una query independiente.
+    // NO debe contar. El esperado se calcula con una query independiente que
+    // filtra published + visibility public (f40), igual que el directorio.
     const authors = await getAuthorsDirectory(anon)
     const juno = authors.find((author) => author.username === 'junokade')
     expect(juno).toBeDefined()
@@ -76,6 +77,7 @@ describe('getAuthorsDirectory', () => {
       .select('id', { count: 'exact', head: true })
       .eq('author_id', juno!.id)
       .eq('status', 'published')
+      .eq('visibility', 'public')
     expect(error).toBeNull()
     expect(juno!.stories).toBe(count ?? 0)
     expect(juno!.stories).toBeGreaterThanOrEqual(4)

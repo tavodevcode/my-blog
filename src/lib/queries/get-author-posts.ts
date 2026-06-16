@@ -2,8 +2,9 @@ import type { TypedSupabaseClient } from '@/lib/supabase/server'
 
 import { POST_SUMMARY_SELECT } from './post-summary'
 
-// Posts published de un autor, del más reciente al más antiguo. Los drafts
-// quedan fuera por el filtro (y por RLS para cualquiera que no sea el autor).
+// Posts published y public de un autor, del más reciente al más antiguo. Los
+// drafts quedan fuera por el filtro (y por RLS para cualquiera que no sea el
+// autor); los unlisted (f40) tampoco aparecen en su perfil público.
 export async function getAuthorPosts (
   supabase: TypedSupabaseClient,
   authorId: string
@@ -13,6 +14,7 @@ export async function getAuthorPosts (
     .select(POST_SUMMARY_SELECT)
     .eq('author_id', authorId)
     .eq('status', 'published')
+    .eq('visibility', 'public')
     .order('published_at', { ascending: false })
 
   if (error) throw new Error(`getAuthorPosts: ${error.message}`)

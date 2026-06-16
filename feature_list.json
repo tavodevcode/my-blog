@@ -537,7 +537,7 @@
         "El editor habilita Unlisted y persiste la visibilidad; al editar un draft se precarga su visibilidad",
         "Tests de integración del filtro de listados y de la RLS (anon ve unlisted por slug, no en listados); ./init.sh --full verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 41,

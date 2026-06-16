@@ -26,6 +26,7 @@ export async function getTopicWithPosts (
     .select(`${POST_SUMMARY_SELECT}, post_topics!inner (), claps (count)`)
     .eq('post_topics.topic_id', topic.id)
     .eq('status', 'published')
+    .eq('visibility', 'public')
     .order('published_at', { ascending: false })
 
   if (postsError) throw new Error(`getTopicWithPosts: ${postsError.message}`)

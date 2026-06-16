@@ -17,6 +17,7 @@ export async function getFeaturedPosts (
     .from('posts')
     .select(`${POST_SUMMARY_SELECT}, claps (count)`)
     .eq('status', 'published')
+    .eq('visibility', 'public')
 
   if (error) throw new Error(`getFeaturedPosts: ${error.message}`)
 

@@ -149,6 +149,7 @@ export type Database = {
           status: Database['public']['Enums']['post_status']
           title: string
           updated_at: string
+          visibility: Database['public']['Enums']['post_visibility']
         }
         Insert: {
           author_id: string
@@ -162,6 +163,7 @@ export type Database = {
           status?: Database['public']['Enums']['post_status']
           title: string
           updated_at?: string
+          visibility?: Database['public']['Enums']['post_visibility']
         }
         Update: {
           author_id?: string
@@ -175,6 +177,7 @@ export type Database = {
           status?: Database['public']['Enums']['post_status']
           title?: string
           updated_at?: string
+          visibility?: Database['public']['Enums']['post_visibility']
         }
         Relationships: [
           {
@@ -255,6 +258,7 @@ export type Database = {
     }
     Enums: {
       post_status: 'draft' | 'published'
+      post_visibility: 'public' | 'unlisted'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -386,6 +390,7 @@ export const Constants = {
   public: {
     Enums: {
       post_status: ['draft', 'published'],
+      post_visibility: ['public', 'unlisted'],
     },
   },
 } as const

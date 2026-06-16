@@ -27,12 +27,23 @@ export interface EditorFormState {
 // ocultaba (draft de otro autor). Se reintenta una vez con sufijo aleatorio.
 const UNIQUE_VIOLATION = '23505'
 
+// Visibilidad del post (f40): 'public' aparece en listados; 'unlisted' solo se
+// lee por link directo. Espejo del enum public.post_visibility de la DB.
+export type PostVisibility = 'public' | 'unlisted'
+
+// Forma robusta: un value ajeno al enum (form manipulada) cae a 'public', el
+// default seguro — nunca persiste un valor inválido ni revienta el insert.
+function readVisibility (formData: FormData): PostVisibility {
+  return formData.get('visibility') === 'unlisted' ? 'unlisted' : 'public'
+}
+
 interface EditorFields {
   draftId: string | null
   title: string
   content: string
   coverImage: string | null
   topicIds: string[]
+  visibility: PostVisibility
 }
 
 function readFields (formData: FormData): EditorFields {
@@ -44,6 +55,7 @@ function readFields (formData: FormData): EditorFields {
     content: String(formData.get('body') ?? '').trim(),
     coverImage: coverImage === '' ? null : coverImage,
     topicIds: formData.getAll('topicIds').map(String).filter((id) => id !== ''),
+    visibility: readVisibility(formData),
   }
 }
 
@@ -116,6 +128,7 @@ export async function saveDraft (
     content: fields.content,
     excerpt: deriveExcerpt(fields.content),
     cover_image: fields.coverImage,
+    visibility: fields.visibility,
   }
 
   let postId = fields.draftId
@@ -188,6 +201,7 @@ export async function publishPost (
       content: fields.content,
       excerpt: deriveExcerpt(fields.content),
       cover_image: fields.coverImage,
+      visibility: fields.visibility,
       slug,
       status: 'published' as const,
       published_at: new Date().toISOString(),

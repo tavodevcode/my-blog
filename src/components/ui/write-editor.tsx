@@ -10,7 +10,7 @@ import { EditorToolbar } from '@/components/ui/editor-toolbar'
 import { MobileEditorToolbar } from '@/components/ui/mobile-editor-toolbar'
 import { TopicTagPicker } from '@/components/ui/topic-tag-picker'
 import { TransitionLink } from '@/components/ui/transition-link'
-import { publishPost, saveDraft, type EditorFormState } from '@/lib/actions/posts'
+import { publishPost, saveDraft, type EditorFormState, type PostVisibility } from '@/lib/actions/posts'
 import { applyCommand, type MarkdownCommand } from '@/lib/editor/markdown-insert'
 import { readingTimeMinutes } from '@/lib/reading-time'
 import type { Topic } from '@/lib/queries/get-topics'
@@ -24,9 +24,10 @@ import type { Topic } from '@/lib/queries/get-topics'
 // En <768px sigue el frame Mobile/Write (P9L6xs): barra X cerrar + Draft
 // saved centrado + Publish 102w, cuerpo 1 columna (título 30, body 16/1.7,
 // dropzone 120h) y M Toolbar fija inferior. La sidebar Story settings es
-// solo-desktop (el frame mobile no la dibuja); sus inputs siguen en el DOM,
-// así que Publish manda visibility=public igualmente. Sin TabBar: pantalla
-// de edición a pantalla completa (route group (editor)).
+// solo-desktop (el frame mobile no la dibuja); sus inputs siguen en el DOM
+// (oculta con max-md:hidden, no desmontada), así que Publish manda la
+// visibility seleccionada igualmente — en mobile queda el default public.
+// Sin TabBar: pantalla de edición a pantalla completa (route group (editor)).
 
 export interface WriteEditorUser {
   name: string
@@ -43,6 +44,7 @@ export interface WriteEditorInitialDraft {
   body: string
   cover: string | null
   topics: Topic[]
+  visibility: PostVisibility
 }
 
 export interface WriteEditorProps {
@@ -104,6 +106,11 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
   const [body, setBody] = useState(initialDraft?.body ?? '')
   const [cover, setCover] = useState<string | null>(initialDraft?.cover ?? null)
   const [selectedTopics, setSelectedTopics] = useState<Topic[]>(initialDraft?.topics ?? [])
+  // Visibility (f40) CONTROLADA por el mismo motivo que título/cuerpo: tras una
+  // form action React 19 resetea los campos no controlados; controlada, la
+  // elección Public/Unlisted sobrevive a Save draft y a los errores. Precarga
+  // la visibilidad del draft al editar (getDraftForEdit la incluye).
+  const [visibility, setVisibility] = useState<PostVisibility>(initialDraft?.visibility ?? 'public')
 
   // Toolbar funcional (f39): la inserción de markdown opera sobre la selección
   // del textarea del cuerpo. Tras setBody, React re-renderiza el textarea
@@ -250,7 +257,8 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
                 type='radio'
                 name='visibility'
                 value='public'
-                defaultChecked
+                checked={visibility === 'public'}
+                onChange={() => setVisibility('public')}
                 className='mt-0.5 h-4 w-4 accent-accent-primary'
               />
               <span className='flex flex-col gap-0.5'>
@@ -260,20 +268,17 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
                 </span>
               </span>
             </label>
-            {/* Unlisted deshabilitado honesto: el esquema solo tiene draft|published */}
-            <label
-              className='flex items-start gap-2.5'
-              title='Unlisted stories are not supported yet'
-            >
+            <label className='flex items-start gap-2.5'>
               <input
                 type='radio'
                 name='visibility'
                 value='unlisted'
-                disabled
-                className='mt-0.5 h-4 w-4 accent-text-muted'
+                checked={visibility === 'unlisted'}
+                onChange={() => setVisibility('unlisted')}
+                className='mt-0.5 h-4 w-4 accent-accent-primary'
               />
               <span className='flex flex-col gap-0.5'>
-                <span className='font-body text-sm text-text-primary'>Unlisted</span>
+                <span className='font-body text-sm font-semibold text-text-primary'>Unlisted</span>
                 <span className='font-caption text-xs text-text-muted'>
                   Only people with the link
                 </span>

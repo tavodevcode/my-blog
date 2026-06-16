@@ -19,19 +19,23 @@ export async function getAuthorStats (
   authorId: string
 ): Promise<AuthorStats> {
   // El embed posts!inner permite filtrar claps por autor del post; el
-  // filtro status published es explícito para que el propio autor logueado
-  // (que sí ve sus drafts por RLS) obtenga los mismos counts públicos.
+  // filtro status published + visibility public (f40) es explícito para que
+  // el propio autor logueado (que sí ve sus drafts por RLS) obtenga los
+  // mismos counts públicos, y para que el stat "stories" coincida con el grid
+  // (getAuthorPosts también excluye unlisted): nada de "5 stories, 4 visibles".
   const [postsResult, clapsResult] = await Promise.all([
     supabase
       .from('posts')
       .select('id', { count: 'exact', head: true })
       .eq('author_id', authorId)
-      .eq('status', 'published'),
+      .eq('status', 'published')
+      .eq('visibility', 'public'),
     supabase
       .from('claps')
-      .select('count, post:posts!inner(author_id, status)')
+      .select('count, post:posts!inner(author_id, status, visibility)')
       .eq('post.author_id', authorId)
-      .eq('post.status', 'published'),
+      .eq('post.status', 'published')
+      .eq('post.visibility', 'public'),
   ])
 
   if (postsResult.error) throw new Error(`getAuthorStats: ${postsResult.error.message}`)

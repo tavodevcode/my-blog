@@ -102,6 +102,7 @@ describe('/write (page)', () => {
       title: 'Borrador reabierto',
       content: 'El texto guardado del borrador.',
       cover_image: null,
+      visibility: 'public',
       topics: [],
     } as DraftForEdit)
 

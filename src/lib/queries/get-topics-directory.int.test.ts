@@ -24,22 +24,25 @@ describe('getTopicsDirectory', () => {
     }
   })
 
-  it('cada topic trae stories = posts published reales (conteo independiente)', async () => {
+  it('cada topic trae stories = posts published y public reales (conteo independiente)', async () => {
     const directory = await getTopicsDirectory(anon)
     const essays = directory.find((topic) => topic.slug === 'essays')
     expect(essays).toBeDefined()
 
+    // El conteo independiente filtra published + visibility public (f40), igual
+    // que la query bajo test: los unlisted no cuentan en el directorio.
     const { count, error } = await anon
       .from('posts')
       .select('id, post_topics!inner(topic_id)', { count: 'exact', head: true })
       .eq('post_topics.topic_id', essays!.id)
       .eq('status', 'published')
+      .eq('visibility', 'public')
     expect(error).toBeNull()
     expect(essays!.stories).toBe(count ?? 0)
     expect(essays!.stories).toBeGreaterThanOrEqual(7)
   })
 
-  it('los drafts no cuentan en stories', async () => {
+  it('los drafts y los unlisted (f40) no cuentan en stories', async () => {
     const directory = await getTopicsDirectory(anon)
     for (const topic of directory) {
       const { count, error } = await anon
@@ -47,6 +50,7 @@ describe('getTopicsDirectory', () => {
         .select('id, post_topics!inner(topic_id)', { count: 'exact', head: true })
         .eq('post_topics.topic_id', topic.id)
         .eq('status', 'published')
+        .eq('visibility', 'public')
       expect(error).toBeNull()
       expect(topic.stories).toBe(count ?? 0)
     }

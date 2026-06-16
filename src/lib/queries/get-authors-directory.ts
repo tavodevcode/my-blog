@@ -4,9 +4,10 @@ import type { TypedSupabaseClient } from '@/lib/supabase/server'
 // stats reales — stories (posts published, embed count patrón searchAuthors)
 // y claps recibidos (mismo criterio que getAuthorStats de la f12, para que
 // la card y el perfil muestren los mismos números). Dos queries en batch y
-// agregación en JS: sin N+1 por autor. El filtro status published es
-// explícito para que un autor logueado (que ve sus drafts por RLS) obtenga
-// los mismos conteos públicos. Orden: stories desc, desempate alfabético
+// agregación en JS: sin N+1 por autor. El filtro status published + visibility
+// public (f40) es explícito para que un autor logueado (que ve sus drafts por
+// RLS) obtenga los mismos conteos públicos y los unlisted no inflen las stats.
+// Orden: stories desc, desempate alfabético
 // por nombre (decisión en progress/explore_authors_directory.md).
 
 export interface DirectoryAuthor {
@@ -28,11 +29,13 @@ export async function getAuthorsDirectory (
     supabase
       .from('profiles')
       .select('id, username, name, avatar_url, bio, posts!posts_author_id_fkey(count)')
-      .eq('posts.status', 'published'),
+      .eq('posts.status', 'published')
+      .eq('posts.visibility', 'public'),
     supabase
       .from('claps')
-      .select('count, post:posts!inner(author_id, status)')
-      .eq('post.status', 'published'),
+      .select('count, post:posts!inner(author_id, status, visibility)')
+      .eq('post.status', 'published')
+      .eq('post.visibility', 'public'),
   ])
 
   if (profilesResult.error) {
