@@ -1,32 +1,88 @@
 'use client'
 
-import { ImagePlus, X } from 'lucide-react'
+import { ImagePlus, Loader2, X } from 'lucide-react'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useDialogFocusTrap } from '@/lib/a11y/use-dialog-focus-trap'
+import {
+  COVER_ACCEPT_ATTR,
+  uploadCover,
+  validateCoverFile,
+} from '@/lib/storage/cover-upload'
+import { createClient } from '@/lib/supabase/client'
 
 // Cover Dropzone del frame Mkyd0 (height 180, surface-card, stroke
 // border-subtle 1.5, icono image-plus 28 + copy Geist 13 muted). En <768px
-// baja a 120h (M Write Body de P9L6xs). No hay backend de upload: activarla
-// abre un selector accesible con las ilustraciones de public/images/
-// (decisión documentada en progress/explore_write_post.md); el copy del
-// diseño se mantiene.
+// baja a 120h (M Write Body de P9L6xs). Feature 42: el drag-and-drop ahora es
+// REAL — arrastrar o "browse" sube el archivo al bucket 'covers' de Supabase
+// Storage (covers/<uid>/…) con el cliente @supabase/ssr del navegador y la RLS
+// del bucket como barrera. La galería de public/images/ se conserva como
+// alternativa ("Choose from library").
 
 export interface CoverImagePickerProps {
   /** Rutas públicas de las ilustraciones disponibles (/images/…). */
   options: string[]
   value: string | null
   onChange: (value: string | null) => void
+  /** id del usuario autenticado: raíz de su carpeta covers/<uid>/ en Storage. */
+  uid: string
 }
 
 function coverLabel (src: string): string {
   return src.split('/').pop() ?? src
 }
 
-export function CoverImagePicker ({ options, value, onChange }: CoverImagePickerProps) {
+export function CoverImagePicker ({ options, value, onChange, uid }: CoverImagePickerProps) {
   const [open, setOpen] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [dragOver, setDragOver] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   // A-004/AA-005: foco inicial + trap de Tab + Escape + retorno de foco.
   const dialogRef = useDialogFocusTrap<HTMLDivElement>({ open, onClose: () => setOpen(false) })
+
+  // Fire-and-forget desde handlers síncronos (onChange del input, onDrop). El
+  // resultado se refleja en el estado (uploading/error/onChange); uploadCover ya
+  // captura sus fallos y devuelve un resultado tipado, así que no hay rejection
+  // que escape. El .catch defensivo evita una promesa flotante.
+  function handleFile (file: File): void {
+    setError(null)
+    const valid = validateCoverFile(file)
+    if (!valid.ok) {
+      setError(valid.error)
+      return
+    }
+    setUploading(true)
+    const supabase = createClient()
+    uploadCover(supabase, uid, file)
+      .then((result) => {
+        setUploading(false)
+        if (!result.ok) {
+          setError(result.error)
+          return
+        }
+        onChange(result.publicUrl)
+      })
+      .catch(() => {
+        setUploading(false)
+        setError('We couldn\'t upload that image right now. Try again in a moment.')
+      })
+  }
+
+  function onInputChange (event: React.ChangeEvent<HTMLInputElement>): void {
+    const file = event.target.files?.[0]
+    // Reset para que elegir el MISMO archivo otra vez vuelva a disparar change.
+    event.target.value = ''
+    if (file !== undefined) handleFile(file)
+  }
+
+  function onDrop (event: React.DragEvent<HTMLDivElement>): void {
+    event.preventDefault()
+    setDragOver(false)
+    if (uploading) return
+    const file = event.dataTransfer.files?.[0]
+    if (file !== undefined) handleFile(file)
+  }
 
   if (value !== null) {
     return (
@@ -45,18 +101,66 @@ export function CoverImagePicker ({ options, value, onChange }: CoverImagePicker
   }
 
   return (
-    <div className='relative'>
+    <div className='relative flex flex-col gap-2'>
+      <input
+        ref={fileInputRef}
+        type='file'
+        accept={COVER_ACCEPT_ATTR}
+        aria-label='Upload a cover image'
+        onChange={onInputChange}
+        className='sr-only'
+      />
+
+      {/* Dropzone: arrastrar un archivo O clic para browse (abre el input). El
+          drag-and-drop es real (f42). La galería queda en el botón inferior. */}
+      <div
+        role='button'
+        tabIndex={0}
+        aria-disabled={uploading}
+        aria-label='Add a cover image — drag and drop or browse'
+        onClick={() => { if (!uploading) fileInputRef.current?.click() }}
+        onKeyDown={(event) => {
+          if ((event.key === 'Enter' || event.key === ' ') && !uploading) {
+            event.preventDefault()
+            fileInputRef.current?.click()
+          }
+        }}
+        onDragOver={(event) => { event.preventDefault(); setDragOver(true) }}
+        onDragLeave={() => setDragOver(false)}
+        onDrop={onDrop}
+        className={`flex h-[180px] w-full flex-col items-center justify-center gap-3 rounded-xl border-[1.5px] bg-surface-card max-md:h-[120px] max-md:gap-2 ${dragOver ? 'border-accent-primary' : 'border-border-subtle'}`}
+      >
+        {uploading
+          ? (
+            <>
+              <Loader2 aria-hidden='true' className='h-7 w-7 animate-spin text-text-muted' />
+              <span className='font-caption text-[13px] text-text-muted'>Uploading…</span>
+            </>
+            )
+          : (
+            <>
+              <ImagePlus aria-hidden='true' className='h-7 w-7 text-text-muted' />
+              <span className='font-caption text-[13px] text-text-muted'>
+                Add a cover image — drag and drop or browse
+              </span>
+            </>
+            )}
+      </div>
+
+      {error !== null && (
+        <p role='alert' className='font-caption text-xs text-accent-primary'>
+          {error}
+        </p>
+      )}
+
       <button
         type='button'
         aria-haspopup='dialog'
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
-        className='flex h-[180px] w-full flex-col items-center justify-center gap-3 rounded-xl border-[1.5px] border-border-subtle bg-surface-card max-md:h-[120px] max-md:gap-2'
+        className='self-start font-caption text-[13px] text-text-muted underline underline-offset-2'
       >
-        <ImagePlus aria-hidden='true' className='h-7 w-7 text-text-muted' />
-        <span className='font-caption text-[13px] text-text-muted'>
-          Add a cover image — drag and drop or browse
-        </span>
+        Choose from library
       </button>
 
       {open && (

@@ -563,7 +563,7 @@
         "RLS del bucket: un usuario no puede escribir en la carpeta de otro (test de integración); lectura pública del cover",
         "next.config remotePatterns configurado; ./init.sh --full verde"
       ],
-      "status": "pending"
+      "status": "done"
     }
   ]
 }

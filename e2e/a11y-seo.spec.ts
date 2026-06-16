@@ -44,7 +44,9 @@ test('el dialog del cover (CoverImagePicker) atrapa el foco con teclado y Escape
   await expect(page).toHaveURL('/')
 
   await page.goto('/write')
-  const trigger = page.getByRole('button', { name: /Add a cover image/ })
+  // f42: la galería de ilustraciones vive tras "Choose from library"; la
+  // dropzone principal ahora sube un archivo propio a Storage.
+  const trigger = page.getByRole('button', { name: 'Choose from library' })
   await trigger.click()
 
   const dialog = page.getByRole('dialog', { name: 'Choose a cover image' })

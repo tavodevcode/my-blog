@@ -61,6 +61,7 @@ export default async function WritePage ({ searchParams }: WritePageProps) {
     <main id='main' tabIndex={-1}>
       <WriteEditor
         user={{ name: profile.name, avatarUrl: profile.avatar_url }}
+        userId={profile.id}
         topics={topics}
         coverOptions={coverOptions}
         initialDraft={initialDraft}

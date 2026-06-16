@@ -28,9 +28,16 @@ function makeTopic (n: number, name: string): Topic {
 const TOPICS = [makeTopic(1, 'Essays'), makeTopic(2, 'Food')]
 const COVERS = ['/images/generated-1.png', '/images/generated-2.png']
 const USER = { name: 'Maya Linde', avatarUrl: '/images/generated-9.png' }
+const USER_ID = '00000000-0000-4000-a000-000000000001'
+
+// La galería del cover picker funciona offline; el cliente @supabase/ssr solo
+// se usa al SUBIR (no en estos flujos) — se mockea por si se importa.
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: vi.fn(() => ({})),
+}))
 
 function renderEditor () {
-  return render(<WriteEditor user={USER} topics={TOPICS} coverOptions={COVERS} />)
+  return render(<WriteEditor user={USER} userId={USER_ID} topics={TOPICS} coverOptions={COVERS} />)
 }
 
 describe('WriteEditor', () => {
@@ -181,7 +188,7 @@ describe('WriteEditor', () => {
     await user.paste('El N47 termina en una rotonda.')
     await user.click(screen.getByRole('button', { name: 'Add tag' }))
     await user.click(screen.getByRole('menuitem', { name: 'Food' }))
-    await user.click(screen.getByRole('button', { name: /Add a cover image/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose from library' }))
     await user.click(screen.getByRole('button', { name: 'Use cover generated-2.png' }))
 
     await user.click(screen.getByRole('button', { name: 'Save draft' }))
@@ -236,6 +243,7 @@ describe('WriteEditor', () => {
     render(
       <WriteEditor
         user={USER}
+        userId={USER_ID}
         topics={TOPICS}
         coverOptions={COVERS}
         initialDraft={{
@@ -269,6 +277,7 @@ describe('WriteEditor', () => {
     render(
       <WriteEditor
         user={USER}
+        userId={USER_ID}
         topics={TOPICS}
         coverOptions={COVERS}
         initialDraft={{

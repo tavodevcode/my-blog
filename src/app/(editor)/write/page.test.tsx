@@ -13,6 +13,11 @@ import WritePage from './page'
 vi.mock('@/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({})),
 }))
+// El cover picker (client) crea un cliente @supabase/ssr del navegador al subir;
+// no se ejerce aquí, pero el import debe resolverse en jsdom.
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: vi.fn(() => ({})),
+}))
 vi.mock('@/lib/queries/get-session-profile', () => ({
   getSessionProfile: vi.fn(),
 }))
@@ -87,9 +92,9 @@ describe('/write (page)', () => {
     expect(screen.getByRole('img', { name: 'Maya Linde' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add tag' })).toBeInTheDocument()
 
-    // El selector de covers ofrece solo las generated-*.png (no la textura).
+    // El selector de covers (galería) ofrece solo las generated-*.png (no textura).
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: /Add a cover image/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose from library' }))
     expect(screen.getAllByRole('button', { name: /^Use cover generated-/ })).toHaveLength(2)
     expect(screen.queryByRole('button', { name: /paper-grain/ })).toBeNull()
   })

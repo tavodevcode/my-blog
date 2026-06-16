@@ -1,29 +1,54 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import { CoverImagePicker } from './cover-image-picker'
+
+// La galería sigue funcionando offline (rutas de public/images). El upload a
+// Storage (browse/drag) usa el cliente @supabase/ssr; se mockea para no tocar
+// la red en unit (la RLS real se cubre en cover-storage.int.test.ts y el flujo
+// completo en e2e/cover-upload.spec.ts). El test del rechazo por tipo no llega
+// a invocarlo: la validación pura corta antes.
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: vi.fn(() => ({})),
+}))
 
 const OPTIONS = [
   '/images/generated-1.png',
   '/images/generated-2.png',
   '/images/generated-3.png',
 ]
+const UID = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'
+
+function renderPicker (props: Partial<React.ComponentProps<typeof CoverImagePicker>> = {}) {
+  return render(
+    <CoverImagePicker options={OPTIONS} value={null} onChange={vi.fn()} uid={UID} {...props} />
+  )
+}
 
 describe('CoverImagePicker', () => {
-  it('sin cover muestra la dropzone con el copy del diseño y sin dialog', () => {
-    render(<CoverImagePicker options={OPTIONS} value={null} onChange={vi.fn()} />)
+  it('sin cover muestra la dropzone con el copy del diseño y la galería cerrada', () => {
+    renderPicker()
     expect(
       screen.getByRole('button', { name: /Add a cover image — drag and drop or browse/ })
-    ).toHaveAttribute('aria-expanded', 'false')
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Choose from library' }))
+      .toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('al activar la dropzone abre el selector con una opción por ilustración', async () => {
-    const user = userEvent.setup()
-    render(<CoverImagePicker options={OPTIONS} value={null} onChange={vi.fn()} />)
+  it('expone un input file que acepta solo png/jpeg/webp (browse)', () => {
+    renderPicker()
+    const input = screen.getByLabelText('Upload a cover image')
+    expect(input).toHaveAttribute('type', 'file')
+    expect(input).toHaveAttribute('accept', 'image/png,image/jpeg,image/webp')
+  })
 
-    await user.click(screen.getByRole('button', { name: /Add a cover image/ }))
+  it('"Choose from library" abre el selector con una opción por ilustración', async () => {
+    const user = userEvent.setup()
+    renderPicker()
+
+    await user.click(screen.getByRole('button', { name: 'Choose from library' }))
 
     const dialog = screen.getByRole('dialog', { name: 'Choose a cover image' })
     expect(within(dialog).getAllByRole('button', { name: /^Use cover/ })).toHaveLength(3)
@@ -32,19 +57,47 @@ describe('CoverImagePicker', () => {
   it('elegir una ilustración llama a onChange con su ruta y cierra el selector', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<CoverImagePicker options={OPTIONS} value={null} onChange={onChange} />)
+    renderPicker({ onChange })
 
-    await user.click(screen.getByRole('button', { name: /Add a cover image/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose from library' }))
     await user.click(screen.getByRole('button', { name: 'Use cover generated-2.png' }))
 
     expect(onChange).toHaveBeenCalledWith('/images/generated-2.png')
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('arrastrar un archivo no soportado (gif) muestra error y no llama a onChange', async () => {
+    const onChange = vi.fn()
+    renderPicker({ onChange })
+
+    // Drag-and-drop salta el filtro accept del input (a diferencia de browse):
+    // la validación pura es la red de seguridad. Se ejerce vía un drop event.
+    const dropzone = screen.getByRole('button', {
+      name: /Add a cover image — drag and drop or browse/,
+    })
+    const file = new File(['x'], 'animation.gif', { type: 'image/gif' })
+    fireEvent.drop(dropzone, { dataTransfer: { files: [file] } })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/PNG, JPEG or WebP/)
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('soltar la dropzone alterna el resaltado de drag-over (border-accent-primary)', () => {
+    renderPicker()
+    const dropzone = screen.getByRole('button', {
+      name: /Add a cover image — drag and drop or browse/,
+    })
+    expect(dropzone).toHaveClass('border-border-subtle')
+    fireEvent.dragOver(dropzone)
+    expect(dropzone).toHaveClass('border-accent-primary')
+    fireEvent.dragLeave(dropzone)
+    expect(dropzone).toHaveClass('border-border-subtle')
+  })
+
   it('con cover elegida muestra la imagen y permite quitarla', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()
-    render(<CoverImagePicker options={OPTIONS} value='/images/generated-1.png' onChange={onChange} />)
+    renderPicker({ value: '/images/generated-1.png', onChange })
 
     const cover = screen.getByRole('img', { name: 'Cover image' })
     expect(cover).toHaveAttribute('src', expect.stringContaining('generated-1.png'))
@@ -55,27 +108,26 @@ describe('CoverImagePicker', () => {
   })
 
   it('la dropzone mide 180h en desktop y baja a 120h en mobile (P9L6xs)', () => {
-    render(<CoverImagePicker options={OPTIONS} value={null} onChange={vi.fn()} />)
+    renderPicker()
     expect(screen.getByRole('button', { name: /Add a cover image/ }))
       .toHaveClass('h-[180px]', 'max-md:h-[120px]')
   })
 
-  it('el dialog es modal (aria-modal) y al abrir mueve el foco a su primer control (A-004/AA-005)', async () => {
+  it('el dialog de galería es modal (aria-modal) y mueve el foco a su primer control (A-004/AA-005)', async () => {
     const user = userEvent.setup()
-    render(<CoverImagePicker options={OPTIONS} value={null} onChange={vi.fn()} />)
+    renderPicker()
 
-    await user.click(screen.getByRole('button', { name: /Add a cover image/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose from library' }))
     const dialog = screen.getByRole('dialog', { name: 'Choose a cover image' })
     expect(dialog).toHaveAttribute('aria-modal', 'true')
-    // Foco inicial en el primer control del diálogo.
     expect(within(dialog).getByRole('button', { name: 'Use cover generated-1.png' })).toHaveFocus()
   })
 
   it('Tab cicla dentro del dialog (focus trap): desde el último vuelve al primero', async () => {
     const user = userEvent.setup()
-    render(<CoverImagePicker options={OPTIONS} value={null} onChange={vi.fn()} />)
+    renderPicker()
 
-    await user.click(screen.getByRole('button', { name: /Add a cover image/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose from library' }))
     const dialog = screen.getByRole('dialog', { name: 'Choose a cover image' })
     const first = within(dialog).getByRole('button', { name: 'Use cover generated-1.png' })
     const last = within(dialog).getByRole('button', { name: 'Use cover generated-3.png' })
@@ -90,9 +142,9 @@ describe('CoverImagePicker', () => {
 
   it('Escape cierra el dialog y devuelve el foco al disparador', async () => {
     const user = userEvent.setup()
-    render(<CoverImagePicker options={OPTIONS} value={null} onChange={vi.fn()} />)
+    renderPicker()
 
-    const trigger = screen.getByRole('button', { name: /Add a cover image/ })
+    const trigger = screen.getByRole('button', { name: 'Choose from library' })
     await user.click(trigger)
     expect(screen.getByRole('dialog')).toBeInTheDocument()
 

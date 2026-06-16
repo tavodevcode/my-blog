@@ -51,6 +51,8 @@ export interface WriteEditorProps {
   user: WriteEditorUser
   topics: Topic[]
   coverOptions: string[]
+  /** id del autor: raíz de su carpeta covers/<uid>/ en Storage (f42). */
+  userId: string
   initialDraft?: WriteEditorInitialDraft
 }
 
@@ -95,7 +97,7 @@ function SettingsLabel ({ children }: { children: React.ReactNode }) {
   )
 }
 
-export function WriteEditor ({ user, topics, coverOptions, initialDraft }: WriteEditorProps) {
+export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft }: WriteEditorProps) {
   const [saveState, saveAction, savePending] = useActionState(saveDraft, INITIAL_STATE)
   const [publishState, publishAction, publishPending] = useActionState(publishPost, INITIAL_STATE)
 
@@ -235,7 +237,7 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
             className='w-full resize-none bg-transparent font-body text-[17px] leading-[1.7] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-base'
           />
 
-          <CoverImagePicker options={coverOptions} value={cover} onChange={setCover} />
+          <CoverImagePicker options={coverOptions} value={cover} onChange={setCover} uid={userId} />
         </div>
 
         {/* ── Settings Sidebar: surface-card + grain, radius-xl, sombra.

@@ -49,8 +49,9 @@ test('signin → /write → draft → topic → cover → publish → visible en
   await page.getByRole('menuitem', { name: 'Craft' }).click()
   await expect(page.getByRole('button', { name: 'Remove tag Craft' })).toBeVisible()
 
-  // ── Cover desde las ilustraciones de public/images ──
-  await page.getByRole('button', { name: /Add a cover image/ }).click()
+  // ── Cover desde las ilustraciones de public/images (galería, f42: ahora tras
+  // "Choose from library"; la dropzone principal sube un archivo propio) ──
+  await page.getByRole('button', { name: 'Choose from library' }).click()
   await page.getByRole('button', { name: /^Use cover generated-/ }).first().click()
   await expect(page.getByRole('img', { name: 'Cover image' })).toBeVisible()
 
