@@ -564,6 +564,19 @@
         "next.config remotePatterns configurado; ./init.sh --full verde"
       ],
       "status": "done"
+    },
+    {
+      "id": 43,
+      "name": "fix_cover_local_ip_optimizer",
+      "title": "Fix: next/image bloquea el cover de Supabase Storage local (dangerouslyAllowLocalIP)",
+      "description": "Al subir un cover a Supabase Storage local y renderizarlo, next/image devuelve 400 '\"url\" parameter is not allowed' para http://127.0.0.1:54321/storage/v1/object/public/covers/... El remotePattern de la f42 es correcto (el matcher interno de Next devuelve true), pero Next 16 BLOQUEA IPs locales/privadas en el optimizador por anti-SSRF (images.dangerouslyAllowLocalIP=false por defecto) aunque coincidan con un remotePattern. Verificado empíricamente: con dangerouslyAllowLocalIP:true el error cambia a 'upstream response is invalid' (la URL ya se acepta). Fix: en next.config.ts activar images.dangerouslyAllowLocalIP SOLO cuando el host de Storage es local (127.0.0.1/localhost) o el entorno NO es producción — en producción el host es *.supabase.co (IP pública) y el flag debe quedar false (es un vector SSRF). Comentar la justificación. Además, el e2e de la f42 (cover-upload.spec.ts) no detectó el fallo porque solo comprobaba la presencia del <img>, no que el optimizador devuelva 200: reforzarlo para que falle si el cover no carga de verdad (status 200 del /_next/image o naturalWidth>0).",
+      "acceptance": [
+        "Tras subir un cover en local, /post/[slug] renderiza la imagen sin 400 (el /_next/image del cover devuelve 200)",
+        "dangerouslyAllowLocalIP se activa SOLO en local/no-producción (host de Storage local); en producción queda false (sin riesgo SSRF), documentado en el comentario",
+        "e2e/cover-upload.spec.ts reforzado: falla si el cover no carga de verdad (asserción de 200 del optimizador / naturalWidth>0), no solo presencia del elemento",
+        "Cero hex fuera de globals.css; ./init.sh verde; build de producción OK; e2e del cover verde"
+      ],
+      "status": "done"
     }
   ]
 }

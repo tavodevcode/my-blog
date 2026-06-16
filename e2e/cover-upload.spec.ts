@@ -61,6 +61,22 @@ test('subir un cover propio a Storage → cover en el editor → publish → cov
   await page.getByRole('menuitem', { name: 'Craft' }).click()
   await expect(page.getByRole('button', { name: 'Remove tag Craft' })).toBeVisible()
 
+  // ── Feature 43: el cover debe CARGAR de verdad, no solo estar en el DOM.
+  // Antes (con dangerouslyAllowLocalIP=false) next/image devolvía 400 '"url"
+  // parameter is not allowed' para el host local de Storage (anti-SSRF de Next
+  // 16), así que el <img> quedaba roto pero presente — por eso el e2e de la f42
+  // no lo detectó. Escuchamos la respuesta del optimizador (/_next/image?url=…)
+  // del objeto subido en este run DURANTE la navegación a /post/[slug] y
+  // exigimos que sea 200. Lo enganchamos ANTES del Publish (que navega) para no
+  // perder la respuesta; el path único del objeto descarta covers de otras runs
+  // en los "related posts". ──
+  const encodedObjectPath = encodeURIComponent(objectPath ?? '__none__')
+  const coverOptimizerResponse = page.waitForResponse(
+    res => res.url().includes('/_next/image') &&
+      decodeURIComponent(res.url()).includes(objectPath ?? '__none__'),
+    { timeout: 15000 }
+  )
+
   // ── Publish → /post/[slug] ──
   await page.getByRole('button', { name: 'Publish' }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-storage-cover-${runId}$`))
@@ -70,9 +86,14 @@ test('subir un cover propio a Storage → cover en el editor → publish → cov
   // run. El hero es decorativo (alt=''), así que se localiza por el path EXACTO
   // del objeto (carpeta del autor + nombre único), inmune a covers de otras runs
   // que aparezcan en los "related posts". ──
-  const encodedPath = encodeURIComponent(objectPath ?? '__none__')
-  const articleCover = page.locator(`img[src*="${encodedPath}"]`).first()
+  const articleCover = page.locator(`img[src*="${encodedObjectPath}"]`).first()
   await expect(articleCover).toBeVisible()
+  expect(await articleCover.getAttribute('src')).toContain('/_next/image')
+
+  // El optimizador aceptó la URL local de Storage y devolvió la imagen (200).
+  // Con el bug de la f42 esto sería 400 y el test fallaría aquí.
+  const optimizerResponse = await coverOptimizerResponse
+  expect(optimizerResponse.status()).toBe(200)
 })
 
 test('arrastrar un archivo no soportado (gif) muestra error y no sube nada', async ({ page, isMobile }) => {
