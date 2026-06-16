@@ -524,7 +524,7 @@
         "Dependencia nueva pequeña y vetada, justificada en progress/current.md; cero hex fuera de globals.css",
         "Unit del helper de inserción + E2E del flujo de formato; ./init.sh --full verde"
       ],
-      "status": "in_progress"
+      "status": "done"
     },
     {
       "id": 40,
