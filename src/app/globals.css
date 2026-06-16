@@ -478,3 +478,40 @@ main:focus-visible {
   outline: none;
   box-shadow: none;
 }
+
+/*
+ * Inputs de TEXTO y textareas (f38): el foco se indica SOLO con el caret
+ * (patrón Medium/Notion), no con anillo. El anillo global :focus-visible (f28)
+ * pinta un recuadro rectangular grueso text-primary sobre estos controles, que
+ * se ve especialmente feo en los textareas borderless del editor /write (título
+ * y cuerpo, `outline-none` por diseño) y en inputs de texto sueltos
+ * (tags, resend/profile forms). En un campo de texto el caret parpadeante ya es
+ * afordancia de foco suficiente, así que aquí suprimimos outline + box-shadow.
+ *
+ * El selector apunta SOLO a textarea y a los <input> de tipo texto (incluido el
+ * <input> sin atributo type, que por defecto es text). Va DESPUÉS del bloque
+ * global y del bloque .crayon-field para ganar por orden de cascada.
+ *
+ * NO afecta a los campos crayon (auth/settings/search/newsletter, f35): su
+ * anillo de píldora se pinta en el CONTENEDOR `.crayon-field:has(input:focus-visible)`,
+ * que es un <div>, no el <input> → esta regla no lo toca y el anillo sigue intacto.
+ *
+ * NO afecta a radio/checkbox/file/range/color ni a submit/reset/button: esos
+ * controles NO tienen caret y conservan su anillo de teclado por a11y (p. ej. los
+ * radios Visibility Public/Unlisted de /write, que DEBEN seguir mostrando foco).
+ * Botones y links mantienen el :focus-visible global.
+ */
+textarea:focus-visible,
+input:is(
+  [type='text'],
+  [type='email'],
+  [type='password'],
+  [type='search'],
+  [type='url'],
+  [type='tel'],
+  [type='number']
+):focus-visible,
+input:not([type]):focus-visible {
+  outline: none;
+  box-shadow: none;
+}

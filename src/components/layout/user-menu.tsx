@@ -7,10 +7,10 @@ import { signOut } from '@/lib/actions/auth'
 
 // Avatar del Top Nav con sesión (componente wcsxw): en reposo es
 // visualmente idéntico al diseño (avatar 36 con stroke crayon), pero es un
-// botón con un menú accesible mínimo — Settings (entrada a la f19, decisión
-// 8 de su explore) + "Sign out" que dispara la Server Action. Extensión
-// documentada en el explore de la f8: el diseño no trae menú y los
-// acceptance exigen signout y llegar a /settings.
+// botón con un menú accesible que da acceso a las rutas protegidas — Dashboard
+// (f18), Your Library (f17), Settings (f19) y "Sign out" que dispara la Server
+// Action. Extensión documentada en el explore de la f8: el diseño no trae menú,
+// pero el dashboard y la library en desktop solo se alcanzan desde aquí (f37).
 
 export interface UserMenuProps {
   name: string
@@ -75,6 +75,22 @@ export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
           aria-label='Account'
           className='absolute right-0 top-[calc(100%+8px)] z-10 min-w-36 rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-crayon'
         >
+          <TransitionLink
+            href='/dashboard'
+            role='menuitem'
+            onClick={() => setOpen(false)}
+            className='block w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
+          >
+            Dashboard
+          </TransitionLink>
+          <TransitionLink
+            href='/library'
+            role='menuitem'
+            onClick={() => setOpen(false)}
+            className='block w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
+          >
+            Your Library
+          </TransitionLink>
           <TransitionLink
             href='/settings'
             role='menuitem'

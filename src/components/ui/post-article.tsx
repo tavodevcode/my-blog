@@ -5,6 +5,7 @@ import { BackButton } from '@/components/ui/back-button'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { Button } from '@/components/ui/button'
 import { ClapButton } from '@/components/ui/clap-button'
+import { MarkdownContent } from '@/components/ui/markdown-content'
 import { TagPill } from '@/components/ui/tag-pill'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { formatPostDate } from '@/lib/format-date'
@@ -65,12 +66,6 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
   const meta = post.published_at === null
     ? reading
     : `${formatPostDate(post.published_at, { withYear: true })} · ${reading}`
-  // El content del seed es texto plano con párrafos separados por línea en
-  // blanco (sin markdown): split directo, nada de parser.
-  const paragraphs = post.content
-    .split(/\n\n+/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean)
 
   return (
     <article className='flex flex-col items-center gap-10 pb-14 pt-14 max-md:gap-[18px] max-md:pb-8 max-md:pt-3'>
@@ -203,14 +198,14 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
         )}
       </div>
 
-      {/* Article Body f4XhV */}
-      <div className='flex w-[720px] flex-col gap-7 max-md:w-full max-md:gap-5 max-md:px-4'>
-        {paragraphs.map((paragraph) => (
-          <p key={paragraph} className='font-body text-[17px] leading-[1.7] text-text-secondary max-md:text-base'>
-            {paragraph}
-          </p>
-        ))}
-      </div>
+      {/* Article Body f4XhV. El cuerpo se renderiza como markdown SEGURO
+          (f39): el editor /write guarda markdown y el seed es texto plano, que
+          markdown degrada a párrafos. Un <script> en el content NO se ejecuta
+          (react-markdown sin rehype-raw). */}
+      <MarkdownContent
+        content={post.content}
+        className='w-[720px] max-md:w-full max-md:px-4'
+      />
 
       {/* Article Foot M364A6 */}
       <footer className='flex w-[720px] flex-col gap-8 pt-2 max-md:w-full max-md:gap-5 max-md:px-4'>

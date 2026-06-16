@@ -44,6 +44,40 @@ test('signup -> signout -> signin: el nav refleja la sesión en cada paso', asyn
   await expect(accountMenu).toBeVisible()
 })
 
+// f37: el dashboard y la library en desktop solo se alcanzan desde el menú del
+// avatar (no hay link en el chrome ni TabBar). Con sesión, el menú navega a
+// ambas rutas protegidas SIN escribir la URL.
+test('el menú del avatar navega a Dashboard y Your Library sin escribir la URL', async ({ page, isMobile }) => {
+  // El menú es el mismo componente en ambos chromes; el avatar mobile vive en
+  // el MobileNav (f21), cubierto por su propia suite. Aquí usamos el TopNav.
+  test.skip(isMobile, 'avatar del TopNav desktop; el MobileNav lo cubre su suite')
+
+  const email = `e2e+menu-${Date.now()}@test.local`
+
+  await page.goto('/signup')
+  await page.getByLabel('Name', { exact: true }).fill('E2E Menu')
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page).toHaveURL('/')
+
+  const accountMenu = page.getByRole('button', { name: 'Account menu for E2E Menu' })
+
+  // ── Dashboard desde el menú del avatar ──
+  await accountMenu.click()
+  await page.getByRole('menuitem', { name: 'Dashboard' }).click()
+  await expect(page).toHaveURL('/dashboard')
+  await expect(page.getByRole('heading', { level: 1, name: 'Your stories' })).toBeVisible()
+  // El menú se cierra al navegar.
+  await expect(page.getByRole('menu', { name: 'Account' })).toHaveCount(0)
+
+  // ── Your Library desde el menú del avatar ──
+  await accountMenu.click()
+  await page.getByRole('menuitem', { name: 'Your Library' }).click()
+  await expect(page).toHaveURL('/library')
+  await expect(page.getByRole('heading', { level: 1, name: 'Your library' })).toBeVisible()
+})
+
 // Corre en AMBOS projects: /signin es responsive desde la f21 (ksJo2) y el
 // test solo toca elementos de la propia pantalla.
 test('credenciales malas muestran el error inline sin romper la pantalla', async ({ page }) => {

@@ -2,7 +2,7 @@
 
 import { Calendar, Check, X } from 'lucide-react'
 import Image from 'next/image'
-import { useActionState, useState } from 'react'
+import { useActionState, useLayoutEffect, useRef, useState } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { CoverImagePicker } from '@/components/ui/cover-image-picker'
@@ -11,6 +11,7 @@ import { MobileEditorToolbar } from '@/components/ui/mobile-editor-toolbar'
 import { TopicTagPicker } from '@/components/ui/topic-tag-picker'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { publishPost, saveDraft, type EditorFormState } from '@/lib/actions/posts'
+import { applyCommand, type MarkdownCommand } from '@/lib/editor/markdown-insert'
 import { readingTimeMinutes } from '@/lib/reading-time'
 import type { Topic } from '@/lib/queries/get-topics'
 
@@ -104,6 +105,31 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
   const [cover, setCover] = useState<string | null>(initialDraft?.cover ?? null)
   const [selectedTopics, setSelectedTopics] = useState<Topic[]>(initialDraft?.topics ?? [])
 
+  // Toolbar funcional (f39): la inserción de markdown opera sobre la selección
+  // del textarea del cuerpo. Tras setBody, React re-renderiza el textarea
+  // controlado y pierde la selección; se restaura en un layout effect a partir
+  // de la selección que el helper devuelve (guardada en pendingSelectionRef).
+  const bodyRef = useRef<HTMLTextAreaElement>(null)
+  const pendingSelectionRef = useRef<{ start: number, end: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const pending = pendingSelectionRef.current
+    const textarea = bodyRef.current
+    if (pending === null || textarea === null) return
+    pendingSelectionRef.current = null
+    textarea.focus()
+    textarea.setSelectionRange(pending.start, pending.end)
+  }, [body])
+
+  function handleCommand (command: MarkdownCommand): void {
+    const textarea = bodyRef.current
+    if (textarea === null) return
+    const { value, selectionStart, selectionEnd } = textarea
+    const result = applyCommand(command, value, selectionStart, selectionEnd)
+    pendingSelectionRef.current = { start: result.selectionStart, end: result.selectionEnd }
+    setBody(result.value)
+  }
+
   const pending = savePending || publishPending
   const error = publishState.error ?? saveState.error
   const wordCount = body.trim() === '' ? 0 : body.trim().split(/\s+/).length
@@ -160,7 +186,7 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
           espacio inferior para la M Toolbar fija ── */}
       <div className='flex flex-1 justify-center gap-14 pb-16 pl-[120px] pr-20 pt-12 max-md:p-5 max-md:pb-28'>
         <div className='flex w-[760px] flex-col gap-8 max-md:w-full max-md:gap-[18px]'>
-          <EditorToolbar className='max-md:hidden' />
+          <EditorToolbar onCommand={handleCommand} className='max-md:hidden' />
 
           {error !== null && (
             <p
@@ -182,6 +208,7 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
           />
 
           <textarea
+            ref={bodyRef}
             name='body'
             aria-label='Story'
             placeholder='Tell your story…'
@@ -282,7 +309,7 @@ export function WriteEditor ({ user, topics, coverOptions, initialDraft }: Write
         </aside>
       </div>
 
-      <MobileEditorToolbar />
+      <MobileEditorToolbar onCommand={handleCommand} />
     </form>
   )
 }

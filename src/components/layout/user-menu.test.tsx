@@ -31,7 +31,7 @@ describe('UserMenu', () => {
     expect(screen.getByRole('img', { name: USER.name })).toHaveAttribute('width', '30')
   })
 
-  it('al abrirlo expone un menú con Settings (link a /settings) y Sign out', async () => {
+  it('al abrirlo expone Dashboard, Your Library, Settings y Sign out en ese orden', async () => {
     const user = userEvent.setup()
     render(<UserMenu {...USER} />)
 
@@ -41,12 +41,40 @@ describe('UserMenu', () => {
       .toHaveAttribute('aria-expanded', 'true')
     const menu = screen.getByRole('menu', { name: 'Account' })
     const items = screen.getAllByRole('menuitem')
-    expect(items).toHaveLength(2)
-    expect(items[0]).toHaveTextContent('Settings')
-    expect(items[0]).toHaveAttribute('href', '/settings')
-    expect(items[1]).toHaveTextContent('Sign out')
-    expect(menu).toContainElement(items[0])
-    expect(menu).toContainElement(items[1])
+    expect(items).toHaveLength(4)
+
+    expect(items[0]).toHaveTextContent('Dashboard')
+    expect(items[0]).toHaveAttribute('href', '/dashboard')
+    expect(items[1]).toHaveTextContent('Your Library')
+    expect(items[1]).toHaveAttribute('href', '/library')
+    expect(items[2]).toHaveTextContent('Settings')
+    expect(items[2]).toHaveAttribute('href', '/settings')
+    expect(items[3]).toHaveTextContent('Sign out')
+    expect(items[3]).toHaveAttribute('type', 'submit')
+
+    for (const item of items) expect(menu).toContainElement(item)
+  })
+
+  it('clicar Dashboard cierra el menú', async () => {
+    const user = userEvent.setup()
+    render(<UserMenu {...USER} />)
+
+    await user.click(screen.getByRole('button', { name: `Account menu for ${USER.name}` }))
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('menuitem', { name: 'Dashboard' }))
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('clicar Your Library cierra el menú', async () => {
+    const user = userEvent.setup()
+    render(<UserMenu {...USER} />)
+
+    await user.click(screen.getByRole('button', { name: `Account menu for ${USER.name}` }))
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('menuitem', { name: 'Your Library' }))
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 
   it('Escape cierra el menú', async () => {

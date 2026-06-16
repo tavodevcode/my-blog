@@ -129,13 +129,27 @@ describe('PostArticle', () => {
     }
   })
 
-  it('parte el content plano en párrafos Inter 17/1.7 por línea en blanco', () => {
+  it('renderiza el content plano del seed como párrafos markdown Inter 17/1.7 (f39)', () => {
+    // El cuerpo se renderiza con MarkdownContent: el texto plano del seed
+    // (bloques separados por línea en blanco) degrada a <p> con la misma
+    // tipografía del Article Body de b7LwnQ.
     renderArticle()
     for (const paragraph of PARAGRAPHS) {
-      expect(screen.getByText(paragraph)).toHaveClass(
-        'font-body', 'text-[17px]', 'leading-[1.7]'
-      )
+      const node = screen.getByText(paragraph)
+      expect(node.tagName).toBe('P')
+      expect(node).toHaveClass('font-body', 'text-[17px]', 'leading-[1.7]')
     }
+  })
+
+  it('renderiza el formato markdown del cuerpo de forma segura (f39)', () => {
+    const { container } = renderArticle({
+      content: 'Texto con **negrita**.\n\n> Una cita.\n\n- punto\n\n<script>window.x=1</script>',
+    })
+    expect(screen.getByText('negrita').tagName).toBe('STRONG')
+    expect(container.querySelector('blockquote')).toHaveTextContent('Una cita.')
+    expect(container.querySelector('ul li')).toHaveTextContent('punto')
+    // Un <script> en el content no produce un nodo script ejecutable.
+    expect(container.querySelector('script')).toBeNull()
   })
 
   it('las pills del header y del foot enlazan a su topic (/topic/[slug], f13)', () => {

@@ -29,4 +29,44 @@ describe('deriveExcerpt', () => {
     expect(deriveExcerpt('')).toBeNull()
     expect(deriveExcerpt('   \n\n  ')).toBeNull()
   })
+
+  // f39: el cuerpo es markdown; el excerpt es texto plano (cards, <meta>).
+  it('quita negrita, cursiva y código inline dejando solo el texto', () => {
+    expect(deriveExcerpt('Un texto con **negrita**, *cursiva* y `código`.'))
+      .toBe('Un texto con negrita, cursiva y código.')
+  })
+
+  it('quita negrita/cursiva con guiones bajos (__x__ y _x_)', () => {
+    expect(deriveExcerpt('Texto __fuerte__ y _suave_.')).toBe('Texto fuerte y suave.')
+  })
+
+  it('convierte un link [txt](url) en su texto visible', () => {
+    expect(deriveExcerpt('Visita [gusblog](https://example.com) hoy.'))
+      .toBe('Visita gusblog hoy.')
+  })
+
+  it('quita una imagen ![alt](url) dejando el alt', () => {
+    expect(deriveExcerpt('![un faro](https://example.com/faro.png) en la costa.'))
+      .toBe('un faro en la costa.')
+  })
+
+  it('quita el marcador de encabezado del primer párrafo', () => {
+    expect(deriveExcerpt('## Mi gran título\n\nEl cuerpo.')).toBe('Mi gran título')
+  })
+
+  it('quita el marcador de cita del primer párrafo', () => {
+    expect(deriveExcerpt('> Una cita memorable.')).toBe('Una cita memorable.')
+  })
+
+  it('quita el marcador de lista (viñeta o numerada) del primer párrafo', () => {
+    expect(deriveExcerpt('- primer punto')).toBe('primer punto')
+    expect(deriveExcerpt('1. primer paso')).toBe('primer paso')
+  })
+
+  it('salta un párrafo que queda vacío tras limpiar markdown', () => {
+    // El primer "párrafo" es solo una imagen sin alt → vacío tras limpiar:
+    // se descarta y se usa el siguiente bloque con texto real.
+    expect(deriveExcerpt('![](https://example.com/x.png)\n\nEl contenido real.'))
+      .toBe('El contenido real.')
+  })
 })

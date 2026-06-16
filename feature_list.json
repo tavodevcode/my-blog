@@ -485,6 +485,85 @@
         "Cero hex fuera de globals.css; light mode sin cambios; ./init.sh verde"
       ],
       "status": "done"
+    },
+    {
+      "id": 37,
+      "name": "writer_menu_entries",
+      "title": "Fix: el dashboard (y Your Library en desktop) no son accesibles desde la UI",
+      "description": "La ruta protegida /dashboard no tiene ningún enlace en la UI: el UserMenu (dropdown del avatar en TopNav y MobileNav, src/components/layout/user-menu.tsx) solo ofrece Settings y Sign out, así que el dashboard solo se alcanza escribiendo la URL. /library tiene el mismo problema en desktop (en mobile está en el TabBar, pero el dashboard no está en el TabBar). El UserMenu ya es una extensión fuera del diseño Pencil (no hay frame de dropdown). Fix: añadir entradas Dashboard y Your Library al UserMenu, sobre Settings, con TransitionLink y role=menuitem, manteniendo el cierre del menú al click, accesibilidad (role=menu/menuitem, foco) y estilo existente. Orden sugerido: Dashboard, Your Library, Settings, Sign out. Aplica a desktop (avatar TopNav) y mobile (avatar MobileNav, mismo componente).",
+      "acceptance": [
+        "El UserMenu incluye enlaces a /dashboard (Dashboard) y /library (Your Library) además de Settings y Sign out, en desktop y mobile",
+        "Cada entrada usa TransitionLink, role=menuitem y cierra el menú al hacer click; accesibilidad del menú intacta (axe/teclado)",
+        "Desde el nav con sesión se llega a /dashboard y a /library sin escribir la URL",
+        "Tests RTL del UserMenu actualizados (rinde las 4 entradas con sus href); cero hex fuera de globals.css; ./init.sh verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 38,
+      "name": "remove_text_input_focus_ring",
+      "title": "Fix: el anillo global :focus-visible se ve feo en inputs/textarea de texto",
+      "description": "Los <input> de texto y <textarea> que NO son campos crayon (título y cuerpo del editor /write, el input de tags, profile/resend forms, etc.) reciben el anillo global :focus-visible de la feature 28 (outline 2px text-primary + box-shadow + radius-md), que se ve como un recuadro negro grueso — especialmente feo en los textareas borderless del editor (cuyo diseño es outline-none). Decisión del usuario: en los inputs de TEXTO el foco se indica solo con el caret (patrón Medium/Notion). Fix en globals.css: suprimir el anillo (outline:none; box-shadow:none) en :focus-visible SOLO para textarea y los <input> de tipo texto (text, email, password, search, url, tel, number y sin type), SIN afectar radio/checkbox/file/range/submit/button (esos conservan el anillo por a11y, no tienen caret). Los campos crayon (auth/settings/search/newsletter) MANTIENEN su anillo de píldora en el contenedor (.crayon-field de la f35, que va en el div, no en el input → no se ve afectado). Botones y links conservan el :focus-visible global.",
+      "acceptance": [
+        "Al enfocar un input de texto o textarea que no es campo crayon (editor de título/cuerpo, tags, etc.) NO aparece el recuadro/anillo; el foco se ve por el caret",
+        "Los campos crayon (auth/settings/search/newsletter) siguen mostrando su anillo de píldora limpio (f35)",
+        "Radios y checkboxes (p. ej. Visibility Public/Unlisted en /write), botones y links CONSERVAN su anillo :focus-visible (a11y de teclado intacta)",
+        "Cero hex fuera de globals.css; sin regresiones; ./init.sh verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 39,
+      "name": "editor_rich_text_markdown",
+      "title": "Editor: barra de formato funcional (markdown) + render del artículo",
+      "description": "Hacer funcional la barra de formato del editor /write (hoy decorativa, aria-hidden). Cada botón inserta/envuelve markdown en la selección del textarea del cuerpo: Bold **, Italic *, Quote '> ', List '- ', Link [sel](url), Image ![alt](url), Code inline ` y el botón <> = bloque ```. Helper de inserción con selección/caret en src/lib/editor/ (test unit). El contenido se sigue guardando en la columna content (text), ahora como markdown. El artículo (post-article.tsx) deja de hacer split por \\n\\n y renderiza markdown de forma SEGURA (sin dangerouslySetInnerHTML crudo) con un parser vetado (recomendado react-markdown + remark-gfm, o marked+sanitizador), mapeando p/h/blockquote/ul/li/a/code/pre/img a la tipografía del diseño (Playfair/Inter, tokens). Los posts del seed (texto plano) deben seguir renderizándose bien. deriveExcerpt limpia la sintaxis markdown. Underline: o se soporta <u> sanitizado o se ajusta el botón (decisión documentada). Dependencia nueva justificada en progress/current.md.",
+      "acceptance": [
+        "Los botones de la toolbar aplican formato markdown real sobre la selección del cuerpo (negrita, cursiva, cita, lista, link, imagen, código); ya no son aria-hidden",
+        "Un post con negrita/cursiva/cita/lista/link/código se publica y el artículo lo renderiza con la tipografía del diseño, de forma segura (un <script> en el contenido NO ejecuta)",
+        "Los posts del seed (texto plano) siguen renderizándose correctamente; el excerpt sale en texto plano sin sintaxis markdown",
+        "Dependencia nueva pequeña y vetada, justificada en progress/current.md; cero hex fuera de globals.css",
+        "Unit del helper de inserción + E2E del flujo de formato; ./init.sh --full verde"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": 40,
+      "name": "post_visibility_unlisted",
+      "title": "Visibilidad Unlisted: migración + RLS + filtrado de listados + editor",
+      "description": "Activar el radio Unlisted del editor. Migración aditiva en supabase/migrations/: columna visibility en posts (enum public|unlisted, default public, not null); regenerar database.types.ts. Un post unlisted sigue siendo status=published (legible por link directo vía get-post-by-slug, que NO filtra) pero NO aparece en listados. Filtrar visibility='public' en todas las queries de listado de posts publicados (get-feed-posts, get-featured-posts, get-author-posts, get-topic-with-posts, search-posts, conteos de get-authors-directory/get-topics-directory) y en src/app/sitemap.ts. Editor: habilitar el radio Unlisted (quitar disabled), posts.ts (saveDraft/publishPost) lee y valida visibility (public|unlisted, default public) y lo persiste; precargar el valor al editar draft (get-draft-for-edit).",
+      "acceptance": [
+        "Publicar como Unlisted: el post NO aparece en home/feed/autor/topic/búsqueda/sitemap, pero SÍ es accesible por /post/[slug]",
+        "Público sigue apareciendo en todos los listados; la migración es aditiva y database.types.ts queda regenerado y committeado",
+        "El editor habilita Unlisted y persiste la visibilidad; al editar un draft se precarga su visibilidad",
+        "Tests de integración del filtro de listados y de la RLS (anon ve unlisted por slug, no en listados); ./init.sh --full verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 41,
+      "name": "scheduled_publish",
+      "title": "Programar fecha de publicación (published_at futura)",
+      "description": "Hacer funcional 'Publish date' del editor. Control real en write-editor.tsx ('Publish now' o elegir fecha/hora futura, p. ej. input datetime-local estilizado con tokens), enviar publishAt en el form. posts.ts publishPost lee publishAt: vacío -> now(); futura -> published_at futura, status=published (programado); validar no-pasada-inválida y mantener el constraint published_requires_date. Un post publicado con published_at futura es programado: no visible para anon hasta su fecha. Migración aditiva que ajusta la policy de select de posts a (status='published' AND published_at <= now()) OR dueño; añadir published_at <= now() a las queries de listado (junto al visibility='public' de la f40). El dueño ve sus programados.",
+      "acceptance": [
+        "Publicar con fecha futura: el post NO aparece en listados ni es accesible por anon hasta su fecha; el dueño sí lo ve",
+        "'Publish now' sigue publicando al instante; la fecha pasada-inválida se rechaza con mensaje claro",
+        "Migración aditiva de la policy RLS; tests de integración de RLS y listados con fecha futura",
+        "database.types.ts coherente; ./init.sh --full verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 42,
+      "name": "cover_image_upload",
+      "title": "Subir cover image a Supabase Storage (drag-and-drop real)",
+      "description": "Upload real de cover además de la galería. Configurar un bucket de Supabase Storage (p. ej. covers) con lectura pública y policies de escritura por usuario autenticado a su carpeta covers/<uid>/ (migración/config según el patrón del repo; local supabase soporta storage). cover-image-picker.tsx: drag-and-drop + browse que sube el archivo (cliente @supabase/ssr con RLS o Server Action server-side), valida tipo/tamaño, muestra progreso/errores y setea cover_image a la URL pública del objeto; mantener la galería de public/images como alternativa. next.config.ts: images.remotePatterns para el host de Supabase Storage (local 127.0.0.1:54321 y patrón de prod) para que next/image cargue los covers subidos. posts.ts ya persiste cover_image como string.",
+      "acceptance": [
+        "Arrastrar/elegir un archivo lo sube a Storage y queda como cover del post (visible en el artículo y las cards vía next/image)",
+        "Validación de tipo/tamaño y errores claros; la galería de public/images sigue funcionando",
+        "RLS del bucket: un usuario no puede escribir en la carpeta de otro (test de integración); lectura pública del cover",
+        "next.config remotePatterns configurado; ./init.sh --full verde"
+      ],
+      "status": "pending"
     }
   ]
 }

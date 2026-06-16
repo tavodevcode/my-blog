@@ -284,3 +284,16 @@
 - **Corrección del leader:** releí los bindings crudos (EyXGJ/jMLFa/n2Hj0/OCTnb, resolveVariables:false) y separé literales (fijos) de $variables (tematizan). El audit tenía 2 falsos positivos (surface-input, button secondary/pill default ya tematizan bien → no se tocaron).
 - **36 dark_mode_component_fidelity** — DONE (APPROVED). globals.css (2 bloques dark): quitados overrides de --color-crayon (#5b4636), --color-crayon-shadow (#5b463652), --color-text-inverse (#ffffff), --shadow-featured (suave); eliminados --color-text-on-light y --color-tag-label; añadido --shadow-toggle-knob. tag-pill label -> text-text-primary (ambos tonos); theme-toggle knob -> sombra suave; post-article avatares stroke crayon mobile-only. Light mode intacto. 651 unit + dark E2E 12/12.
 - **Decisión de producto (usuario): FIDELIDAD estricta.** Labels del Button Primary (blanco) y pill Featured (claro) sobre accent-primary dark quedan <WCAG AA (~1.9:1) — desviación ACEPTADA y documentada en globals.css y el review. Resto de contrastes dark siguen AA.
+
+---
+
+## 2026-06-15 — Acceso al dashboard desde la UI (feature 37) — DONE (37/37)
+- **Agentes:** leader → implementer → reviewer.
+- **37 writer_menu_entries** — DONE (APPROVED). /dashboard no tenía ningún enlace en la UI (el UserMenu del avatar solo ofrecía Settings + Sign out); /library tampoco era alcanzable en desktop (solo en el TabBar mobile). Fix: añadidas entradas Dashboard (/dashboard) y Your Library (/library) al UserMenu, sobre Settings (orden Dashboard → Your Library → Settings → Sign out), con TransitionLink + role=menuitem + cierre al click. Aplica a desktop (TopNav) y mobile (MobileNav) por ser el mismo componente. Tests RTL (4 entradas) + E2E (abrir menú → /dashboard y /library sin URL). 653 unit. El UserMenu es extensión documentada sin frame Pencil.
+
+---
+
+## 2026-06-15 — Foco de inputs de texto solo con caret (feature 38) — DONE (38/38)
+- **Agentes:** leader → implementer → reviewer.
+- **38 remove_text_input_focus_ring** — DONE (APPROVED). Los inputs de texto/textarea que no son campos crayon (título/cuerpo del editor /write, tags, profile/resend) recibían el anillo global :focus-visible (f28) = recuadro negro grueso, feo en los textareas borderless. Decisión usuario: foco solo por caret en inputs de texto. Fix en globals.css: regla acotada que suprime outline/box-shadow en :focus-visible SOLO para textarea + input de tipo texto + input:not([type]); NO afecta radio/checkbox (conservan anillo, p. ej. Visibility en /write), ni los campos crayon (anillo en el div .crayon-field de la f35), ni botones/links. Test de regresión globals-focus.test.ts (7 casos). 660 unit.
+- **Deuda confirmada:** el reviewer reprodujo el flaky e2e/a11y-seo.spec.ts:21 en el commit base limpio (HEAD f36) → es flaky PREEXISTENTE de la race rAF del provider de foco (transition-router-provider.tsx, f28), ajeno a f37/f38. Candidato a endurecer en una feature propia (+ fijar --workers en playwright.config.ts).
