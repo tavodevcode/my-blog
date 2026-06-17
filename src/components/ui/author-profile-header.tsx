@@ -1,17 +1,22 @@
 import { Sparkle } from 'lucide-react'
 import { Avatar } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
+import { FollowButton } from '@/components/ui/follow-button'
 import { sharedElementStyle, viewTransitionName } from '@/lib/motion/view-transition-name'
 
 // Profile Header IUrky del frame Author Profile (n48PY): avatar 116 con
 // stroke crayon 2 + sombra, nombre Playfair 42, bio Inter 16 w520 y stats.
-// Estructura exacta y decisiones en progress/explore_author_profile.md:
-// stats REALES "N stories · N claps" (no hay follows en el esquema, nada de
-// followers fake) y Follow/Message deshabilitados honestos con title.
-// Componente puro: recibe autor y stats por props, cero fetching.
+// Estructura en progress/explore_author_profile.md. Stats REALES desde la DB:
+// el frame muestra "stories · followers · following"; con el sistema de follows
+// de la f48 reflejamos followers REALES (antes era "N claps", sustituto sin
+// tabla follows). Se mantiene en 2 stats como el resto del repo (decisión en
+// progress/impl_follow_system.md). El botón Follow es un client island real
+// (FollowButton); el botón Message se quitó (no hay backend de mensajería, f48).
+// Componente (server) puro: recibe autor, stats y estado de follow por props.
 
 export interface AuthorProfileHeaderProps {
   author: {
+    /** id del autor (para la fila follows / detectar el perfil propio). */
+    id: string
     /** Ancla del shared element del avatar (author-avatar-<username>, f25). */
     username: string
     name: string
@@ -20,8 +25,13 @@ export interface AuthorProfileHeaderProps {
   }
   stats: {
     stories: number
-    claps: number
+    followers: number
   }
+  /** id del viewer logueado (null = anónimo). Si coincide con el autor, no se
+      muestra el botón Follow (no te sigues a ti mismo). */
+  viewerId: string | null
+  /** ¿El viewer ya sigue a este autor? Estado inicial del botón Follow. */
+  viewerFollowing: boolean
 }
 
 const AVATAR_SIZE = 116
@@ -34,15 +44,20 @@ const SPARKLE_MARKS = [
   'left-[470px] top-[210px] h-3 w-3 rotate-[25deg]',
 ] as const
 
+// Pluraliza "story"→"stories" (y→ies) y palabras regulares ("follower"→
+// "followers") por sufijo simple.
 function countLabel (count: number, singular: string): string {
-  return `${count} ${count === 1 ? singular : `${singular.replace(/y$/, 'ie')}s`}`
+  if (count === 1) return `${count} ${singular}`
+  const plural = singular.endsWith('y') ? `${singular.slice(0, -1)}ies` : `${singular}s`
+  return `${count} ${plural}`
 }
 
 // <768px (M Profile Header de tC60Z, f22): padding [28,16,24,16], gap 12,
 // avatar 92, nombre 30, tagline 14/1.55 a 300w, acciones gap 12. Los
 // sparkles decorativos son solo-desktop: sus posiciones absolutas (420/990px)
 // caen fuera del viewport 390 y generarían scroll horizontal.
-export function AuthorProfileHeader ({ author, stats }: AuthorProfileHeaderProps) {
+export function AuthorProfileHeader ({ author, stats, viewerId, viewerFollowing }: AuthorProfileHeaderProps) {
+  const isOwnProfile = viewerId !== null && viewerId === author.id
   return (
     <header className='relative flex flex-col items-center gap-[18px] px-[120px] pb-10 pt-14 max-md:gap-3 max-md:px-4 max-md:pb-6 max-md:pt-7'>
       {SPARKLE_MARKS.map((positionClass) => (
@@ -96,19 +111,23 @@ export function AuthorProfileHeader ({ author, stats }: AuthorProfileHeaderProps
       <p className='flex items-center gap-2.5 font-caption text-[13px] font-medium text-text-primary max-md:gap-2'>
         {countLabel(stats.stories, 'story')}
         <span aria-hidden='true' className='h-[3px] w-[3px] rounded-full bg-text-muted' />
-        {countLabel(stats.claps, 'clap')}
+        {countLabel(stats.followers, 'follower')}
       </p>
 
-      {/* Follow/Message visuales: deshabilitados honestos (sin backend de
-          follows/mensajes), mismo patrón que el Follow de la bio card (f7) */}
-      <div className='flex items-center gap-3.5 pt-1.5 max-md:gap-3 max-md:pt-1'>
-        <Button disabled title='Following authors is not available yet'>
-          Follow
-        </Button>
-        <Button variant='secondary' disabled title='Messaging authors is not available yet'>
-          Message
-        </Button>
-      </div>
+      {/* Follow real (f48): client island con estado Follow/Following persistido
+          en la tabla follows; anónimo → la action redirige a /signin. El botón
+          Message se quitó (no hay backend de mensajería). En el perfil propio no
+          se muestra (no te sigues a ti mismo). */}
+      {!isOwnProfile && (
+        <div className='flex items-center gap-3.5 pt-1.5 max-md:gap-3 max-md:pt-1'>
+          <FollowButton
+            authorId={author.id}
+            authorUsername={author.username}
+            authorName={author.name}
+            initialFollowing={viewerFollowing}
+          />
+        </div>
+      )}
     </header>
   )
 }

@@ -1,17 +1,27 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { AuthorProfileHeaderProps } from './author-profile-header'
 import { AuthorProfileHeader } from './author-profile-header'
+
+// El header monta FollowButton (client island), que importa las server actions
+// de follow: se mockean (la persistencia/RLS las cubren los int tests).
+vi.mock('@/lib/actions/follow', () => ({
+  followAuthorAction: vi.fn(),
+  unfollowAuthorAction: vi.fn(),
+}))
 
 function makeProps (overrides: Partial<AuthorProfileHeaderProps> = {}): AuthorProfileHeaderProps {
   return {
     author: {
+      id: 'author-1',
       username: 'mayalinde',
       name: 'Maya Linde',
       bio: 'Ensayista. Escribo sobre ríos, mapas y la memoria de los lugares.',
       avatar_url: '/images/generated-1781140626268.png',
     },
-    stats: { stories: 4, claps: 17 },
+    stats: { stories: 4, followers: 17 },
+    viewerId: 'viewer-1',
+    viewerFollowing: false,
     ...overrides,
   }
 }
@@ -27,33 +37,40 @@ describe('AuthorProfileHeader', () => {
     ).toHaveClass('w-[520px]', 'text-center', 'font-body')
   })
 
-  it('muestra stats REALES "4 stories · 17 claps" (sin followers/following fake)', () => {
+  it('muestra stats REALES desde la DB "4 stories · 17 followers" (f48, frame n48PY)', () => {
     render(<AuthorProfileHeader {...makeProps()} />)
     const stats = screen.getByText(/4 stories/)
     expect(stats).toHaveTextContent('4 stories')
-    expect(stats).toHaveTextContent('17 claps')
+    expect(stats).toHaveTextContent('17 followers')
     expect(stats).toHaveClass('font-caption', 'text-[13px]')
-    expect(screen.queryByText(/followers/)).toBeNull()
-    expect(screen.queryByText(/following/)).toBeNull()
   })
 
-  it('pluraliza honesto: "1 story · 1 clap"', () => {
-    render(<AuthorProfileHeader {...makeProps({ stats: { stories: 1, claps: 1 } })} />)
+  it('pluraliza honesto: "1 story · 1 follower"', () => {
+    render(<AuthorProfileHeader {...makeProps({ stats: { stories: 1, followers: 1 } })} />)
     const stats = screen.getByText(/1 story/)
     expect(stats).toHaveTextContent('1 story')
-    expect(stats).toHaveTextContent('1 clap')
-    expect(stats).not.toHaveTextContent('claps')
+    expect(stats).toHaveTextContent('1 follower')
+    expect(stats).not.toHaveTextContent('followers')
   })
 
-  it('Follow y Message son deshabilitados honestos con title', () => {
+  it('el botón Follow está cableado (no disabled) y Message ya no se renderiza (f48)', () => {
     render(<AuthorProfileHeader {...makeProps()} />)
-    const follow = screen.getByRole('button', { name: 'Follow' })
-    expect(follow).toBeDisabled()
-    expect(follow).toHaveAttribute('title', 'Following authors is not available yet')
+    const follow = screen.getByRole('button', { name: 'Follow Maya Linde' })
+    expect(follow).toBeEnabled()
+    expect(follow).toHaveTextContent('Follow')
+    expect(screen.queryByRole('button', { name: /Message/ })).toBeNull()
+  })
 
-    const message = screen.getByRole('button', { name: 'Message' })
-    expect(message).toBeDisabled()
-    expect(message).toHaveAttribute('title', 'Messaging authors is not available yet')
+  it('refleja el estado Following inicial cuando el viewer ya sigue al autor (f48)', () => {
+    render(<AuthorProfileHeader {...makeProps({ viewerFollowing: true })} />)
+    const follow = screen.getByRole('button', { name: 'Following Maya Linde' })
+    expect(follow).toHaveTextContent('Following')
+    expect(follow).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('en el perfil propio (viewerId === author.id) no se muestra el botón Follow', () => {
+    render(<AuthorProfileHeader {...makeProps({ viewerId: 'author-1' })} />)
+    expect(screen.queryByRole('button', { name: /Follow/ })).toBeNull()
   })
 
   it('el avatar mide 116 con stroke crayon 2; sin avatar deja placeholder', () => {
@@ -63,7 +80,7 @@ describe('AuthorProfileHeader', () => {
 
     rerender(
       <AuthorProfileHeader
-        {...makeProps({ author: { username: 'mayalinde', name: 'Maya Linde', bio: null, avatar_url: null } })}
+        {...makeProps({ author: { id: 'author-1', username: 'mayalinde', name: 'Maya Linde', bio: null, avatar_url: null } })}
       />
     )
     expect(container.querySelector('img')).toBeNull()
@@ -75,7 +92,7 @@ describe('AuthorProfileHeader', () => {
   it('sin avatar el placeholder es un monograma accesible, no un círculo aria-hidden vacío (A-005)', () => {
     render(
       <AuthorProfileHeader
-        {...makeProps({ author: { username: 'mayalinde', name: 'Maya Linde', bio: null, avatar_url: null } })}
+        {...makeProps({ author: { id: 'author-1', username: 'mayalinde', name: 'Maya Linde', bio: null, avatar_url: null } })}
       />
     )
     // El retrato primario del autor expone una alternativa textual (role img +
@@ -86,14 +103,14 @@ describe('AuthorProfileHeader', () => {
   })
 
   it('el big avatar lleva el view-transition-name del username (destino del shared element, f25)', () => {
-    const { container } = render(<AuthorProfileHeader {...makeProps({ author: { username: 'unique-user', name: 'Maya Linde', bio: null, avatar_url: '/images/generated-1781140626268.png' } })} />)
+    const { container } = render(<AuthorProfileHeader {...makeProps({ author: { id: 'author-1', username: 'unique-user', name: 'Maya Linde', bio: null, avatar_url: '/images/generated-1781140626268.png' } })} />)
     const avatar = container.querySelector('img[width="116"]')
     expect(avatar?.getAttribute('style')).toContain('view-transition-name: author-avatar-unique-user')
   })
 
   it('sin avatar el placeholder conserva el view-transition-name del username (f25)', () => {
     const { container } = render(
-      <AuthorProfileHeader {...makeProps({ author: { username: 'unique-user', name: 'Maya Linde', bio: null, avatar_url: null } })} />
+      <AuthorProfileHeader {...makeProps({ author: { id: 'author-1', username: 'unique-user', name: 'Maya Linde', bio: null, avatar_url: null } })} />
     )
     const placeholder = container.querySelector('span.bg-surface-secondary')
     expect(placeholder?.getAttribute('style')).toContain('view-transition-name: author-avatar-unique-user')

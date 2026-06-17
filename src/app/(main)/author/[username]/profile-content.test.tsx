@@ -2,14 +2,18 @@ import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAuthorPosts } from '@/lib/queries/get-author-posts'
 import { getAuthorStats } from '@/lib/queries/get-author-stats'
+import { getFollowerCount } from '@/lib/queries/get-following'
 import type { Author } from '@/lib/queries/get-author-by-username'
 import { AuthorProfileContent } from './profile-content'
 
 // AuthorProfileContent es el Server Component pesado que la page streamea
 // dentro de <Suspense> (f20): se mockea la capa de datos (patrón del test
 // de TopicContent) y se renderiza el árbol ya resuelto con `await`.
+// auth.getUser resuelve el viewer (estado del botón Follow, f48): anónimo aquí.
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(async () => ({})),
+  createClient: vi.fn(async () => ({
+    auth: { getUser: vi.fn(async () => ({ data: { user: null } })) },
+  })),
 }))
 vi.mock('@/lib/queries/get-author-posts', () => ({
   getAuthorPosts: vi.fn(),
@@ -20,10 +24,20 @@ vi.mock('@/lib/queries/get-author-stats', () => ({
 vi.mock('@/lib/queries/get-bookmarked-post-ids', () => ({
   getBookmarkedPostIds: vi.fn(async () => []),
 }))
-// Las cards montan BookmarkButton (client island de la f11): mock de acciones.
+// Follows (f48): conteo de followers y estado del viewer.
+vi.mock('@/lib/queries/get-following', () => ({
+  getFollowerCount: vi.fn(async () => 0),
+  isFollowing: vi.fn(async () => false),
+}))
+// Las cards montan BookmarkButton (f11) y el header monta FollowButton (f48):
+// mock de las acciones de cliente.
 vi.mock('@/lib/actions/engagement', () => ({
   clapPost: vi.fn(),
   toggleBookmark: vi.fn(),
+}))
+vi.mock('@/lib/actions/follow', () => ({
+  followAuthorAction: vi.fn(),
+  unfollowAuthorAction: vi.fn(),
 }))
 
 type AuthorPost = Awaited<ReturnType<typeof getAuthorPosts>>[number]
@@ -60,13 +74,17 @@ describe('AuthorProfileContent (/author/[username])', () => {
     vi.clearAllMocks()
     vi.mocked(getAuthorPosts).mockResolvedValue([makeAuthorPost(1), makeAuthorPost(2)])
     vi.mocked(getAuthorStats).mockResolvedValue({ stories: 2, claps: 20 })
+    vi.mocked(getFollowerCount).mockResolvedValue(8)
   })
 
-  it('renderiza header (nombre, bio, stats), stories y about card del autor', async () => {
+  it('renderiza header (nombre, bio, stats con followers reales f48), stories y about card', async () => {
     render(await AuthorProfileContent({ author: AUTHOR }))
     expect(screen.getByRole('heading', { level: 1, name: 'Maya Linde' })).toBeInTheDocument()
     expect(screen.getByText('Escribe despacio.')).toBeInTheDocument()
-    expect(screen.getByText(/2 stories/)).toBeInTheDocument()
+    // Stat de followers desde la DB (f48), no claps.
+    expect(screen.getByText(/2 stories/)).toHaveTextContent('8 followers')
+    // Botón Follow real cableado (anon: la action redirige a /signin al pulsar).
+    expect(screen.getByRole('button', { name: 'Follow Maya Linde' })).toBeEnabled()
     expect(screen.getByRole('heading', { level: 3, name: 'Historia 1' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 3, name: 'Historia 2' })).toBeInTheDocument()
     // WRITES ABOUT con los topics distinct de sus posts (el link "Poetry"

@@ -16,9 +16,9 @@ test('desde un artículo, click en el autor del byline lleva a su perfil', async
   await expect(page).toHaveURL('/author/mayalinde')
   await expect(page.getByRole('heading', { level: 1, name: 'Maya Linde' })).toBeVisible()
 
-  // Stats reales sin followers fake: "N stories · N claps" (el dot es un
+  // Stats reales desde la DB (f48): "N stories · N followers" (el dot es un
   // span decorativo, así que el texto del párrafo va sin separador).
-  const stats = page.getByText(/\d+ claps/)
+  const stats = page.getByText(/\d+ followers?/)
   await expect(stats).toBeVisible()
   await expect(stats).toContainText(/\d+ stor(y|ies)/)
   expect(await page.locator('article').count()).toBeGreaterThanOrEqual(1)
@@ -32,9 +32,10 @@ test('desde un artículo, click en el autor del byline lleva a su perfil', async
     await expect(page.getByText(/^Joined [A-Z][a-z]+ \d{4}$/)).toBeVisible()
   }
 
-  // Follow/Message del header: deshabilitados honestos en ambos viewports.
-  await expect(page.getByRole('button', { name: 'Follow' })).toBeDisabled()
-  await expect(page.getByRole('button', { name: 'Message' })).toBeDisabled()
+  // Follow real (f48): el botón está cableado (no disabled) y el botón Message
+  // se quitó (no hay backend de mensajería).
+  await expect(page.getByRole('button', { name: 'Follow Maya Linde' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: /Message/ })).toHaveCount(0)
 })
 
 test('el perfil muestra la bio del autor y sus posts publicados del seed', async ({ page }) => {

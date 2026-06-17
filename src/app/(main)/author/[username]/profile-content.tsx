@@ -5,6 +5,7 @@ import { AuthorStoriesGrid } from '@/components/ui/author-stories-grid'
 import { getAuthorPosts } from '@/lib/queries/get-author-posts'
 import { getAuthorStats } from '@/lib/queries/get-author-stats'
 import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
+import { getFollowerCount, isFollowing } from '@/lib/queries/get-following'
 import { createClient } from '@/lib/supabase/server'
 import type { Author } from '@/lib/queries/get-author-by-username'
 
@@ -15,9 +16,15 @@ import type { Author } from '@/lib/queries/get-author-by-username'
 
 export async function AuthorProfileContent ({ author }: { author: Author }) {
   const supabase = await createClient()
-  const [posts, stats] = await Promise.all([
+  // El viewer (para el estado inicial del botón Follow y "perfil propio").
+  const { data: { user } } = await supabase.auth.getUser()
+  const viewerId = user?.id ?? null
+
+  const [posts, stats, followers, viewerFollowing] = await Promise.all([
     getAuthorPosts(supabase, author.id),
     getAuthorStats(supabase, author.id),
+    getFollowerCount(supabase, author.id),
+    isFollowing(supabase, viewerId, author.id),
   ])
   // Batch único por los posts del autor (f11): el bookmark de cada card.
   const bookmarkedPostIds = await getBookmarkedPostIds(
@@ -35,7 +42,12 @@ export async function AuthorProfileContent ({ author }: { author: Author }) {
 
   return (
     <main id='main' tabIndex={-1}>
-      <AuthorProfileHeader author={author} stats={stats} />
+      <AuthorProfileHeader
+        author={author}
+        stats={{ stories: stats.stories, followers }}
+        viewerId={viewerId}
+        viewerFollowing={viewerFollowing}
+      />
       <div className='px-[120px] max-md:px-4'>
         <AuthorProfileTabs />
       </div>

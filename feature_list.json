@@ -646,7 +646,7 @@
         "Tests de integración de la RLS/colisión + E2E de follow; fidelidad visual contra n48PY (estado activo) en light y dark registrada en el review",
         "Cero hex fuera de globals.css; ./init.sh --full verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 49,
