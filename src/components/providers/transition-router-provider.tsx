@@ -33,24 +33,126 @@ function prefersReducedMotion (): boolean {
   )
 }
 
-// Mueve el foco al <h1> del destino (o al <main> si no hay h1) tras una
-// navegación cliente. Mejora a11y de teclado/lector: el foco no se queda en el
-// link que ya no existe. `preventScroll` evita pelear con la restauración de
-// scroll del router. No depende del motion: el foco es accesibilidad, no
-// animación (por eso corre también con prefers-reduced-motion).
-function focusNewPageHeading (): void {
-  if (typeof document === 'undefined') return
-  const main = document.getElementById('main')
-  const target = main?.querySelector('h1') ?? main
-  if (!(target instanceof HTMLElement)) return
+// Resultado de un intento de foco. Distingue "ya está donde debe" (resuelto, el
+// caller deja de perseguir) de "enfoqué algo intermedio pero aún no es el target
+// final" (el caller sigue esperando el <h1> real).
+type FocusOutcome = 'resolved' | 'pending' | 'no-target'
 
-  // Un <h1> no es focusable por defecto: le damos tabindex=-1 (foco
-  // programático, no en el orden de tabulación) si aún no lo tiene. El <main>
-  // ya lo trae desde el markup.
+// Enfoca el mejor target disponible bajo `#main` tras una navegación cliente y
+// reporta si el foco YA quedó en el destino definitivo. Mejora a11y de
+// teclado/lector: el foco no se queda en el link que ya no existe. `preventScroll`
+// evita pelear con la restauración de scroll del router. No depende del motion:
+// el foco es accesibilidad, no animación (corre también con reduced-motion).
+//
+// Preferencia de target:
+//   - `#main h1`  → destino definitivo (la página final).
+//   - `#main` sin h1 y SIN aria-busy → página final legítima sin h1 (fallback ok).
+//   - `#main` con aria-busy="true" → estado de carga (loading.tsx): enfocamos el
+//     <main> para no perder el foco, pero devolvemos 'pending' para que el caller
+//     siga esperando a que el contenido real (con su <h1>) reemplace al skeleton.
+//
+// Devolver 'pending' al enfocar el <main> del loading es la pieza que faltaba: el
+// flaky venía de dar por bueno ese foco intermedio y dejar de perseguir, así que
+// el <h1> real nunca lo recibía cuando el Suspense resolvía tras nuestra ventana.
+function focusNewPageHeading (): FocusOutcome {
+  if (typeof document === 'undefined') return 'no-target'
+  const main = document.getElementById('main')
+  if (!(main instanceof HTMLElement)) return 'no-target'
+
+  const h1 = main.querySelector('h1')
+  const target = h1 ?? main
+
+  // Un <h1> no es focusable por defecto: le damos tabindex=-1 (foco programático,
+  // fuera del orden de tabulación) si aún no lo tiene. El <main> ya lo trae.
   if (!target.hasAttribute('tabindex')) {
     target.setAttribute('tabindex', '-1')
   }
-  target.focus({ preventScroll: true })
+  // Evita robar el foco en cada mutación si ya está en su sitio (no replantar el
+  // caret ni disparar focus handlers de más durante el reemplazo del Suspense).
+  if (document.activeElement !== target) {
+    target.focus({ preventScroll: true })
+  }
+
+  if (document.activeElement !== target) return 'no-target'
+  // Si seguimos en el <main> del estado de carga, el destino aún no llegó.
+  if (h1 === null && main.getAttribute('aria-busy') === 'true') return 'pending'
+  return 'resolved'
+}
+
+// Tope de seguridad para no perseguir el foco indefinidamente si el destino
+// nunca llega (query colgada, página sin h1 que nunca sale de aria-busy…). Holgado
+// frente al peor caso de resolución del Suspense en local + animación de la VT.
+const FOCUS_DEADLINE_MS = 4000
+
+// Persigue el foco del heading destino hasta que el <h1> real exista y quede
+// REALMENTE enfocado, sobreviviendo a dos asincronías encadenadas:
+//   1) El intercambio del DOM de la View Transition (enfocar antes deja el foco
+//      en un nodo que será removido → cae al contenedor raíz: el síntoma).
+//   2) El reemplazo del fallback de Suspense (loading.tsx, <main> SIN <h1>) por
+//      el contenido real cuando el server component async resuelve.
+//
+// Estrategia: si hay VT, esperamos a `transition.ready` (DOM nuevo ya
+// intercambiado) para el primer intento; luego un MutationObserver sobre el
+// <body> reintenta el foco en cada mutación hasta que `focusNewPageHeading`
+// devuelve 'resolved'. El observer cubre la resolución del Suspense sin importar
+// cuánto tarde (no adivinamos frames), con un deadline duro como red de
+// seguridad. Devuelve un cancelador para que el efecto lo limpie si el pathname
+// cambia otra vez antes de tiempo.
+function scheduleFocusNewPageHeading (whenReady?: Promise<unknown>): () => void {
+  if (typeof document === 'undefined') {
+    return () => {}
+  }
+
+  let cancelled = false
+  let observer: MutationObserver | null = null
+  let deadlineTimer: ReturnType<typeof setTimeout> | null = null
+
+  const stop = (): void => {
+    observer?.disconnect()
+    observer = null
+    if (deadlineTimer !== null) {
+      clearTimeout(deadlineTimer)
+      deadlineTimer = null
+    }
+  }
+
+  // Devuelve true si ya no hay nada más que perseguir (resuelto o sin target).
+  const attempt = (): boolean => focusNewPageHeading() === 'resolved'
+
+  const start = (): void => {
+    if (cancelled) return
+    if (attempt()) return
+
+    // Aún no llegó el <h1> definitivo: observamos el DOM y reintentamos en cada
+    // cambio (el reemplazo del fallback de Suspense dispara mutaciones aquí).
+    if (typeof MutationObserver !== 'undefined') {
+      observer = new MutationObserver(() => {
+        if (cancelled) return
+        if (attempt()) stop()
+      })
+      observer.observe(document.body, { childList: true, subtree: true })
+    }
+
+    deadlineTimer = setTimeout(() => {
+      // Último intento al expirar el plazo: deja el foco en lo mejor disponible
+      // (p. ej. el <main>) en vez de no enfocar nada.
+      focusNewPageHeading()
+      stop()
+    }, FOCUS_DEADLINE_MS)
+  }
+
+  if (whenReady !== undefined) {
+    // `ready` rechaza si la VT se salta/aborta; el DOM se intercambia igual, así
+    // que arrancamos el foco en ambos casos.
+    whenReady.then(start, start)
+  } else {
+    start()
+  }
+
+  return () => {
+    cancelled = true
+    stop()
+  }
 }
 
 // Resuelve el pathname destino de un href (relativo, absoluto o hash-only)
@@ -84,6 +186,11 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
   // el efecto de pathname llega primero (navegación normal entre rutas).
   const backstopRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // VT en curso de la última navegación. El efecto de pathname la consume para
+  // esperar a `ready` (DOM nuevo intercambiado) antes de enfocar, evitando que
+  // el foco caiga en un nodo que la transición está por reemplazar.
+  const transitionRef = useRef<ViewTransition | null>(null)
+
   useEffect(() => {
     // El pathname cambió ⇒ React ya pintó la nueva ruta: cerramos la VT.
     resolveRef.current?.()
@@ -98,10 +205,14 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
       return
     }
 
-    // Esperamos al frame siguiente para que el <main>/<h1> del destino ya esté
-    // en el DOM (y que termine la View Transition si la hubo) antes de enfocar.
-    const raf = requestAnimationFrame(focusNewPageHeading)
-    return () => { cancelAnimationFrame(raf) }
+    // Esperamos a `transition.ready` (el navegador ya intercambió el DOM nuevo y
+    // la animación va a empezar) antes de enfocar, y reintentamos por frames como
+    // defensa en profundidad hasta que el <main>/<h1> del destino quede REALMENTE
+    // enfocado. Esto elimina la carrera del rAF único, que enfocaba antes del
+    // intercambio y dejaba el foco en el contenedor raíz (el síntoma del flaky).
+    const transition = transitionRef.current
+    transitionRef.current = null
+    return scheduleFocusNewPageHeading(transition?.ready)
   }, [pathname])
 
   // Si el documento se oculta o la transición se aborta, soltamos la promesa
@@ -157,6 +268,8 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
             resolveRef.current = resolve
           })
       )
+      // El efecto de pathname la consume para esperar a `ready` antes de enfocar.
+      transitionRef.current = transition
 
       // Si el navegador aborta la transición (skipTransition, error), liberamos
       // la promesa por si el efecto de pathname no llega a dispararse.

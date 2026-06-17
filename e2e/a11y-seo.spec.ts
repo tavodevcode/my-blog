@@ -27,7 +27,15 @@ test('tras navegar por un Link, el foco queda en el <h1> del destino', async ({ 
 
   const heading = page.getByRole('heading', { level: 1 })
   await expect(heading).toBeVisible()
-  // requestAnimationFrame del provider ya corrió: el foco está en el h1.
+  // Defensa en profundidad: el provider persigue el foco a lo largo de varios
+  // frames (commit de React 19 / intercambio de la View Transition), así que
+  // esperamos a que el foco aterrice de forma observable antes de aseverar, en
+  // vez de asumir que ya corrió. La aserción sigue siendo significativa: el h1
+  // del destino DEBE quedar enfocado (objetivo a11y de la f28).
+  await page.waitForFunction(
+    () => document.activeElement?.tagName === 'H1' &&
+      document.activeElement?.textContent === 'Authors'
+  )
   await expect(heading).toBeFocused()
 })
 

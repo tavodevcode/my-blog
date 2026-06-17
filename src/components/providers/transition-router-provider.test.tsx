@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -164,67 +164,84 @@ describe('TransitionRouterProvider', () => {
     expect(document.activeElement).toBe(document.body)
   })
 
-  it('al cambiar de ruta mueve el foco al <h1> del destino', async () => {
-    vi.useFakeTimers()
-    const rafSpy = vi
-      .spyOn(globalThis, 'requestAnimationFrame')
-      .mockImplementation((cb: FrameRequestCallback) => {
-        const ts = 0
-        cb(ts)
-        return 0
-      })
+  it('al cambiar de ruta mueve el foco al <h1> del destino', () => {
+    // Sin VT en jsdom (no hay startViewTransition): el scheduler intenta el foco
+    // de forma síncrona en el commit. El <h1> ya existe → foco inmediato.
+    const { rerender } = render(
+      <TransitionRouterProvider>
+        <main id='main' tabIndex={-1}>
+          <h1 tabIndex={-1}>Inicio</h1>
+        </main>
+      </TransitionRouterProvider>
+    )
 
-    try {
-      const { rerender } = render(
-        <TransitionRouterProvider>
-          <main id='main' tabIndex={-1}>
-            <h1 tabIndex={-1}>Inicio</h1>
-          </main>
-        </TransitionRouterProvider>
-      )
+    pathname = '/about'
+    rerender(
+      <TransitionRouterProvider>
+        <main id='main' tabIndex={-1}>
+          <h1 tabIndex={-1}>About</h1>
+        </main>
+      </TransitionRouterProvider>
+    )
 
-      pathname = '/about'
-      rerender(
-        <TransitionRouterProvider>
-          <main id='main' tabIndex={-1}>
-            <h1 tabIndex={-1}>About</h1>
-          </main>
-        </TransitionRouterProvider>
-      )
-
-      expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'About' }))
-    } finally {
-      rafSpy.mockRestore()
-      vi.useRealTimers()
-    }
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'About' }))
   })
 
-  it('si el destino no tiene <h1>, enfoca el <main>', () => {
-    const rafSpy = vi
-      .spyOn(globalThis, 'requestAnimationFrame')
-      .mockImplementation((cb: FrameRequestCallback) => {
-        const ts = 0
-        cb(ts)
-        return 0
-      })
+  it('persigue el <h1> real cuando el destino aún muestra el loading (Suspense)', async () => {
+    // Reproduce la causa del flaky: tras navegar, Next pinta primero loading.tsx
+    // (<main id="main" aria-busy> SIN <h1>). El provider enfoca ese <main> para
+    // no perder el foco, pero NO se da por satisfecho: cuando el contenido real
+    // (con su <h1>) reemplaza al skeleton, un MutationObserver mueve el foco al
+    // <h1>. La versión anterior se quedaba en el <main> del loading.
+    const { rerender } = render(
+      <TransitionRouterProvider>
+        <main id='main' tabIndex={-1}><h1 tabIndex={-1}>Inicio</h1></main>
+      </TransitionRouterProvider>
+    )
 
-    try {
-      const { rerender } = render(
-        <TransitionRouterProvider>
-          <main id='main' tabIndex={-1}><h1 tabIndex={-1}>Inicio</h1></main>
-        </TransitionRouterProvider>
-      )
+    // Commit 1: fallback de Suspense, <main> aria-busy sin <h1>.
+    pathname = '/authors'
+    rerender(
+      <TransitionRouterProvider>
+        <main id='main' tabIndex={-1} aria-busy='true' data-testid='loading'>
+          <p>Loading authors…</p>
+        </main>
+      </TransitionRouterProvider>
+    )
 
-      pathname = '/library'
-      rerender(
-        <TransitionRouterProvider>
-          <main id='main' tabIndex={-1} data-testid='m'>Sin título</main>
-        </TransitionRouterProvider>
-      )
+    // Intermedio: el foco está en el <main> del loading (no se pierde), pero el
+    // scheduler sigue esperando el <h1> real (sigue observando el DOM).
+    expect(document.activeElement).toBe(screen.getByTestId('loading'))
 
-      expect(document.activeElement).toBe(screen.getByTestId('m'))
-    } finally {
-      rafSpy.mockRestore()
-    }
+    // Commit 2: el server component resuelve y entra el contenido con su <h1>.
+    rerender(
+      <TransitionRouterProvider>
+        <main id='main' tabIndex={-1}><h1 tabIndex={-1}>Authors</h1></main>
+      </TransitionRouterProvider>
+    )
+
+    // El MutationObserver reacciona (microtask) y mueve el foco al <h1> real.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Authors' }))
+    })
+  })
+
+  it('si el destino no tiene <h1> y no está cargando, enfoca el <main> (fallback)', () => {
+    // Página final legítima sin <h1> (no aria-busy): el <main> es el destino y el
+    // scheduler se da por resuelto ahí. Distinto del loading (aria-busy).
+    const { rerender } = render(
+      <TransitionRouterProvider>
+        <main id='main' tabIndex={-1}><h1 tabIndex={-1}>Inicio</h1></main>
+      </TransitionRouterProvider>
+    )
+
+    pathname = '/library'
+    rerender(
+      <TransitionRouterProvider>
+        <main id='main' tabIndex={-1} data-testid='m'>Sin título</main>
+      </TransitionRouterProvider>
+    )
+
+    expect(document.activeElement).toBe(screen.getByTestId('m'))
   })
 })
