@@ -660,7 +660,7 @@
         "Tests de las queries (Popular/Following) + E2E de navegación entre pestañas; fidelidad visual contra ogQAa en light y dark registrada en el review",
         "Cero hex fuera de globals.css; ./init.sh --full verde"
       ],
-      "status": "pending"
+      "status": "done"
     }
   ]
 }

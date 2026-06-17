@@ -1,15 +1,21 @@
-import { Feather, Mail, Sparkle, Sparkles } from 'lucide-react'
+import { Feather, Mail, Sparkle, Sparkles, UserPlus, Users } from 'lucide-react'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import { FeaturedStoryCard } from '@/components/ui/featured-story-card'
 import { FeedGrid } from '@/components/ui/feed-grid'
+import { FeedTabs } from '@/components/ui/feed-tabs'
 import { NewsletterForm } from '@/components/ui/newsletter-form'
+import { parseFeedTab } from '@/lib/feed-tab'
 import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
 import { getFeaturedPosts } from '@/lib/queries/get-featured-posts'
 import { getFeedPosts } from '@/lib/queries/get-feed-posts'
+import { getFollowingFeedPosts } from '@/lib/queries/get-following-feed-posts'
+import { getPopularPosts } from '@/lib/queries/get-popular-posts'
 import { createClient } from '@/lib/supabase/server'
 import type { FeaturedPost } from '@/lib/queries/get-featured-posts'
+import type { PostCardPost } from '@/components/ui/post-card'
 
 // Home Feed fiel al frame ogQAa del .pen: Hero (yKEKm) + Featured (rGUkQ)
 // + Feed (N2N2N) + Newsletter (eqcW9). El Nav y el Footer los pone el
@@ -90,34 +96,6 @@ function FeaturedSection ({ post }: { post: FeaturedPost }) {
   )
 }
 
-// Tabs KE8wq: presentacionales en la f6 — "Latest" es el único tab real (el
-// feed de abajo). El resto se renderiza como texto plano, sin botones que no
-// hacen nada (decisión registrada en progress/explore_home_feed.md).
-// El frame mobile (M Tabs de rqTYe) solo trae Latest/Popular/Following:
-// Audio queda oculto <768px.
-const INACTIVE_TABS = ['Popular', 'Following', 'Audio'] as const
-
-function FeedTabs () {
-  return (
-    <div className='flex items-end'>
-      <div className='flex flex-col gap-2 pr-7 max-md:pr-5'>
-        <span className='font-caption text-sm font-semibold text-text-primary'>Latest</span>
-        <span aria-hidden='true' className='h-0.5 w-full bg-accent-primary' />
-      </div>
-      {INACTIVE_TABS.map((label) => (
-        <div
-          key={label}
-          className={`flex flex-col gap-2 pr-7 max-md:pr-5 ${label === 'Audio' ? 'max-md:hidden' : ''}`.trim()}
-        >
-          <span className='font-caption text-sm text-text-muted'>{label}</span>
-          <span aria-hidden='true' className='h-0.5 w-full bg-transparent' />
-        </div>
-      ))}
-      <div className='mb-px flex-1 border-b border-border-subtle' />
-    </div>
-  )
-}
-
 const SPARKLE_MARKS = [
   'left-[70px] top-[36px] h-4 w-4',
   'left-[1115px] top-[52px] h-[18px] w-[18px] rotate-[15deg]',
@@ -182,33 +160,94 @@ function NewsletterSection () {
   )
 }
 
-export default async function HomePage () {
+// El feed cambia según el tab (?feed=, f49): Latest por fecha, Popular por
+// claps, Following por autores seguidos. Following requiere sesión: anon →
+// prompt de sign-in; logueado sin posts de seguidos → empty state. Devuelve la
+// lista de cards ya resuelta + un estado vacío opcional (cuando no hay nada que
+// mostrar, p. ej. Following sin follows). El viewerId resuelve el feed Following.
+async function resolveFeed (
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  tab: ReturnType<typeof parseFeedTab>,
+  viewerId: string | null
+): Promise<{ posts: PostCardPost[], emptyState?: { variant: 'anon' | 'no-follows' } }> {
+  if (tab === 'popular') {
+    return { posts: await getPopularPosts(supabase) }
+  }
+  if (tab === 'following') {
+    if (viewerId === null) return { posts: [], emptyState: { variant: 'anon' } }
+    const posts = await getFollowingFeedPosts(supabase, viewerId)
+    return posts.length === 0
+      ? { posts: [], emptyState: { variant: 'no-follows' } }
+      : { posts }
+  }
+  return { posts: await getFeedPosts(supabase) }
+}
+
+// Estado vacío de Following, fiel al EMPTY — FOLLOWING FEED del frame System
+// States (R13FeO, reusa EmptyState): anon invita a iniciar sesión, el logueado
+// sin follows a descubrir autores. Copy distinto, mismo lenguaje visual.
+function FollowingEmptyState ({ variant }: { variant: 'anon' | 'no-follows' }) {
+  if (variant === 'anon') {
+    return (
+      <EmptyState
+        icon={Users}
+        title='Stories from authors you follow'
+        description='Sign in to see the latest stories from the writers you follow, gathered in one quiet place.'
+      >
+        <Button href='/signin'>Sign in</Button>
+      </EmptyState>
+    )
+  }
+  return (
+    <EmptyState
+      icon={UserPlus}
+      title='Nobody here yet'
+      description='Follow a few writers and their new stories will gather here, quietly.'
+    >
+      <Button variant='secondary' href='/authors'>Find writers</Button>
+    </EmptyState>
+  )
+}
+
+interface HomePageProps {
+  searchParams: Promise<{ feed?: string | string[] }>
+}
+
+export default async function HomePage ({ searchParams }: HomePageProps) {
   const supabase = await createClient()
-  const [featuredPosts, feedPosts] = await Promise.all([
+  const { feed } = await searchParams
+  const activeTab = parseFeedTab(feed)
+
+  const { data: { user } } = await supabase.auth.getUser()
+  const viewerId = user?.id ?? null
+
+  const [featuredPosts, feedResult] = await Promise.all([
     getFeaturedPosts(supabase, 1),
-    getFeedPosts(supabase),
+    resolveFeed(supabase, activeTab, viewerId),
   ])
   const featured = featuredPosts[0]
-  // El destacado puede ser también uno de los más recientes del feed: lo
-  // excluimos de la grid de abajo para no repetir la story y, de paso, para
-  // que su `view-transition-name` (post-cover/title-<slug>, f25) sea único en
-  // el documento — un mismo nombre en dos elementos abortaría el morfeo.
-  const feedWithoutFeatured = featured === undefined
-    ? feedPosts
-    : feedPosts.filter((post) => post.slug !== featured.slug)
+  // El destacado puede ser también uno de los posts del feed: lo excluimos de
+  // la grid de abajo para no repetir la story y, de paso, para que su
+  // `view-transition-name` (post-cover/title-<slug>, f25) sea único en el
+  // documento — un mismo nombre en dos elementos abortaría el morfeo.
+  const feedPosts = featured === undefined
+    ? feedResult.posts
+    : feedResult.posts.filter((post) => post.slug !== featured.slug)
   // Batch único por los posts visibles (f11): el bookmark de cada card.
   const bookmarkedPostIds = await getBookmarkedPostIds(
     supabase,
-    feedWithoutFeatured.map((post) => post.id)
+    feedPosts.map((post) => post.id)
   )
 
   return (
     <main id='main' tabIndex={-1}>
       <Hero />
       {featured !== undefined && <FeaturedSection post={featured} />}
-      <section id='latest' aria-label='Latest stories' className='flex flex-col gap-9 px-[120px] pb-[72px] max-md:gap-6 max-md:px-4 max-md:pb-7'>
-        <FeedTabs />
-        <FeedGrid posts={feedWithoutFeatured} bookmarkedPostIds={bookmarkedPostIds} />
+      <section id='latest' aria-label='Stories' className='flex flex-col gap-9 px-[120px] pb-[72px] max-md:gap-6 max-md:px-4 max-md:pb-7'>
+        <FeedTabs active={activeTab} />
+        {feedResult.emptyState === undefined
+          ? <FeedGrid posts={feedPosts} bookmarkedPostIds={bookmarkedPostIds} />
+          : <FollowingEmptyState variant={feedResult.emptyState.variant} />}
       </section>
       <NewsletterSection />
     </main>
