@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { AuthorDirectoryCard } from '@/components/ui/author-directory-card'
 import { Button } from '@/components/ui/button'
 import { getAuthorsDirectory } from '@/lib/queries/get-authors-directory'
+import { getFollowingAuthorIds } from '@/lib/queries/get-following'
 import { createClient } from '@/lib/supabase/server'
 
 // Authors Directory fiel al frame J27HlC: Authors Header (kicker THE PEOPLE,
@@ -29,7 +30,17 @@ function countLabel (count: number, singular: string, plural: string): string {
 
 export default async function AuthorsPage () {
   const supabase = await createClient()
-  const authors = await getAuthorsDirectory(supabase)
+  // Viewer (para el estado y el "perfil propio" del botón Follow, f52).
+  const { data: { user } } = await supabase.auth.getUser()
+  const viewerId = user?.id ?? null
+
+  // Estado de follow EN LOTE (f52): un solo getFollowingAuthorIds → Set, sin
+  // N+1 por card (anon → [] sin tocar la DB).
+  const [authors, followingIds] = await Promise.all([
+    getAuthorsDirectory(supabase),
+    getFollowingAuthorIds(supabase, viewerId),
+  ])
+  const followingSet = new Set(followingIds)
 
   // Stats reales sin queries extra: writers = profiles listados y stories =
   // suma de los posts published por autor (total de posts published).
@@ -64,7 +75,12 @@ export default async function AuthorsPage () {
       <section aria-label='All authors' className='px-[120px] pb-16 pt-6 max-md:px-4 max-md:pb-7 max-md:pt-3'>
         <div className='grid grid-cols-3 gap-10 max-md:grid-cols-1 max-md:gap-5'>
           {authors.map((author) => (
-            <AuthorDirectoryCard key={author.username} author={author} />
+            <AuthorDirectoryCard
+              key={author.username}
+              author={author}
+              viewerId={viewerId}
+              isFollowing={followingSet.has(author.id)}
+            />
           ))}
         </div>
       </section>

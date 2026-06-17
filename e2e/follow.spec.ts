@@ -2,16 +2,25 @@ import { expect, test } from '@playwright/test'
 
 // Sistema de follows (feature 48), contra pnpm dev + Supabase local seedeado.
 // Usuario e2e NUEVO por run (patrón f8/engagement): la suite es re-ejecutable
-// sin db:reset y no choca con los conteos del seed. El follow al autor del seed
-// (mayalinde) solo suma 1 follower temporal; los asserts del perfil de otros
-// E2E son relativos, así que no interfiere.
+// sin db:reset y no choca con los conteos del seed.
 
 const E2E_PASSWORD = 'gusblog-e2e-2026'
-// Autor del seed cuyo perfil seguimos.
-const AUTHOR_PATH = '/author/mayalinde'
 
-test('estando logueado, seguir a un autor desde su perfil persiste tras recargar', async ({ page }) => {
-  const email = `e2e+follow-${Date.now()}@test.local`
+// Autor del perfil a seguir, DISTINTO por project: con fullyParallel los dos
+// projects (desktop-1440 y mobile-390) corren este mismo test a la vez sobre la
+// MISMA DB; el assert del conteo de followers es absoluto (before+1), así que si
+// ambos siguieran al mismo autor competirían por su contador (race) y el conteo
+// esperado fallaría. Cada project sigue a un autor del seed propio (ningún otro
+// E2E los muta) → sin carrera. (Antes el test usaba mayalinde en ambos projects;
+// quedaba enmascarado por estado acumulado en la DB, expuesto al resetear, f52.)
+const PROFILE_AUTHOR: Record<string, { path: string, name: string }> = {
+  'desktop-1440': { path: '/author/mayalinde', name: 'Maya Linde' },
+  'mobile-390': { path: '/author/tomasrey', name: 'Tomás Rey' },
+}
+
+test('estando logueado, seguir a un autor desde su perfil persiste tras recargar', async ({ page }, testInfo) => {
+  const author = PROFILE_AUTHOR[testInfo.project.name] ?? PROFILE_AUTHOR['desktop-1440']
+  const email = `e2e+follow-${testInfo.project.name}-${Date.now()}@test.local`
 
   // ── Usuario nuevo por run (signup ya cubierto a fondo por auth.spec) ──
   await page.goto('/signup')
@@ -22,8 +31,8 @@ test('estando logueado, seguir a un autor desde su perfil persiste tras recargar
   await expect(page).toHaveURL('/')
 
   // ── Perfil del autor: estado inicial Follow (aún no lo sigo) ──
-  await page.goto(AUTHOR_PATH)
-  const followButton = page.getByRole('button', { name: 'Follow Maya Linde' })
+  await page.goto(author.path)
+  const followButton = page.getByRole('button', { name: `Follow ${author.name}` })
   await expect(followButton).toBeVisible()
   await expect(followButton).toHaveAttribute('aria-pressed', 'false')
 
@@ -33,14 +42,14 @@ test('estando logueado, seguir a un autor desde su perfil persiste tras recargar
 
   // ── Seguir: el botón pasa a Following (estado activo) ──
   await followButton.click()
-  const followingButton = page.getByRole('button', { name: 'Following Maya Linde' })
+  const followingButton = page.getByRole('button', { name: `Following ${author.name}` })
   await expect(followingButton).toBeVisible()
   await expect(followingButton).toHaveAttribute('aria-pressed', 'true')
   await expect(followingButton).toHaveText('Following')
 
   // ── Reload: el estado Following persiste (DB, no estado de cliente) ──
   await page.reload()
-  const afterReload = page.getByRole('button', { name: 'Following Maya Linde' })
+  const afterReload = page.getByRole('button', { name: `Following ${author.name}` })
   await expect(afterReload).toBeVisible()
   await expect(afterReload).toHaveAttribute('aria-pressed', 'true')
   // El conteo de followers (SSR) refleja la DB: +1 respecto al inicial.
@@ -48,9 +57,9 @@ test('estando logueado, seguir a un autor desde su perfil persiste tras recargar
 
   // ── Dejar de seguir: vuelve a Follow y el conteo baja ──
   await afterReload.click()
-  await expect(page.getByRole('button', { name: 'Follow Maya Linde' })).toBeVisible()
+  await expect(page.getByRole('button', { name: `Follow ${author.name}` })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Follow Maya Linde' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', { name: `Follow ${author.name}` })).toHaveAttribute('aria-pressed', 'false')
 
   // ── Signout para el tramo anónimo ──
   await page.getByRole('button', { name: 'Account menu for E2E Follower' }).click()
@@ -58,7 +67,59 @@ test('estando logueado, seguir a un autor desde su perfil persiste tras recargar
   await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
 
   // ── Anónimo: pulsar Follow redirige a /signin ──
-  await page.goto(AUTHOR_PATH)
-  await page.getByRole('button', { name: 'Follow Maya Linde' }).click()
+  await page.goto(author.path)
+  await page.getByRole('button', { name: `Follow ${author.name}` }).click()
   await expect(page).toHaveURL('/signin')
+})
+
+// f52: el botón Follow del directorio /authors (antes inerte) está cableado al
+// mismo FollowButton/acciones de la f48. Usuario nuevo por run (no choca con el
+// seed). El botón es solo-desktop (max-md:hidden), así que este flujo se salta
+// en mobile-390 (el frame del directorio no dibuja Follow). Sigue a Iris Okafor,
+// un autor del seed que ningún otro E2E muta, para no interferir con el test del
+// perfil (que sigue a mayalinde y asserta su conteo absoluto de followers).
+const DIR_AUTHOR_NAME = 'Iris Okafor'
+const DIR_AUTHOR_PATH = '/author/irisokafor'
+
+test('estando logueado, seguir a un autor desde el directorio /authors persiste tras recargar', async ({ page }, testInfo) => {
+  // El Follow del directorio es solo-desktop (frame mobile xUDZJ no lo dibuja).
+  test.skip(testInfo.project.name === 'mobile-390', 'El Follow del directorio es solo-desktop (max-md:hidden)')
+
+  const email = `e2e+follow-dir-${Date.now()}@test.local`
+
+  await page.goto('/signup')
+  await page.getByLabel('Name', { exact: true }).fill('E2E Directory Follower')
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page).toHaveURL('/')
+
+  // ── Directorio: la card del autor del seed muestra Follow (no seguido aún) ──
+  await page.goto('/authors')
+  const followButton = page.getByRole('button', { name: `Follow ${DIR_AUTHOR_NAME}` })
+  await expect(followButton).toBeVisible()
+  await expect(followButton).toHaveAttribute('aria-pressed', 'false')
+
+  // ── Seguir desde la card: pasa a Following sin navegar fuera de /authors ──
+  await followButton.click()
+  const followingButton = page.getByRole('button', { name: `Following ${DIR_AUTHOR_NAME}` })
+  await expect(followingButton).toBeVisible()
+  await expect(followingButton).toHaveAttribute('aria-pressed', 'true')
+  // El Follow va por encima del stretched link de la card: el click NO navega.
+  await expect(page).toHaveURL('/authors')
+
+  // ── Reload: el estado Following persiste (DB, no estado de cliente) ──
+  await page.reload()
+  const afterReload = page.getByRole('button', { name: `Following ${DIR_AUTHOR_NAME}` })
+  await expect(afterReload).toBeVisible()
+  await expect(afterReload).toHaveAttribute('aria-pressed', 'true')
+
+  // ── El mismo estado se refleja en el perfil del autor (mismo backend f48) ──
+  await page.goto(DIR_AUTHOR_PATH)
+  await expect(page.getByRole('button', { name: `Following ${DIR_AUTHOR_NAME}` })).toHaveAttribute('aria-pressed', 'true')
+
+  // ── Limpieza: dejar de seguir para no arrastrar estado entre runs ──
+  await page.goto('/authors')
+  await page.getByRole('button', { name: `Following ${DIR_AUTHOR_NAME}` }).click()
+  await expect(page.getByRole('button', { name: `Follow ${DIR_AUTHOR_NAME}` })).toBeVisible()
 })

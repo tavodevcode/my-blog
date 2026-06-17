@@ -7,6 +7,7 @@ import { PostCard } from '@/components/ui/post-card'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
 import { getFeedPosts } from '@/lib/queries/get-feed-posts'
+import { isFollowing } from '@/lib/queries/get-following'
 import { getPostBySlug } from '@/lib/queries/get-post-by-slug'
 import { getPostEngagement } from '@/lib/queries/get-post-engagement'
 import { getTopicWithPosts } from '@/lib/queries/get-topic-with-posts'
@@ -125,11 +126,17 @@ export default async function PostPage ({ params }: PostPageProps) {
   const topicPosts: PostCardPost[] = topic?.posts ?? []
   const related = selectRelatedPosts<PostCardPost>(topicPosts, feedPosts, post.slug)
 
+  // El viewer (para el estado inicial del botón Follow de la bio y "propio
+  // artículo"), resuelto antes del batch que necesita su id (f52).
+  const { data: { user } } = await supabase.auth.getUser()
+  const viewerId = user?.id ?? null
+
   // Engagement real desde la DB (f11): byline + bookmarks de las cards
-  // relacionadas en un solo batch.
-  const [engagement, bookmarkedPostIds] = await Promise.all([
+  // relacionadas + estado de follow de la bio (f52) en un solo batch.
+  const [engagement, bookmarkedPostIds, viewerFollowing] = await Promise.all([
     getPostEngagement(supabase, post.id),
     getBookmarkedPostIds(supabase, related.map((relatedPost) => relatedPost.id)),
+    isFollowing(supabase, viewerId, post.author.id),
   ])
 
   const articleJsonLd = buildArticleJsonLd({
@@ -144,7 +151,12 @@ export default async function PostPage ({ params }: PostPageProps) {
   return (
     <main id='main' tabIndex={-1} className='flex flex-col'>
       <JsonLd data={articleJsonLd} />
-      <PostArticle post={post} engagement={{ postId: post.id, ...engagement }} />
+      <PostArticle
+        post={post}
+        engagement={{ postId: post.id, ...engagement }}
+        viewerId={viewerId}
+        viewerFollowing={viewerFollowing}
+      />
       {related.length > 0 && (
         <MoreStories
           posts={related}

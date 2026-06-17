@@ -3,8 +3,8 @@ import Image from 'next/image'
 import { Avatar } from '@/components/ui/avatar'
 import { BackButton } from '@/components/ui/back-button'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
-import { Button } from '@/components/ui/button'
 import { ClapButton } from '@/components/ui/clap-button'
+import { FollowButton } from '@/components/ui/follow-button'
 import { MarkdownContent } from '@/components/ui/markdown-content'
 import { TagPill } from '@/components/ui/tag-pill'
 import { TransitionLink } from '@/components/ui/transition-link'
@@ -35,6 +35,9 @@ export interface ArticlePost {
   cover_image: string | null
   published_at: string | null
   author: {
+    /** id del autor (f52): estado del botón Follow de la bio / detectar el
+        propio viewer (no te sigues a ti mismo). */
+    id: string
     /** Entrada al Author Profile (f12): byline y bio card enlazan al perfil. */
     username: string
     name: string
@@ -57,9 +60,18 @@ export interface ArticleEngagement {
 export interface PostArticleProps {
   post: ArticlePost
   engagement: ArticleEngagement
+  /** id del viewer logueado (null = anónimo). Si coincide con el autor, la bio
+      card no muestra el botón Follow (no te sigues a ti mismo, igual que el
+      header del perfil, f48). */
+  viewerId: string | null
+  /** ¿El viewer ya sigue al autor? Estado inicial del botón Follow de la bio. */
+  viewerFollowing: boolean
 }
 
-export function PostArticle ({ post, engagement }: PostArticleProps) {
+export function PostArticle ({ post, engagement, viewerId, viewerFollowing }: PostArticleProps) {
+  // El botón Follow de la bio no se muestra en el propio artículo del viewer
+  // (mismo criterio que author-profile-header, f48).
+  const isOwnPost = viewerId !== null && viewerId === post.author.id
   const topic = post.topics[0]
   const reading = readingTimeLabel(post.content)
   // Byline con año ("Jun 8, 2026"), a diferencia de las cards ("Jun 8").
@@ -241,10 +253,18 @@ export function PostArticle ({ post, engagement }: PostArticleProps) {
               </p>
             )}
           </div>
-          {/* Follow visual en la f7: deshabilitado honesto (mismo patrón que Subscribe, f6) */}
-          <Button variant='secondary' disabled title='Following authors is not available yet'>
-            Follow
-          </Button>
+          {/* Follow real (f52): client island con estado Follow/Following
+              persistido en la tabla follows (f48); anónimo → la action redirige
+              a /signin. En el propio artículo del viewer no se muestra (no te
+              sigues a ti mismo). */}
+          {!isOwnPost && (
+            <FollowButton
+              authorId={post.author.id}
+              authorUsername={post.author.username}
+              authorName={post.author.name}
+              initialFollowing={viewerFollowing}
+            />
+          )}
         </div>
       </footer>
     </article>

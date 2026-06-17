@@ -1,16 +1,33 @@
 import { render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAuthorsDirectory } from '@/lib/queries/get-authors-directory'
+import { getFollowingAuthorIds } from '@/lib/queries/get-following'
 import type { DirectoryAuthor } from '@/lib/queries/get-authors-directory'
 import AuthorsPage, { generateMetadata } from './page'
 
 // La page es un Server Component: se mockea la capa de datos (patrón del
 // test de la Topic Page) y se renderiza el árbol ya resuelto con `await`.
+// El cliente expone auth.getUser (la page resuelve el viewer para el estado
+// del botón Follow, f52); por defecto viewer anónimo.
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(async () => ({})),
+  createClient: vi.fn(async () => ({
+    auth: { getUser: vi.fn(async () => ({ data: { user: null } })) },
+  })),
 }))
 vi.mock('@/lib/queries/get-authors-directory', () => ({
   getAuthorsDirectory: vi.fn(),
+}))
+// Estado de follow en lote (f52): por defecto el viewer no sigue a nadie, así
+// que las cards muestran "Follow {autor}" (no seguido). Los tests del propio
+// FollowButton/card cubren los estados Following y propio-viewer.
+vi.mock('@/lib/queries/get-following', () => ({
+  getFollowingAuthorIds: vi.fn(async () => []),
+}))
+// El FollowButton de las cards es un client island que importa las Server
+// Actions de follow: se mockean (su comportamiento tiene tests propios).
+vi.mock('@/lib/actions/follow', () => ({
+  followAuthorAction: vi.fn(),
+  unfollowAuthorAction: vi.fn(),
 }))
 
 // Orden ya resuelto por la query: stories desc, desempate alfabético.
@@ -52,6 +69,7 @@ describe('Authors Directory (/authors)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(getAuthorsDirectory).mockResolvedValue(AUTHORS)
+    vi.mocked(getFollowingAuthorIds).mockResolvedValue([])
   })
 
   it('renderiza el header: kicker, h1, descripción del diseño y stats reales', async () => {
@@ -90,14 +108,47 @@ describe('Authors Directory (/authors)', () => {
     expect(within(grid).getByText('3 stories · 5 claps')).toBeInTheDocument()
   })
 
-  it('los Follow de las cards son disabled honestos (sin backend de follows)', async () => {
+  it('cada card cablea el FollowButton real (f48/f52): "Follow {autor}" habilitado', async () => {
     await renderAuthorsPage()
     const grid = screen.getByRole('region', { name: 'All authors' })
-    const follows = within(grid).getAllByRole('button', { name: 'Follow' })
-    expect(follows).toHaveLength(AUTHORS.length)
-    for (const follow of follows) {
-      expect(follow).toBeDisabled()
+    // Una card por autor, cada una con su FollowButton nombrado (ya no un
+    // <button disabled> genérico). Anónimo → la action redirige a /signin.
+    for (const author of AUTHORS) {
+      const follow = within(grid).getByRole('button', { name: `Follow ${author.name}` })
+      expect(follow).toBeEnabled()
+      expect(follow).toHaveAttribute('aria-pressed', 'false')
     }
+  })
+
+  it('resuelve el estado de follow en lote: la card del autor seguido muestra Following (f52)', async () => {
+    // getFollowingAuthorIds (mockeado) devuelve el id de Maya → su card pasa a
+    // Following; las demás siguen en Follow. Un solo batch, sin N+1.
+    vi.mocked(getFollowingAuthorIds).mockResolvedValue([AUTHORS[0].id])
+    await renderAuthorsPage()
+    const grid = screen.getByRole('region', { name: 'All authors' })
+    expect(within(grid).getByRole('button', { name: 'Following Maya Linde' }))
+      .toHaveAttribute('aria-pressed', 'true')
+    expect(within(grid).getByRole('button', { name: 'Follow Juno Kade' }))
+      .toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('no muestra el botón Follow en la card del propio viewer (f52)', async () => {
+    const { createClient } = await import('@/lib/supabase/server')
+    // El viewer es Maya: su propia card no debe ofrecer Follow. Mock parcial del
+    // cliente (la page solo usa auth.getUser); cast porque no replicamos todo el
+    // SupabaseClient ni el shape completo de UserResponse en el test.
+    const ownViewerClient = {
+      auth: { getUser: async () => ({ data: { user: { id: AUTHORS[0].id } } }) },
+    } as unknown as Awaited<ReturnType<typeof createClient>>
+    vi.mocked(createClient).mockResolvedValueOnce(ownViewerClient)
+
+    await renderAuthorsPage()
+    const grid = screen.getByRole('region', { name: 'All authors' })
+    expect(within(grid).queryByRole('button', { name: /Maya Linde/ })).toBeNull()
+    // Las cards de los demás autores sí muestran su Follow.
+    expect(within(grid).getByRole('button', { name: 'Follow Juno Kade' })).toBeInTheDocument()
+    // La navegación al perfil propio sigue intacta.
+    expect(within(grid).getByRole('link', { name: 'Maya Linde' })).toBeInTheDocument()
   })
 
   it('el Writers CTA invita a escribir con el copy del diseño y CTA a /signup', async () => {

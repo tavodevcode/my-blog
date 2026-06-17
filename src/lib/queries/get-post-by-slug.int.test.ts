@@ -16,6 +16,9 @@ describe('getPostBySlug', () => {
     expect(post.content).toContain('mapa de 1932')
     expect(post.author.username).toBe('mayalinde')
     expect(post.author.bio).toBeTruthy()
+    // f52: el select del autor expone su id (estado del botón Follow de la bio).
+    expect(typeof post.author.id).toBe('string')
+    expect(post.author.id.length).toBeGreaterThan(0)
     expect(post.topics.map((topic) => topic.slug).sort()).toEqual([
       'essays',
       'nature',

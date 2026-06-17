@@ -4,7 +4,7 @@ import type { TypedSupabaseClient } from '@/lib/supabase/server'
 // al shape de listado. Solo posts published: un slug inexistente (o draft
 // para quien no es su autor) devuelve null y la página responde notFound().
 const POST_DETAIL_SELECT =
-  'id, title, slug, excerpt, content, cover_image, published_at, author:profiles!posts_author_id_fkey (username, name, bio, avatar_url), topics (name, slug)'
+  'id, title, slug, excerpt, content, cover_image, published_at, author:profiles!posts_author_id_fkey (id, username, name, bio, avatar_url), topics (name, slug)'
 
 export async function getPostBySlug (supabase: TypedSupabaseClient, slug: string) {
   const { data, error } = await supabase

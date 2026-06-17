@@ -32,9 +32,16 @@ test('el nav Authors lleva a /authors y cada card navega al perfil', async ({ pa
   const grid = page.getByRole('region', { name: 'All authors' })
   expect(await grid.locator('article').count()).toBeGreaterThanOrEqual(6)
 
-  // Follow visual: disabled honesto, sin robar la navegación de la card
-  // (solo-desktop desde la f22: la fila mobile usa el chevron).
-  await expect(grid.locator('button[title="Following authors is not available yet"]').first()).toBeDisabled()
+  // Follow real (f52): FollowButton cableado, no un disabled honesto. Anónimo
+  // → la action redirige a /signin. Solo-desktop (f22: la fila mobile usa el
+  // chevron, el botón va con max-md:hidden en su wrapper).
+  const anyFollow = grid.getByRole('button', { name: /^Follow / }).first()
+  if (isMobile) {
+    await expect(anyFollow).toBeHidden()
+  } else {
+    await expect(anyFollow).toBeVisible()
+    await expect(anyFollow).toBeEnabled()
+  }
 
   // junokade no se muta en otros E2E: card → perfil con sus stats.
   await grid.getByRole('link', { name: 'Juno Kade' }).click()

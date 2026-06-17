@@ -5,6 +5,7 @@ import { SearchEmptyState } from '@/components/ui/search-empty-state'
 import { SearchField } from '@/components/ui/search-field'
 import { TagPill } from '@/components/ui/tag-pill'
 import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
+import { getFollowingAuthorIds } from '@/lib/queries/get-following'
 import { getTopTopics } from '@/lib/queries/get-top-topics'
 import { searchAuthors } from '@/lib/queries/search-authors'
 import { searchPosts } from '@/lib/queries/search-posts'
@@ -68,6 +69,15 @@ export default async function SearchPage ({ searchParams }: SearchPageProps) {
     ? await getBookmarkedPostIds(supabase, posts.map((post) => post.id))
     : []
 
+  // Viewer + estado de follow EN LOTE para las cards de autor (f52): un solo
+  // getFollowingAuthorIds → Set (anon → [] sin tocar la DB; sin autores en los
+  // resultados ni siquiera se consulta).
+  const { data: { user } } = await supabase.auth.getUser()
+  const viewerId = user?.id ?? null
+  const followingSet = authors.length > 0
+    ? new Set(await getFollowingAuthorIds(supabase, viewerId))
+    : new Set<string>()
+
   // <768px (frames qadJm/Tyr47, f22): SIN MobileNav (lo omite el propio
   // componente en /search) — la cabecera es el campo full-width 46h con el
   // contador debajo; el empty state se centra verticalmente en el hueco
@@ -111,7 +121,12 @@ export default async function SearchPage ({ searchParams }: SearchPageProps) {
               <SectionLabel>AUTHORS</SectionLabel>
               <div className='flex flex-col gap-4'>
                 {authors.map((author) => (
-                  <AuthorResultCard key={author.username} author={author} />
+                  <AuthorResultCard
+                    key={author.username}
+                    author={author}
+                    viewerId={viewerId}
+                    isFollowing={followingSet.has(author.id)}
+                  />
                 ))}
               </div>
             </section>

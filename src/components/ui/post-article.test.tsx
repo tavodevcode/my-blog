@@ -15,6 +15,14 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ back: vi.fn() }),
 }))
 
+// El FollowButton de la bio (f52) es un client island que importa las Server
+// Actions de follow: aquí se mockean (su comportamiento tiene tests propios en
+// follow-button.test.tsx; la persistencia/RLS la cubre integración).
+vi.mock('@/lib/actions/follow', () => ({
+  followAuthorAction: vi.fn(),
+  unfollowAuthorAction: vi.fn(),
+}))
+
 // 4 párrafos separados por línea en blanco, como el content plano del seed.
 const PARAGRAPHS = [
   'El faro solo se apaga cuando alguien deja de mirarlo.',
@@ -33,6 +41,7 @@ function makePost (overrides: Partial<ArticlePost> = {}): ArticlePost {
     cover_image: '/images/generated-1781129325239.png',
     published_at: '2026-06-08T09:00:00Z',
     author: {
+      id: 'author-marta',
       username: 'martaellison',
       name: 'Marta Ellison',
       bio: 'Writes about remote places and the people who keep them running.',
@@ -56,14 +65,23 @@ function makeEngagement (overrides: Partial<ArticleEngagement> = {}): ArticleEng
   }
 }
 
+interface RenderOptions {
+  /** Viewer logueado; null = anónimo (por defecto), que SÍ ve el botón Follow. */
+  viewerId?: string | null
+  viewerFollowing?: boolean
+}
+
 function renderArticle (
   postOverrides: Partial<ArticlePost> = {},
-  engagementOverrides: Partial<ArticleEngagement> = {}
+  engagementOverrides: Partial<ArticleEngagement> = {},
+  { viewerId = null, viewerFollowing = false }: RenderOptions = {}
 ) {
   return render(
     <PostArticle
       post={makePost(postOverrides)}
       engagement={makeEngagement(engagementOverrides)}
+      viewerId={viewerId}
+      viewerFollowing={viewerFollowing}
     />
   )
 }
@@ -180,18 +198,20 @@ describe('PostArticle', () => {
     ).toBeInTheDocument()
   })
 
-  it('Follow sigue deshabilitado honesto; clap, los 2 bookmarks (byline + barra mobile), back y los iconos share/ellipsis son el resto', () => {
+  it('la bio card monta el FollowButton real (f52): "Follow {autor}" habilitado, no un disabled honesto', () => {
     renderArticle()
     // Desde la f21: Back y Bookmark de la M Article Bar (solo visibles
-    // <768px) + clap y bookmark del byline + Follow de la bio card. A-002 añade
-    // share/ellipsis como botones deshabilitados accesibles en ambas filas
-    // (byline desktop + barra mobile): 2 share + 2 ellipsis.
+    // <768px) + clap y bookmark del byline + Follow real de la bio card. A-002
+    // añade share/ellipsis como botones deshabilitados accesibles en ambas
+    // filas (byline desktop + barra mobile): 2 share + 2 ellipsis.
     const buttons = screen.getAllByRole('button')
     expect(buttons).toHaveLength(9)
 
-    const follow = screen.getByRole('button', { name: 'Follow' })
-    expect(follow).toBeDisabled()
-    expect(follow).toHaveAttribute('title', 'Following authors is not available yet')
+    // El Follow ya no es un disabled honesto: es el FollowButton de la f48
+    // (label "Follow {autor}", habilitado; anónimo → la action redirige a /signin).
+    const follow = screen.getByRole('button', { name: 'Follow Marta Ellison' })
+    expect(follow).toBeEnabled()
+    expect(follow).toHaveAttribute('aria-pressed', 'false')
 
     expect(
       screen.getByRole('button', { name: 'Clap for this story (17 claps, 0 yours)' })
@@ -200,6 +220,19 @@ describe('PostArticle', () => {
       expect(bookmark).toBeEnabled()
     }
     expect(screen.getByRole('button', { name: 'Go back' })).toBeEnabled()
+  })
+
+  it('la bio refleja el estado Following cuando el viewer ya sigue al autor (f52)', () => {
+    renderArticle({}, {}, { viewerId: 'viewer-1', viewerFollowing: true })
+    const follow = screen.getByRole('button', { name: 'Following Marta Ellison' })
+    expect(follow).toHaveTextContent('Following')
+    expect(follow).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('en el propio artículo del viewer la bio NO muestra el botón Follow (f52)', () => {
+    // viewer === autor: no te sigues a ti mismo (mismo criterio que el perfil).
+    renderArticle({}, {}, { viewerId: 'author-marta' })
+    expect(screen.queryByRole('button', { name: /^Follow(ing)? Marta Ellison$/ })).toBeNull()
   })
 
   it('el byline refleja el engagement: contador de claps y estados pressed', () => {

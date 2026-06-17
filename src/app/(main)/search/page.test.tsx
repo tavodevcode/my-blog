@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { getFollowingAuthorIds } from '@/lib/queries/get-following'
 import { getTopTopics } from '@/lib/queries/get-top-topics'
 import { searchAuthors } from '@/lib/queries/search-authors'
 import { searchPosts } from '@/lib/queries/search-posts'
@@ -10,8 +11,12 @@ import SearchPage, { generateMetadata } from './page'
 
 // La page es un Server Component: se mockea la capa de datos (patrón del
 // test de la Topic Page) y se renderiza el árbol ya resuelto con `await`.
+// El cliente expone auth.getUser (la page resuelve el viewer para el estado
+// del botón Follow de las cards de autor, f52); por defecto viewer anónimo.
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(async () => ({})),
+  createClient: vi.fn(async () => ({
+    auth: { getUser: vi.fn(async () => ({ data: { user: null } })) },
+  })),
 }))
 vi.mock('@/lib/queries/search-posts', () => ({ searchPosts: vi.fn(async () => []) }))
 vi.mock('@/lib/queries/search-authors', () => ({ searchAuthors: vi.fn(async () => []) }))
@@ -20,10 +25,20 @@ vi.mock('@/lib/queries/get-top-topics', () => ({ getTopTopics: vi.fn(async () =>
 vi.mock('@/lib/queries/get-bookmarked-post-ids', () => ({
   getBookmarkedPostIds: vi.fn(async () => []),
 }))
-// Las cards montan BookmarkButton (client island de la f11): mock de acciones.
+// Estado de follow en lote para las cards de autor (f52): por defecto el viewer
+// no sigue a nadie → "Follow {autor}" (no seguido).
+vi.mock('@/lib/queries/get-following', () => ({
+  getFollowingAuthorIds: vi.fn(async () => []),
+}))
+// Las cards montan BookmarkButton (f11) y FollowButton (f52), client islands
+// que importan Server Actions: se mockean (su comportamiento tiene tests propios).
 vi.mock('@/lib/actions/engagement', () => ({
   clapPost: vi.fn(),
   toggleBookmark: vi.fn(),
+}))
+vi.mock('@/lib/actions/follow', () => ({
+  followAuthorAction: vi.fn(),
+  unfollowAuthorAction: vi.fn(),
 }))
 
 function makePost (n: number): SearchPost {
@@ -71,6 +86,7 @@ describe('Search (/search)', () => {
     vi.mocked(searchAuthors).mockResolvedValue([])
     vi.mocked(searchTopics).mockResolvedValue([])
     vi.mocked(getTopTopics).mockResolvedValue([])
+    vi.mocked(getFollowingAuthorIds).mockResolvedValue([])
   })
 
   it('sin query: invita a buscar, sin secciones, sin empty state y sin queries', async () => {
@@ -114,12 +130,23 @@ describe('Search (/search)', () => {
       'href', '/author/mayalinde'
     )
     expect(within(authors).getByText('Wrote 4 stories')).toBeInTheDocument()
-    expect(within(authors).getByRole('button', { name: 'Follow' })).toBeDisabled()
+    // f52: el Follow de la card está cableado al FollowButton real (label
+    // "Follow {autor}", habilitado), ya no es un <button disabled>.
+    expect(within(authors).getByRole('button', { name: 'Follow Maya Linde' })).toBeEnabled()
 
     const topics = screen.getByRole('region', { name: 'Topics matching your search' })
     expect(within(topics).getByRole('link', { name: 'Essays' })).toHaveAttribute(
       'href', '/topic/essays'
     )
+  })
+
+  it('resuelve el estado de follow en lote: la card del autor seguido muestra Following (f52)', async () => {
+    vi.mocked(searchAuthors).mockResolvedValue([AUTHOR])
+    vi.mocked(getFollowingAuthorIds).mockResolvedValue([AUTHOR.id])
+    await renderSearchPage('maya')
+    const authors = screen.getByRole('region', { name: 'Authors matching your search' })
+    expect(within(authors).getByRole('button', { name: 'Following Maya Linde' }))
+      .toHaveAttribute('aria-pressed', 'true')
   })
 
   it('omite las secciones sin resultados (sin labels huérfanos)', async () => {

@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { Avatar } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
+import { FollowButton } from '@/components/ui/follow-button'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { viewTransitionName } from '@/lib/motion/view-transition-name'
 
@@ -9,15 +9,18 @@ import { viewTransitionName } from '@/lib/motion/view-transition-name'
 // con stroke crayon 1.5, nombre Playfair 22/700, bio Inter 13 lh 1.5
 // (line-clamp 2), stats Geist 12 muted REALES "N stories · N claps"
 // (consistentes con el perfil, f12; sin followers fake) y Follow secondary
-// 95×42 disabled honesto. La card entera navega a /author/[username] vía
-// stretched link del nombre; el Follow disabled queda encima con z-10 y no
-// roba la navegación (patrón del Author Result de /search, f14).
+// 95×42. La card entera navega a /author/[username] vía stretched link del
+// nombre; el Follow real (f52) queda encima con z-10 y no roba la navegación
+// (es un <button>, no el stretched link; patrón del Author Result de /search).
 // <768px (frame xUDZJ, f22): la card pasa a fila full-width — avatar 62 a la
 // izquierda, datos alineados a la izquierda y chevron de navegación a la
 // derecha; el Follow es solo-desktop (el frame mobile no lo dibuja).
 
 export interface AuthorDirectoryCardProps {
   author: {
+    /** id del autor (f52): estado del botón Follow en lote / detectar el
+        propio viewer (no te sigues a ti mismo). */
+    id: string
     username: string
     name: string
     avatar_url: string | null
@@ -27,6 +30,12 @@ export interface AuthorDirectoryCardProps {
     /** Claps recibidos sobre sus posts published. */
     claps: number
   }
+  /** id del viewer logueado (null = anónimo). Si coincide con el autor, no se
+      muestra el botón Follow (no te sigues a ti mismo, igual que el perfil, f48). */
+  viewerId: string | null
+  /** ¿El viewer ya sigue a este autor? Estado inicial resuelto en lote
+      (getFollowingAuthorIds) por la page /authors (f52). */
+  isFollowing: boolean
 }
 
 const AVATAR_SIZE = 76
@@ -35,12 +44,15 @@ function countLabel (count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`
 }
 
-export function AuthorDirectoryCard ({ author }: AuthorDirectoryCardProps) {
+export function AuthorDirectoryCard ({ author, viewerId, isFollowing }: AuthorDirectoryCardProps) {
   // Guarda defensiva (f33): sin username no construimos /author/ ni
   // /author/undefined (enlace roto que da 404). El filtro de >=1 post de
   // getAuthorsDirectory ya excluye las cuentas fantasma, pero el nombre se
   // degrada a texto plano si por lo que sea faltara el username.
   const hasUsername = typeof author.username === 'string' && author.username.length > 0
+  // En la card del propio viewer no se muestra el botón Follow (no te sigues a
+  // ti mismo, mismo criterio que el header del perfil, f48).
+  const isOwnCard = viewerId !== null && viewerId === author.id
 
   return (
     <article className='motion-card-rise motion-hover-lift relative flex flex-col items-center gap-2.5 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-7 py-8 text-center shadow-featured max-md:flex-row max-md:gap-3.5 max-md:p-[18px] max-md:text-left'>
@@ -86,14 +98,20 @@ export function AuthorDirectoryCard ({ author }: AuthorDirectoryCardProps) {
         </p>
       </div>
 
-      <Button
-        variant='secondary'
-        disabled
-        title='Following authors is not available yet'
-        className='z-10 mt-1 h-[42px] w-[95px] max-md:hidden'
-      >
-        Follow
-      </Button>
+      {/* Follow real (f52): client island sobre el botón del frame. Va por
+          encima del stretched link (z-10) y no dispara la navegación (es un
+          <button>, no el link). Solo-desktop (el frame mobile xUDZJ no lo
+          dibuja). Oculto en la card propia. */}
+      {!isOwnCard && hasUsername && (
+        <span className='z-10 mt-1 max-md:hidden'>
+          <FollowButton
+            authorId={author.id}
+            authorUsername={author.username}
+            authorName={author.name}
+            initialFollowing={isFollowing}
+          />
+        </span>
+      )}
 
       {/* Chevron de la fila mobile (xUDZJ): afordancia de navegación, la
           acción real es el stretched link del nombre. */}

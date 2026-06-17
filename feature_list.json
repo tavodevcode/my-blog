@@ -702,7 +702,7 @@
         "Tests RTL/integración de los botones cableados + E2E de follow desde /authors; ./init.sh --full verde",
         "Cero hex fuera de globals.css; sin cambios de esquema"
       ],
-      "status": "pending"
+      "status": "done"
     }
   ]
 }
