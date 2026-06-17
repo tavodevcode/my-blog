@@ -40,6 +40,25 @@ function renderEditor () {
   return render(<WriteEditor user={USER} userId={USER_ID} topics={TOPICS} coverOptions={COVERS} />)
 }
 
+// Programa una fecha inequívocamente futura con el date picker custom (f45):
+// abre el popover, avanza 12 meses (año siguiente → siempre futuro,
+// independiente del día actual del runner), elige el día 15 (existe en todo mes)
+// y confirma con "Set date". Devuelve el value 'YYYY-MM-DD15T09:00' resultante
+// (hora por defecto 09:00). `scope` es la sidebar Story settings.
+async function scheduleFutureDate (user: ReturnType<typeof userEvent.setup>, scope: HTMLElement): Promise<string> {
+  await user.click(within(scope).getByRole('button', { name: 'Publish date' }))
+  for (let i = 0; i < 12; i++) {
+    await user.click(screen.getByRole('button', { name: 'Next month' }))
+  }
+  // El día 15 del mes visible (el grid expone cada día como botón con su fecha
+  // legible; el 15 siempre existe). Se localiza por el número, no por la fecha
+  // legible completa, para no recomputar el mes en el test.
+  const grid = screen.getByRole('grid')
+  await user.click(within(grid).getByRole('button', { name: /\b15,/ }))
+  await user.click(screen.getByRole('button', { name: 'Set date' }))
+  return scope.querySelector('input[name="publishAt"]')?.getAttribute('value') ?? ''
+}
+
 describe('WriteEditor', () => {
   beforeEach(() => {
     saveDraftMock.mockReset()
@@ -118,47 +137,51 @@ describe('WriteEditor', () => {
     expect(within(form).getByRole('textbox', { name: 'Story' })).toHaveAttribute('name', 'body')
   })
 
-  it('el sidebar muestra Story settings con ambas visibilidades y el control de fecha (f41)', () => {
+  it('el sidebar muestra Story settings con ambas visibilidades y el date picker (f41/f45)', () => {
     renderEditor()
     const aside = screen.getByRole('complementary', { name: 'Story settings' })
     expect(within(aside).getByRole('heading', { name: 'Story settings' })).toBeInTheDocument()
     expect(within(aside).getByRole('radio', { name: /Public/ })).toBeChecked()
     expect(within(aside).getByRole('radio', { name: /Unlisted/ })).toBeEnabled()
 
-    // Publish date (f41): input datetime-local real, vacío por defecto, con la
-    // ayuda "Publishes now". Reemplaza el div estático "Publish now".
-    const publishAt = within(aside).getByLabelText('Publish date')
-    expect(publishAt).toHaveAttribute('type', 'datetime-local')
-    expect(publishAt).toHaveAttribute('name', 'publishAt')
-    expect(publishAt).toHaveValue('')
+    // Publish date (f45): el control es ahora el date picker custom — un trigger
+    // píldora localizable por aria-label="Publish date" que arranca en "Publish
+    // now", con el campo hidden name="publishAt" vacío y la ayuda "Publishes now".
+    const trigger = within(aside).getByRole('button', { name: 'Publish date' })
+    expect(trigger).toHaveTextContent('Publish now')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(aside.querySelector('input[name="publishAt"]')).toHaveValue('')
     expect(within(aside).getByText('Publishes now')).toBeInTheDocument()
   })
 
-  it('al elegir una fecha futura el helper pasa a "Scheduled for later" (f41)', async () => {
+  it('al programar una fecha futura con el picker la ayuda pasa a "Scheduled for later" (f41/f45)', async () => {
     const user = userEvent.setup()
     renderEditor()
     const aside = screen.getByRole('complementary', { name: 'Story settings' })
-    const publishAt = within(aside).getByLabelText('Publish date')
 
-    // fireEvent vía type del input datetime-local: el helper depende del value.
-    await user.type(publishAt, '2099-12-31T10:30')
-    expect(publishAt).toHaveValue('2099-12-31T10:30')
+    await scheduleFutureDate(user, aside)
+
     expect(within(aside).getByText('Scheduled for later')).toBeInTheDocument()
     expect(within(aside).queryByText('Publishes now')).toBeNull()
+    // El campo del form lleva un valor futuro 'YYYY-MM-DDTHH:mm' (año siguiente).
+    const value = aside.querySelector('input[name="publishAt"]')?.getAttribute('value') ?? ''
+    expect(value).toMatch(/^\d{4}-\d{2}-15T09:00$/)
+    expect(new Date(value).getTime()).toBeGreaterThan(Date.now())
   }, 15000)
 
-  it('Publish envía publishAt al server action cuando se elige una fecha (f41)', async () => {
+  it('Publish envía publishAt al server action cuando se programa una fecha con el picker (f41/f45)', async () => {
     publishPostMock.mockResolvedValue({ error: 'forced', draftId: null, savedAt: null })
     const user = userEvent.setup()
     renderEditor()
     const aside = screen.getByRole('complementary', { name: 'Story settings' })
-    await user.type(within(aside).getByLabelText('Publish date'), '2099-12-31T10:30')
+
+    const scheduled = await scheduleFutureDate(user, aside)
 
     await user.click(screen.getByRole('button', { name: 'Publish' }))
     await screen.findByRole('alert')
 
     const formData = publishPostMock.mock.calls[0]?.[1]
-    expect(formData?.get('publishAt')).toBe('2099-12-31T10:30')
+    expect(formData?.get('publishAt')).toBe(scheduled)
   }, 15000)
 
   it('las stats son reales: cuenta palabras del cuerpo y estima el min read', async () => {
@@ -300,6 +323,97 @@ describe('WriteEditor', () => {
     expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('')
     expect(screen.getByRole('textbox', { name: 'Story' })).toHaveValue('')
   })
+
+  // ── Modo Write | Preview (f44) ──
+  it('arranca en modo Write: tabs Write|Preview con Write activo y el textarea Story visible', () => {
+    renderEditor()
+    const tablist = screen.getByRole('tablist', { name: 'Editor mode' })
+    expect(within(tablist).getByRole('tab', { name: 'Write' })).toHaveAttribute('aria-selected', 'true')
+    expect(within(tablist).getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'false')
+    // El textarea del cuerpo es accesible en write (varios tests lo usan).
+    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveAttribute('name', 'body')
+    // En write no se monta el preview del artículo.
+    expect(screen.queryByLabelText('Story preview')).toBeNull()
+  })
+
+  it('al pulsar Preview renderiza el cuerpo markdown con la tipografía del artículo y oculta la toolbar', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.paste('La panadería nocturna')
+    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.paste('Pan **caliente** a las cuatro.\n\n> Para los conductores.')
+
+    await user.click(screen.getByRole('tab', { name: 'Preview' }))
+    expect(screen.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true')
+
+    const preview = screen.getByLabelText('Story preview')
+    // Título con la tipografía del Article Header (Playfair = font-heading).
+    const heading = within(preview).getByRole('heading', { name: 'La panadería nocturna' })
+    expect(heading).toHaveClass('font-heading')
+    // Cuerpo renderizado por MarkdownContent: negrita real + blockquote.
+    expect(within(preview).getByText('caliente').tagName).toBe('STRONG')
+    expect(within(preview).getByText('Para los conductores.').closest('blockquote')).not.toBeNull()
+    // La toolbar de formato deja de mostrarse en preview.
+    expect(screen.getByRole('toolbar', { name: 'Formatting' })).toHaveClass('hidden')
+  }, 15000)
+
+  it('el preview usa el render SEGURO del artículo (f39): un <script> en el cuerpo NO crea un nodo script', async () => {
+    const user = userEvent.setup()
+    const { container } = renderEditor()
+
+    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.paste('Hola<script>window.__pwned = true</script>')
+    await user.click(screen.getByRole('tab', { name: 'Preview' }))
+
+    const preview = screen.getByLabelText('Story preview')
+    expect(preview).toBeInTheDocument()
+    // El HTML crudo queda como TEXTO, nunca como <script> ejecutable.
+    expect(container.querySelector('script')).toBeNull()
+    expect((window as unknown as { __pwned?: boolean }).__pwned).toBeUndefined()
+  }, 15000)
+
+  it('en preview el campo body sigue en el form y conserva el texto al volver a Write', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.paste('Texto que debe sobrevivir al cambio de modo.')
+
+    await user.click(screen.getByRole('tab', { name: 'Preview' }))
+    // El textarea name='body' NO se desmonta en preview (sigue en el form para
+    // que formData.get('body') llegue en el submit).
+    const form = screen.getByRole('form', { name: 'Write a story' })
+    const bodyField = form.querySelector('textarea[name="body"]')
+    expect(bodyField).not.toBeNull()
+    expect(bodyField).toHaveValue('Texto que debe sobrevivir al cambio de modo.')
+
+    // Volver a Write conserva el contenido (estado controlado).
+    await user.click(screen.getByRole('tab', { name: 'Write' }))
+    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveValue(
+      'Texto que debe sobrevivir al cambio de modo.'
+    )
+  }, 15000)
+
+  it('publicar desde el modo Preview envía el body (no se pierde al cambiar de modo)', async () => {
+    publishPostMock.mockResolvedValue({ error: 'forced', draftId: null, savedAt: null })
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.paste('Una historia')
+    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.paste('Cuerpo en **markdown**.')
+    await user.click(screen.getByRole('tab', { name: 'Preview' }))
+
+    await user.click(screen.getByRole('button', { name: 'Publish' }))
+    await screen.findByRole('alert')
+
+    const formData = publishPostMock.mock.calls[0]?.[1]
+    expect(formData?.get('title')).toBe('Una historia')
+    expect(formData?.get('body')).toBe('Cuerpo en **markdown**.')
+  }, 15000)
 
   it('el error de publicar se muestra inline con role alert (patrón f8)', async () => {
     publishPostMock.mockResolvedValue({

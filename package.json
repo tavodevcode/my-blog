@@ -42,7 +42,8 @@
     "supabase": "^2.105.0",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.8",
+    "vitest-axe": "^0.1.0"
   },
   "packageManager": "pnpm@11.1.1"
 }

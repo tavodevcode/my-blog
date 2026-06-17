@@ -78,7 +78,7 @@ test('subir un cover propio a Storage → cover en el editor → publish → cov
   )
 
   // ── Publish → /post/[slug] ──
-  await page.getByRole('button', { name: 'Publish' }).click()
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-storage-cover-${runId}$`))
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 

@@ -7,7 +7,9 @@ import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { CoverImagePicker } from '@/components/ui/cover-image-picker'
 import { EditorToolbar } from '@/components/ui/editor-toolbar'
+import { MarkdownContent } from '@/components/ui/markdown-content'
 import { MobileEditorToolbar } from '@/components/ui/mobile-editor-toolbar'
+import { PublishDatePicker } from '@/components/ui/publish-date-picker'
 import { TopicTagPicker } from '@/components/ui/topic-tag-picker'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { publishPost, saveDraft, type EditorFormState, type PostVisibility } from '@/lib/actions/posts'
@@ -16,11 +18,12 @@ import { readingTimeMinutes } from '@/lib/reading-time'
 import type { Topic } from '@/lib/queries/get-topics'
 
 // Editor /write fiel al frame Mkyd0: Editor Bar propio (sin TopNav) + rule
-// + columna editor 760 (toolbar decorativa, título Playfair 44, cuerpo
-// Inter 17, cover dropzone) + sidebar Story settings 320. Desviación
-// DOCUMENTADA (progress/explore_write_post.md): el botón secondary del
-// diseño dice "Preview"; el acceptance exige drafts y no hay feature de
-// preview, así que se renderiza como "Save draft" (mismo estilo/tamaño).
+// + columna editor 760 (tabs Write|Preview, título Playfair 44, cuerpo
+// Inter 17, cover dropzone) + sidebar Story settings 320. El botón secondary
+// del Editor Bar dice "Save draft" (el acceptance exige drafts); la función
+// "Preview" del diseño Mkyd0 se materializa como el modo Write|Preview (f44):
+// en preview se renderiza el artículo con el MISMO render del reader
+// (MarkdownContent, f39) para que coincida con /post/[slug].
 // En <768px sigue el frame Mobile/Write (P9L6xs): barra X cerrar + Draft
 // saved centrado + Publish 102w, cuerpo 1 columna (título 30, body 16/1.7,
 // dropzone 120h) y M Toolbar fija inferior. La sidebar Story settings es
@@ -57,6 +60,18 @@ export interface WriteEditorProps {
 }
 
 const INITIAL_STATE: EditorFormState = { error: null, draftId: null, savedAt: null }
+
+// Modo del editor (f44): "write" edita markdown; "preview" muestra el resultado
+// final con el MISMO render del artículo (MarkdownContent, f39). El textarea del
+// cuerpo NUNCA se desmonta al pasar a preview (se oculta con `hidden`), para que
+// formData.get('body') siga llegando en el submit (mismo criterio que la sidebar
+// solo-desktop con max-md:hidden).
+type EditorMode = 'write' | 'preview'
+
+const MODE_TABS: ReadonlyArray<{ value: EditorMode, label: string }> = [
+  { value: 'write', label: 'Write' },
+  { value: 'preview', label: 'Preview' },
+]
 
 // Hora local corta para el Draft Badge ("Draft saved 2:35 PM"). Solo se
 // renderiza tras la action (client-side): sin riesgo de hydration mismatch.
@@ -97,6 +112,40 @@ function SettingsLabel ({ children }: { children: React.ReactNode }) {
   )
 }
 
+// Tabs Write | Preview (f44) en la cabecera de la columna del editor. Mismo
+// lenguaje visual que los tabs del producto (LibraryTabs N5LvLh): Geist 14/600,
+// activo subrayado 2px accent-primary, inactivo text-muted; rule inferior que
+// rellena el ancho. role=tablist/tab + aria-selected para accesibilidad.
+function ModeTabs ({ mode, onChange }: { mode: EditorMode, onChange: (mode: EditorMode) => void }) {
+  return (
+    <div role='tablist' aria-label='Editor mode' className='flex items-end'>
+      {MODE_TABS.map((tab) => {
+        const active = mode === tab.value
+        return (
+          <div key={tab.value} className='flex flex-col gap-2 pr-7'>
+            <button
+              type='button'
+              role='tab'
+              aria-selected={active}
+              onClick={() => onChange(tab.value)}
+              className={`text-left font-caption text-sm outline-none transition-colors ${
+                active ? 'font-semibold text-text-primary' : 'text-text-muted hover:text-text-secondary'
+              }`}
+            >
+              {tab.label}
+            </button>
+            <span
+              aria-hidden='true'
+              className={`h-0.5 w-full ${active ? 'bg-accent-primary' : 'bg-transparent'}`}
+            />
+          </div>
+        )
+      })}
+      <div className='mb-px flex-1 border-b border-border-subtle' />
+    </div>
+  )
+}
+
 export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft }: WriteEditorProps) {
   const [saveState, saveAction, savePending] = useActionState(saveDraft, INITIAL_STATE)
   const [publishState, publishAction, publishPending] = useActionState(publishPost, INITIAL_STATE)
@@ -113,16 +162,22 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
   // elección Public/Unlisted sobrevive a Save draft y a los errores. Precarga
   // la visibilidad del draft al editar (getDraftForEdit la incluye).
   const [visibility, setVisibility] = useState<PostVisibility>(initialDraft?.visibility ?? 'public')
-  // Publish date (f41): vacío = "Publish now" (publica al instante); una
-  // fecha/hora futura programa el post (published_at futura, no visible para
-  // anon hasta su fecha — el dueño sí lo ve). CONTROLADO como el resto: tras
-  // una form action React 19 resetea los campos no controlados y se perdería
-  // la elección. Los drafts no llevan fecha (getDraftForEdit no la trae), así
-  // que al editar un draft el control arranca vacío — el usuario reelige al
-  // publicar. El value del input datetime-local es hora LOCAL sin zona; la
-  // server action lo interpreta en la zona del servidor (mismo criterio que
-  // formatPostDate con published_at).
+  // Publish date (f41, control f45): vacío = "Publish now" (publica al instante);
+  // una fecha/hora futura programa el post (published_at futura, no visible para
+  // anon hasta su fecha — el dueño sí lo ve). CONTROLADO como el resto: tras una
+  // form action React 19 resetea los campos no controlados y se perdería la
+  // elección. Los drafts no llevan fecha (getDraftForEdit no la trae), así que al
+  // editar un draft el control arranca vacío — el usuario reelige al publicar. El
+  // value es hora LOCAL sin zona 'YYYY-MM-DDTHH:mm' (lo emite PublishDatePicker en
+  // un hidden name="publishAt"); la server action lo interpreta en la zona del
+  // servidor (mismo criterio que formatPostDate con published_at).
   const [publishAt, setPublishAt] = useState('')
+
+  // Modo Write/Preview (f44). NO se persiste ni viaja al form: es estado de UI
+  // local. Todo lo demás (title/body/cover/topics/visibility/publishAt) es
+  // estado controlado y sobrevive al cambio de modo sin perderse.
+  const [mode, setMode] = useState<EditorMode>('write')
+  const isPreview = mode === 'preview'
 
   // Toolbar funcional (f39): la inserción de markdown opera sobre la selección
   // del textarea del cuerpo. Tras setBody, React re-renderiza el textarea
@@ -205,7 +260,10 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
           espacio inferior para la M Toolbar fija ── */}
       <div className='flex flex-1 justify-center gap-14 pb-16 pl-[120px] pr-20 pt-12 max-md:p-5 max-md:pb-28'>
         <div className='flex w-[760px] flex-col gap-8 max-md:w-full max-md:gap-[18px]'>
-          <EditorToolbar onCommand={handleCommand} className='max-md:hidden' />
+          {/* Tabs Write|Preview (f44) en lugar de la toolbar; la toolbar de
+              formato solo tiene sentido escribiendo, así que vive bajo Write. */}
+          <ModeTabs mode={mode} onChange={setMode} />
+          <EditorToolbar onCommand={handleCommand} className={isPreview ? 'hidden' : 'max-md:hidden'} />
 
           {error !== null && (
             <p
@@ -216,28 +274,47 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
             </p>
           )}
 
-          <textarea
-            name='title'
-            aria-label='Title'
-            placeholder='Give your story a title'
-            rows={1}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            className='w-full resize-none overflow-hidden bg-transparent font-heading text-[44px] font-bold leading-[1.15] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-[30px] max-md:leading-[1.2]'
-          />
+          {/* Modo Write: campos reales del editor. NO se desmontan en preview
+              (se ocultan con `hidden`) para que el textarea name='body' siga en
+              el form y formData.get('body') llegue al submit. */}
+          <div className={`flex flex-col gap-8 max-md:gap-[18px] ${isPreview ? 'hidden' : ''}`}>
+            <textarea
+              name='title'
+              aria-label='Title'
+              placeholder='Give your story a title'
+              rows={1}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              className='w-full resize-none overflow-hidden bg-transparent font-heading text-[44px] font-bold leading-[1.15] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-[30px] max-md:leading-[1.2]'
+            />
 
-          <textarea
-            ref={bodyRef}
-            name='body'
-            aria-label='Story'
-            placeholder='Tell your story…'
-            rows={6}
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            className='w-full resize-none bg-transparent font-body text-[17px] leading-[1.7] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-base'
-          />
+            <textarea
+              ref={bodyRef}
+              name='body'
+              aria-label='Story'
+              placeholder='Tell your story…'
+              rows={6}
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              className='w-full resize-none bg-transparent font-body text-[17px] leading-[1.7] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-base'
+            />
 
-          <CoverImagePicker options={coverOptions} value={cover} onChange={setCover} uid={userId} />
+            <CoverImagePicker options={coverOptions} value={cover} onChange={setCover} uid={userId} />
+          </div>
+
+          {/* Modo Preview (f44): el artículo tal como se publicará. Título con
+              la tipografía del Article Header (Playfair, b7LwnQ) + cuerpo con el
+              MISMO render seguro del artículo (MarkdownContent, f39). Mismo ancho
+              que /post/[slug] (w-[720px]) para que coincida visualmente. Render
+              seguro heredado: un <script> en el body queda como texto, no ejecuta. */}
+          {isPreview && (
+            <div aria-label='Story preview' className='flex w-[720px] max-w-full flex-col gap-7 max-md:w-full max-md:gap-5'>
+              <h1 className='font-heading text-5xl font-bold leading-[1.15] text-text-primary max-md:text-[30px] max-md:leading-[1.18]'>
+                {title.trim() === '' ? 'Untitled story' : title}
+              </h1>
+              <MarkdownContent content={body} />
+            </div>
+          )}
         </div>
 
         {/* ── Settings Sidebar: surface-card + grain, radius-xl, sombra.
@@ -298,23 +375,14 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
             </label>
           </fieldset>
 
-          <div className='flex flex-col gap-3'>
-            <SettingsLabel>PUBLISH DATE</SettingsLabel>
-            {/* Control real (f41): vacío = "Publish now" (al instante); una
-                fecha/hora futura programa el post. Mismo contenedor del frame
-                (border-subtle, radius, Calendar icon nativo del input). */}
-            <input
-              type='datetime-local'
-              name='publishAt'
-              aria-label='Publish date'
-              value={publishAt}
-              onChange={(event) => setPublishAt(event.target.value)}
-              className='w-full rounded-md border border-border-subtle bg-surface-input px-3.5 py-2.5 font-body text-sm text-text-primary outline-none placeholder:text-text-muted'
-            />
-            <span className='font-caption text-xs text-text-muted'>
-              {publishAt === '' ? 'Publishes now' : 'Scheduled for later'}
-            </span>
-          </div>
+          {/* Date picker custom (f45) fiel al componente Pencil "Date Picker —
+              Usage" (a4Ghe2): trigger píldora + popover calendario. Reemplaza el
+              <input datetime-local> de la f41 conservando su contrato: produce el
+              campo del form name="publishAt" con value 'YYYY-MM-DDTHH:mm' local
+              (vacío = "Publish now") y la ayuda "Publishes now"/"Scheduled for
+              later". El estado publishAt sigue CONTROLADO aquí (sobrevive a las
+              form actions de React 19). */}
+          <PublishDatePicker value={publishAt} onChange={setPublishAt} />
 
           <div aria-hidden='true' className='h-px w-full bg-border-subtle' />
 
@@ -335,7 +403,9 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
         </aside>
       </div>
 
-      <MobileEditorToolbar onCommand={handleCommand} />
+      {/* M Toolbar de formato (P9L6xs): solo en modo write — en preview no hay
+          textarea sobre el que operar. */}
+      {!isPreview && <MobileEditorToolbar onCommand={handleCommand} />}
     </form>
   )
 }

@@ -1,19 +1,31 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
-// Feature 41 (scheduled_publish): "Publish date" funcional. Reusa el patrón de
-// write/post-visibility specs (post REAL con título único por run,
-// re-ejecutable sin db:reset).
-//   * Programar con fecha FUTURA → el post no aparece en el home (anon/feed).
-//   * "Publish now" (sin fecha) → aparece en el home de inmediato.
+// Feature 41 (scheduled_publish) + f45 (date picker custom): "Publish date"
+// funcional. Reusa el patrón de write/post-visibility specs (post REAL con
+// título único por run, re-ejecutable sin db:reset).
+//   * Programar con fecha FUTURA (con el picker) → el post no aparece en el home.
+//   * "Publish now" (sin tocar el picker) → aparece en el home de inmediato.
 
 const SEED_EMAIL = 'maya.linde@gusblog.dev'
 const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'gusblog-dev-2026'
 
-// Formato del input datetime-local: 'YYYY-MM-DDTHH:mm' (hora local del server).
-function localDatetimeValue (date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+// Programa una fecha inequívocamente futura con el date picker custom (f45):
+// abre el popover desde el trigger "Publish date", avanza 12 meses (año
+// siguiente → siempre futuro, sin depender del día actual) y elige el día 15
+// (existe en todo mes), luego confirma con "Set date". La hora queda en el
+// default 09:00 del componente.
+async function scheduleFutureDate (page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Publish date' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  for (let i = 0; i < 12; i++) {
+    await dialog.getByRole('button', { name: 'Next month' }).click()
+  }
+  await dialog.getByRole('grid').getByRole('button', { name: /\b15,/ }).click()
+  await dialog.getByRole('button', { name: 'Set date' }).click()
+  // Confirmado: el popover se cierra y el trigger pasa a "Scheduled for later".
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText('Scheduled for later')).toBeVisible()
 }
 
 test('programar con fecha futura → NO aparece en el home (anon)', async ({ page, isMobile }) => {
@@ -28,8 +40,6 @@ test('programar con fecha futura → NO aparece en el home (anon)', async ({ pag
     'The comet is scheduled to pass long after this sentence is written.',
     'No reader should see this story until its appointed hour.',
   ].join('\n\n')
-  // Un año en el futuro: inequívocamente programado.
-  const future = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
 
   await page.goto('/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
@@ -43,11 +53,11 @@ test('programar con fecha futura → NO aparece en el home (anon)', async ({ pag
   await page.getByRole('button', { name: 'Add tag' }).click()
   await page.getByRole('menuitem', { name: 'Craft' }).click()
 
-  // Elegir una fecha futura en el control "Publish date".
-  await page.getByLabel('Publish date').fill(localDatetimeValue(future))
+  // Programar una fecha futura con el date picker custom (f45).
+  await scheduleFutureDate(page)
 
   // Publish → redirige a /post/[slug]; el DUEÑO sí ve su programado por slug.
-  await page.getByRole('button', { name: 'Publish' }).click()
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/${slug}$`), { timeout: 15000 })
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
@@ -81,7 +91,7 @@ test('"Publish now" (sin fecha) → SÍ aparece en el home de inmediato', async 
   await page.getByRole('menuitem', { name: 'Craft' }).click()
 
   // No se toca "Publish date" → publica ya.
-  await page.getByRole('button', { name: 'Publish' }).click()
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-instant-beacon-${runId}$`), { timeout: 15000 })
 
   await page.goto('/')

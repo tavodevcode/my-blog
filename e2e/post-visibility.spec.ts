@@ -44,7 +44,7 @@ test('publicar como Unlisted → accesible por /post/[slug] pero NO en el feed',
   // ── Publish → /post/[slug] responde 200 (legible por link directo) ──
   // El publish es server action + escritura + redirect: bajo la carga de la
   // suite completa puede exceder el timeout por defecto, así que se amplía.
-  await page.getByRole('button', { name: 'Publish' }).click()
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/${slug}$`), { timeout: 15000 })
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
@@ -89,7 +89,7 @@ test('publicar como Public → SÍ aparece en el feed (control de la f40)', asyn
   // Public es el default: no se toca el radio.
   await expect(page.getByRole('radio', { name: /Public/ })).toBeChecked()
 
-  await page.getByRole('button', { name: 'Publish' }).click()
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-public-harbor-${runId}$`), { timeout: 15000 })
 
   await page.goto('/')

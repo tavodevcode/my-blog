@@ -577,6 +577,35 @@
         "Cero hex fuera de globals.css; ./init.sh verde; build de producción OK; e2e del cover verde"
       ],
       "status": "done"
+    },
+    {
+      "id": 44,
+      "name": "editor_live_preview",
+      "title": "Editor: vista previa del resultado (modo Write/Preview)",
+      "description": "Hacer el editor /write usable para no técnicos: además de escribir markdown, poder ver el resultado final tal como se publicará (\"como Notion\"). Añadir un control de modo en el Editor Bar (frame Write Mkyd0/GwdzM) con Write | Preview (en desktop puede ofrecerse además panel lado a lado; en mobile P9L6xs es toggle). En modo Preview renderizar título + cuerpo con EXACTAMENTE el mismo pipeline de render markdown seguro del artículo (feature 39, post-article), con la tipografía del diseño (Playfair/Inter, tokens), de modo que coincida con /post/[slug]. Reusar el componente/render existente, NO duplicar el parser ni los estilos. Sin cambios de modelo de datos: sigue guardando markdown en content. Fiel a Pencil (Editor Bar Mkyd0, render Article b7LwnQ) en light y dark. Sin dependencias nuevas (el render ya existe).",
+      "acceptance": [
+        "En /write hay un control Write/Preview en el Editor Bar; en Preview se ve el artículo (título + cuerpo) tal como se publicará, con la tipografía del diseño",
+        "El preview usa el MISMO render markdown seguro del artículo (f39): un <script> en el contenido NO ejecuta; negrita/cursiva/cita/lista/link/código/imagen se ven igual que en /post/[slug]",
+        "Cambiar de modo no pierde el contenido ni la selección de topic/cover/visibilidad/fecha; el contenido se sigue guardando como markdown (sin cambios de esquema)",
+        "Fiel al diseño en light y dark; usable en mobile (toggle); cero hex fuera de globals.css",
+        "Unit del toggle/preview (render seguro) + E2E (escribir con formato -> Preview coincide -> publicar -> /post/[slug] coincide); ./init.sh --full verde",
+        "Verificación visual contra Mkyd0/GwdzM y b7LwnQ registrada en progress/impl_editor_live_preview.md"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 45,
+      "name": "publish_date_picker",
+      "title": "Date picker custom para la fecha de publicación (fiel a Pencil)",
+      "description": "Sustituir el <input type=datetime-local> de la feature 41 por un date picker custom fiel al componente Pencil 'Date Picker — Usage' (a4Ghe2) y al calendario reusable 'Date Picker' (ixxBP), leídos vía MCP pencil con RUTA ABSOLUTA del .pen de este repo (el editor activo de Pencil es otro archivo). Componente nuevo en src/components/ui/: trigger en píldora radius-full (surface-input) con label 'PUBLISH DATE', valor e icono lucide calendar (Trigger Field nA3FM); al activarlo abre un popover calendario (Cal Header mes/año + nav prev/next, Weekday Row, Cal Grid de días, Cal Divider, Cal Footer con 'Publish now' y 'Set date' sDOTk). Mantener la semántica de la f41: 'Publish now' -> publishAt vacío (now()); fecha/hora futura -> published_at futura (programado); fecha pasada-inválida rechazada. El control sigue enviando publishAt en el form a posts.ts (sin cambios de server action ni de esquema). Accesible (teclado: abrir/cerrar/Esc, navegar el grid, foco gestionado; roles dialog/grid) y fiel en light y dark (Date Picker — Dark x231nh). Si hace falta selección de hora, integrarla coherente con el diseño y documentar la decisión.",
+      "acceptance": [
+        "El control de fecha de /write es el date picker custom fiel a a4Ghe2/ixxBP (trigger píldora + popover calendario con nav de mes y grid de días), verificado contra pencil get_screenshot y registrado en progress/impl_publish_date_picker.md",
+        "Semántica de la f41 intacta: 'Publish now' publica al instante; una fecha futura programa el post (no visible para anon hasta su fecha); fecha pasada-inválida se rechaza con mensaje claro",
+        "Fiel en light y dark (x231nh); accesible por teclado (abrir/cerrar/Esc, navegación del grid, foco) sin violaciones axe serias/críticas",
+        "No cambia el server action ni el esquema (sigue enviando publishAt); cero hex fuera de globals.css",
+        "Unit del componente (navegación de meses, selección, estados Publish now/futura/inválida) + E2E de programar una fecha futura; ./init.sh --full verde"
+      ],
+      "status": "done"
     }
   ]
 }
