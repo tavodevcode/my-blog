@@ -1,11 +1,21 @@
 import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import type { ComponentProps } from 'react'
+import { describe, expect, it, vi } from 'vitest'
 
 import { FeedTabs } from './feed-tabs'
 
-// TransitionLink usa el provider de View Transitions; fuera de él cae a <Link>
-// nativo (router null), que en jsdom renderiza un <a href> normal — suficiente
-// para asertar hrefs y estado activo sin montar el provider.
+// Mockeamos TransitionLink con un drop-in que reenvía las props relevantes a un
+// <a> real y expone `scroll` como data-scroll. Así asertamos de forma robusta
+// que las tabs pasan scroll={false} (f51) sin depender del comportamiento
+// interno de next/link (que no refleja `scroll` como atributo del DOM), y a la
+// vez conservamos href/aria-current/clases para el resto de las aserciones.
+vi.mock('./transition-link', () => ({
+  TransitionLink: ({ href, scroll, children, ...rest }: ComponentProps<'a'> & { scroll?: boolean }) => (
+    <a href={typeof href === 'string' ? href : undefined} data-scroll={String(scroll)} {...rest}>
+      {children}
+    </a>
+  ),
+}))
 
 describe('FeedTabs', () => {
   it('renderiza Latest/Popular/Following como enlaces con su ?feed=', () => {
@@ -44,5 +54,15 @@ describe('FeedTabs', () => {
     expect(
       within(screen.getByRole('link', { name: 'Latest' })).getByText('Latest')
     ).toHaveClass('font-semibold')
+  })
+
+  // f51: el cambio de pestaña navega a la misma ruta (solo cambia ?feed=). Cada
+  // tab debe pasar scroll={false} para que Next NO resetee el scroll al tope.
+  it('cada tab pasa scroll={false} para no saltar al inicio al cambiar (f51)', () => {
+    render(<FeedTabs active='latest' />)
+    const nav = screen.getByRole('navigation', { name: 'Feed tabs' })
+    for (const name of ['Latest', 'Popular', 'Following']) {
+      expect(within(nav).getByRole('link', { name })).toHaveAttribute('data-scroll', 'false')
+    }
   })
 })

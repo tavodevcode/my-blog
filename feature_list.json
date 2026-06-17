@@ -688,7 +688,7 @@
         "Test (unit/E2E) que verifica el cambio de pestaña sin reset de scroll; ./init.sh verde",
         "Cero hex fuera de globals.css"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 52,

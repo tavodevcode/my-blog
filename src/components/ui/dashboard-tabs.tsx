@@ -24,6 +24,10 @@ function TabLink ({ href, label, active }: TabLinkProps) {
   return (
     <TransitionLink
       href={href}
+      // Las tabs navegan a la MISMA ruta (`/dashboard`), solo cambia `?tab=`.
+      // Sin `scroll={false}` el `router.push` de Next resetea el scroll al tope
+      // al cambiar de pestaña (f51); con él se conserva la posición.
+      scroll={false}
       aria-current={active ? 'page' : undefined}
       className='flex flex-col gap-2 pr-7'
     >

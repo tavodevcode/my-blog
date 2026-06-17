@@ -54,6 +54,39 @@ test('las pestañas del feed cambian el contenido vía ?feed= (anon)', async ({ 
   await expect(stories.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/signin')
 })
 
+// f51: cambiar de pestaña del feed NO debe saltar al inicio. Las tabs navegan a
+// la misma ruta (`/`, solo cambia ?feed=) con scroll={false}, así que el push de
+// Next conserva la posición de scroll en vez de resetearla al tope (el síntoma
+// del bug es que scrollY vuelve a 0). Scrolleamos a un offset MODESTO en la
+// región estable sobre el grid del feed: así el cambio de contenido del feed (de
+// distinta altura entre Latest/Popular) no clampa la posición y aislamos el
+// reset-to-top. Viewport-agnóstico (desktop-1440 y mobile-390).
+test('cambiar de pestaña del feed conserva la posición de scroll (f51)', async ({ page }) => {
+  await page.goto('/')
+
+  const tabs = page.getByRole('navigation', { name: 'Feed tabs' })
+  await expect(tabs.getByRole('link', { name: 'Popular' })).toBeVisible()
+
+  const TARGET = 300
+  await page.evaluate((y) => window.scrollTo(0, y), TARGET)
+  const scrollBefore = await page.evaluate(() => window.scrollY)
+  expect(scrollBefore).toBeGreaterThan(0)
+
+  // force: la tab puede quedar fuera del viewport tras el scroll; el click sin
+  // auto-scroll del navegador evita que el propio click contamine la medición.
+  await tabs.getByRole('link', { name: 'Popular' }).click({ force: true })
+  await expect(page).toHaveURL(/\?feed=popular$/)
+  await expect(
+    page.getByRole('navigation', { name: 'Feed tabs' }).getByRole('link', { name: 'Popular' })
+  ).toHaveAttribute('aria-current', 'page')
+
+  // La posición se conserva (~TARGET), NO se resetea a 0. Sin el fix, scrollY
+  // sería 0 (scroll-to-top por defecto de Next). Margen amplio por reflows.
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(TARGET - 100)
+})
+
 // Following con sesión: tras seguir a un autor del seed, sus stories aparecen en
 // el tab Following. Usuario e2e nuevo por run (patrón follow.spec / engagement).
 test('el feed Following muestra las stories del autor que sigo (logueado)', async ({ page }) => {
