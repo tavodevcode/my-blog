@@ -192,14 +192,15 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
   const error = publishState.error ?? saveState.error
   const wordCount = body.trim() === '' ? 0 : body.trim().split(/\s+/).length
 
+  // El contenedor raíz NO es el <form>: la Editor Bar monta el UserMenu (f47),
+  // que tiene su propio <form action={signOut}> para Sign out. Si la barra
+  // estuviese dentro del <form action={publishAction}> habría <form> anidado
+  // (error de hidratación "<form> cannot be a descendant of <form>", f50). Por
+  // eso el form de publicar (id="write-form") envuelve SOLO los inputs (hidden +
+  // editor + sidebar), fuera de la barra; los botones Publish/Save draft viven
+  // en la barra y se asocian al form con el atributo nativo form="write-form".
   return (
-    <form action={publishAction} aria-label='Write a story' className='flex min-h-dvh flex-col'>
-      <input type='hidden' name='draftId' value={saveState.draftId ?? initialDraft?.id ?? ''} />
-      <input type='hidden' name='cover' value={cover ?? ''} />
-      {selectedTopics.map((topic) => (
-        <input key={topic.id} type='hidden' name='topicIds' value={topic.id} />
-      ))}
-
+    <div className='flex min-h-dvh flex-col'>
       {/* ── Editor Bar (U6NGn): space-between, padding [18,64]; en <768px es
           la M Write Bar de P9L6xs: X cerrar + Draft saved centrado + Publish.
           El editor vive en el route group (editor) (layout passthrough): NO
@@ -233,9 +234,15 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
             <DraftBadge savedAt={saveState.savedAt} />
           </span>
         </div>
+        {/* Publish y Save draft están FUERA del <form id="write-form"> (viven en
+            la barra para no anidar el form del UserMenu), así que se asocian a él
+            con el atributo nativo form="write-form": Publish dispara su action
+            (publishAction); Save draft añade formAction={saveAction} para
+            sobrescribirla. Button propaga estas props nativas al <button>. */}
         <div className='flex items-center gap-3.5'>
           <Button
             type='submit'
+            form='write-form'
             variant='secondary'
             formAction={saveAction}
             disabled={pending}
@@ -243,7 +250,7 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
           >
             Save draft
           </Button>
-          <Button type='submit' disabled={pending} className='h-[42px] w-[102px] px-0'>
+          <Button type='submit' form='write-form' disabled={pending} className='h-[42px] w-[102px] px-0'>
             Publish
           </Button>
           <span className='flex max-md:hidden'>
@@ -253,157 +260,167 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
       </header>
       <div aria-hidden='true' className='h-px w-full bg-border-subtle max-md:hidden' />
 
-      {/* ── Editor Content (SB7Si): center, gap 56, padding [48,80,64,120];
+      {/* El <form> de publicar arranca aquí (después de la barra) y envuelve solo
+          los inputs: hidden + contenido del editor + sidebar + M Toolbar. */}
+      <form id='write-form' action={publishAction} aria-label='Write a story' className='flex flex-1 flex-col'>
+        <input type='hidden' name='draftId' value={saveState.draftId ?? initialDraft?.id ?? ''} />
+        <input type='hidden' name='cover' value={cover ?? ''} />
+        {selectedTopics.map((topic) => (
+          <input key={topic.id} type='hidden' name='topicIds' value={topic.id} />
+        ))}
+
+        {/* ── Editor Content (SB7Si): center, gap 56, padding [48,80,64,120];
           en <768px es el M Write Body: 1 columna, gap 18, padding 20 +
           espacio inferior para la M Toolbar fija ── */}
-      <div className='flex flex-1 justify-center gap-14 pb-16 pl-[120px] pr-20 pt-12 max-md:p-5 max-md:pb-28'>
-        <div className='flex w-[760px] flex-col gap-8 max-md:w-full max-md:gap-[18px]'>
-          {/* Tabs Write|Preview (f44) en lugar de la toolbar; la toolbar de
+        <div className='flex flex-1 justify-center gap-14 pb-16 pl-[120px] pr-20 pt-12 max-md:p-5 max-md:pb-28'>
+          <div className='flex w-[760px] flex-col gap-8 max-md:w-full max-md:gap-[18px]'>
+            {/* Tabs Write|Preview (f44) en lugar de la toolbar; la toolbar de
               formato solo tiene sentido escribiendo, así que vive bajo Write. */}
-          <ModeTabs mode={mode} onChange={setMode} />
-          <EditorToolbar onCommand={handleCommand} className={isPreview ? 'hidden' : 'max-md:hidden'} />
+            <ModeTabs mode={mode} onChange={setMode} />
+            <EditorToolbar onCommand={handleCommand} className={isPreview ? 'hidden' : 'max-md:hidden'} />
 
-          {error !== null && (
-            <p
-              role='alert'
-              className='self-start rounded-full bg-accent-secondary px-[18px] py-2 font-caption text-xs text-text-primary'
-            >
-              {error}
-            </p>
-          )}
+            {error !== null && (
+              <p
+                role='alert'
+                className='self-start rounded-full bg-accent-secondary px-[18px] py-2 font-caption text-xs text-text-primary'
+              >
+                {error}
+              </p>
+            )}
 
-          {/* Modo Write: campos reales del editor. NO se desmontan en preview
+            {/* Modo Write: campos reales del editor. NO se desmontan en preview
               (se ocultan con `hidden`) para que el textarea name='body' siga en
               el form y formData.get('body') llegue al submit. */}
-          <div className={`flex flex-col gap-8 max-md:gap-[18px] ${isPreview ? 'hidden' : ''}`}>
-            <textarea
-              name='title'
-              aria-label='Title'
-              placeholder='Give your story a title'
-              rows={1}
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              className='w-full resize-none overflow-hidden bg-transparent font-heading text-[44px] font-bold leading-[1.15] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-[30px] max-md:leading-[1.2]'
-            />
+            <div className={`flex flex-col gap-8 max-md:gap-[18px] ${isPreview ? 'hidden' : ''}`}>
+              <textarea
+                name='title'
+                aria-label='Title'
+                placeholder='Give your story a title'
+                rows={1}
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                className='w-full resize-none overflow-hidden bg-transparent font-heading text-[44px] font-bold leading-[1.15] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-[30px] max-md:leading-[1.2]'
+              />
 
-            <textarea
-              ref={bodyRef}
-              name='body'
-              aria-label='Story'
-              placeholder='Tell your story…'
-              rows={6}
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              className='w-full resize-none bg-transparent font-body text-[17px] leading-[1.7] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-base'
-            />
+              <textarea
+                ref={bodyRef}
+                name='body'
+                aria-label='Story'
+                placeholder='Tell your story…'
+                rows={6}
+                value={body}
+                onChange={(event) => setBody(event.target.value)}
+                className='w-full resize-none bg-transparent font-body text-[17px] leading-[1.7] text-text-primary outline-none [field-sizing:content] placeholder:text-text-muted max-md:text-base'
+              />
 
-            <CoverImagePicker options={coverOptions} value={cover} onChange={setCover} uid={userId} />
-          </div>
+              <CoverImagePicker options={coverOptions} value={cover} onChange={setCover} uid={userId} />
+            </div>
 
-          {/* Modo Preview (f44): el artículo tal como se publicará. Título con
+            {/* Modo Preview (f44): el artículo tal como se publicará. Título con
               la tipografía del Article Header (Playfair, b7LwnQ) + cuerpo con el
               MISMO render seguro del artículo (MarkdownContent, f39). Mismo ancho
               que /post/[slug] (w-[720px]) para que coincida visualmente. Render
               seguro heredado: un <script> en el body queda como texto, no ejecuta. */}
-          {isPreview && (
-            <div aria-label='Story preview' className='flex w-[720px] max-w-full flex-col gap-7 max-md:w-full max-md:gap-5'>
-              <h1 className='font-heading text-5xl font-bold leading-[1.15] text-text-primary max-md:text-[30px] max-md:leading-[1.18]'>
-                {title.trim() === '' ? 'Untitled story' : title}
-              </h1>
-              <MarkdownContent content={body} />
-            </div>
-          )}
-        </div>
-
-        {/* ── Settings Sidebar: surface-card + grain, radius-xl, sombra.
-            Solo-desktop: el frame P9L6xs no la dibuja (los inputs siguen en
-            el DOM y el submit manda visibility=public) ── */}
-        <aside
-          aria-label='Story settings'
-          className='flex w-80 flex-col gap-6 self-start rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-6 shadow-featured max-md:hidden'
-        >
-          <h2 className='font-heading text-xl font-bold text-text-primary'>Story settings</h2>
-
-          <div className='flex flex-col gap-3'>
-            <SettingsLabel>TAGS</SettingsLabel>
-            <TopicTagPicker
-              topics={topics}
-              selected={selectedTopics}
-              onAdd={(topic) => setSelectedTopics((current) => [...current, topic])}
-              onRemove={(topicId) =>
-                setSelectedTopics((current) => current.filter((topic) => topic.id !== topicId))}
-            />
+            {isPreview && (
+              <div aria-label='Story preview' className='flex w-[720px] max-w-full flex-col gap-7 max-md:w-full max-md:gap-5'>
+                <h1 className='font-heading text-5xl font-bold leading-[1.15] text-text-primary max-md:text-[30px] max-md:leading-[1.18]'>
+                  {title.trim() === '' ? 'Untitled story' : title}
+                </h1>
+                <MarkdownContent content={body} />
+              </div>
+            )}
           </div>
 
-          <fieldset className='flex flex-col gap-3'>
-            <legend className='contents'>
-              <SettingsLabel>VISIBILITY</SettingsLabel>
-            </legend>
-            <label className='flex items-start gap-2.5'>
-              <input
-                type='radio'
-                name='visibility'
-                value='public'
-                checked={visibility === 'public'}
-                onChange={() => setVisibility('public')}
-                className='mt-0.5 h-4 w-4 accent-accent-primary'
-              />
-              <span className='flex flex-col gap-0.5'>
-                <span className='font-body text-sm font-semibold text-text-primary'>Public</span>
-                <span className='font-caption text-xs text-text-muted'>
-                  Anyone can read this story
-                </span>
-              </span>
-            </label>
-            <label className='flex items-start gap-2.5'>
-              <input
-                type='radio'
-                name='visibility'
-                value='unlisted'
-                checked={visibility === 'unlisted'}
-                onChange={() => setVisibility('unlisted')}
-                className='mt-0.5 h-4 w-4 accent-accent-primary'
-              />
-              <span className='flex flex-col gap-0.5'>
-                <span className='font-body text-sm font-semibold text-text-primary'>Unlisted</span>
-                <span className='font-caption text-xs text-text-muted'>
-                  Only people with the link
-                </span>
-              </span>
-            </label>
-          </fieldset>
+          {/* ── Settings Sidebar: surface-card + grain, radius-xl, sombra.
+            Solo-desktop: el frame P9L6xs no la dibuja (los inputs siguen en
+            el DOM y el submit manda visibility=public) ── */}
+          <aside
+            aria-label='Story settings'
+            className='flex w-80 flex-col gap-6 self-start rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-6 shadow-featured max-md:hidden'
+          >
+            <h2 className='font-heading text-xl font-bold text-text-primary'>Story settings</h2>
 
-          {/* Date picker custom (f45) fiel al componente Pencil "Date Picker —
+            <div className='flex flex-col gap-3'>
+              <SettingsLabel>TAGS</SettingsLabel>
+              <TopicTagPicker
+                topics={topics}
+                selected={selectedTopics}
+                onAdd={(topic) => setSelectedTopics((current) => [...current, topic])}
+                onRemove={(topicId) =>
+                  setSelectedTopics((current) => current.filter((topic) => topic.id !== topicId))}
+              />
+            </div>
+
+            <fieldset className='flex flex-col gap-3'>
+              <legend className='contents'>
+                <SettingsLabel>VISIBILITY</SettingsLabel>
+              </legend>
+              <label className='flex items-start gap-2.5'>
+                <input
+                  type='radio'
+                  name='visibility'
+                  value='public'
+                  checked={visibility === 'public'}
+                  onChange={() => setVisibility('public')}
+                  className='mt-0.5 h-4 w-4 accent-accent-primary'
+                />
+                <span className='flex flex-col gap-0.5'>
+                  <span className='font-body text-sm font-semibold text-text-primary'>Public</span>
+                  <span className='font-caption text-xs text-text-muted'>
+                    Anyone can read this story
+                  </span>
+                </span>
+              </label>
+              <label className='flex items-start gap-2.5'>
+                <input
+                  type='radio'
+                  name='visibility'
+                  value='unlisted'
+                  checked={visibility === 'unlisted'}
+                  onChange={() => setVisibility('unlisted')}
+                  className='mt-0.5 h-4 w-4 accent-accent-primary'
+                />
+                <span className='flex flex-col gap-0.5'>
+                  <span className='font-body text-sm font-semibold text-text-primary'>Unlisted</span>
+                  <span className='font-caption text-xs text-text-muted'>
+                    Only people with the link
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+
+            {/* Date picker custom (f45) fiel al componente Pencil "Date Picker —
               Usage" (a4Ghe2): trigger píldora + popover calendario. Reemplaza el
               <input datetime-local> de la f41 conservando su contrato: produce el
               campo del form name="publishAt" con value 'YYYY-MM-DDTHH:mm' local
               (vacío = "Publish now") y la ayuda "Publishes now"/"Scheduled for
               later". El estado publishAt sigue CONTROLADO aquí (sobrevive a las
               form actions de React 19). */}
-          <PublishDatePicker value={publishAt} onChange={setPublishAt} />
+            <PublishDatePicker value={publishAt} onChange={setPublishAt} />
 
-          <div aria-hidden='true' className='h-px w-full bg-border-subtle' />
+            <div aria-hidden='true' className='h-px w-full bg-border-subtle' />
 
-          <div className='flex items-center justify-between font-caption text-xs text-text-muted'>
-            <span>{wordCount} words</span>
-            <span>~{readingTimeMinutes(body)} min read</span>
-          </div>
+            <div className='flex items-center justify-between font-caption text-xs text-text-muted'>
+              <span>{wordCount} words</span>
+              <span>~{readingTimeMinutes(body)} min read</span>
+            </div>
 
-          <div className='relative h-[170px] overflow-hidden rounded-lg border-[1.5px] border-crayon shadow-crayon'>
-            <Image
-              src='/images/generated-1781129667390.png'
-              alt=''
-              fill
-              sizes='320px'
-              className='object-cover'
-            />
-          </div>
-        </aside>
-      </div>
+            <div className='relative h-[170px] overflow-hidden rounded-lg border-[1.5px] border-crayon shadow-crayon'>
+              <Image
+                src='/images/generated-1781129667390.png'
+                alt=''
+                fill
+                sizes='320px'
+                className='object-cover'
+              />
+            </div>
+          </aside>
+        </div>
 
-      {/* M Toolbar de formato (P9L6xs): solo en modo write — en preview no hay
-          textarea sobre el que operar. */}
-      {!isPreview && <MobileEditorToolbar onCommand={handleCommand} />}
-    </form>
+        {/* M Toolbar de formato (P9L6xs): solo en modo write — en preview no hay
+            textarea sobre el que operar. */}
+        {!isPreview && <MobileEditorToolbar onCommand={handleCommand} />}
+      </form>
+    </div>
   )
 }

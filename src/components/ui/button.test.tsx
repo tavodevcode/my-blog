@@ -64,6 +64,18 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
+  it('propaga las props nativas de asociación a un form (form, formAction) al <button>', () => {
+    // f50: en el editor /write los botones Publish/Save draft viven FUERA del
+    // <form> (para no anidar el form del UserMenu) y se asocian con form="...".
+    // Save draft sobrescribe el action con formAction. Este test fija que Button
+    // reenvía ambas props nativas al <button> subyacente.
+    function noop () {}
+    render(<Button type='submit' form='write-form' formAction={noop}>Save draft</Button>)
+    const button = screen.getByRole('button', { name: 'Save draft' })
+    expect(button).toHaveAttribute('form', 'write-form')
+    expect(button).toHaveAttribute('formaction')
+  })
+
   it('respeta disabled: no dispara onClick', async () => {
     const user = userEvent.setup()
     const onClick = vi.fn()

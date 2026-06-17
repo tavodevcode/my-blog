@@ -184,6 +184,48 @@ describe('WriteEditor', () => {
     expect(within(form).getByRole('textbox', { name: 'Story' })).toHaveAttribute('name', 'body')
   })
 
+  // ── f50: estructura sin <form> anidado ──
+  it('Publish y Save draft están FUERA del form de publicar y se asocian con form="write-form"', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    const form = screen.getByRole('form', { name: 'Write a story' })
+    expect(form).toHaveAttribute('id', 'write-form')
+
+    const publish = screen.getByRole('button', { name: 'Publish' })
+    const saveDraft = screen.getByRole('button', { name: 'Save draft' })
+    // Viven en la barra (header), no dentro del <form>...
+    expect(form).not.toContainElement(publish)
+    expect(form).not.toContainElement(saveDraft)
+    // ...pero quedan asociados a él por el atributo nativo form="write-form".
+    expect(publish).toHaveAttribute('form', 'write-form')
+    expect(saveDraft).toHaveAttribute('form', 'write-form')
+
+    // Y siguen disparando sus actions: Save draft con su formAction; Publish con
+    // el action del form. (Mocks: cualquier respuesta sirve para verificar la
+    // llamada.)
+    saveDraftMock.mockResolvedValue({ error: 'forced', draftId: null, savedAt: null })
+    await user.click(saveDraft)
+    expect(saveDraftMock).toHaveBeenCalledTimes(1)
+  }, 15000)
+
+  it('el <form> del Sign out (UserMenu) NO queda anidado dentro del form de publicar (f50)', async () => {
+    const user = userEvent.setup()
+    const { container } = renderEditor()
+    const publishForm = screen.getByRole('form', { name: 'Write a story' })
+
+    // El editor declara exactamente UN form propio (el de publicar) en reposo;
+    // el del UserMenu solo se monta al abrir el menú.
+    expect(container.querySelectorAll('form')).toHaveLength(1)
+
+    await user.click(screen.getByRole('button', { name: 'Account menu for Maya Linde' }))
+    const signOut = screen.getByRole('menuitem', { name: 'Sign out' })
+    const signOutForm = signOut.closest('form')
+    expect(signOutForm).not.toBeNull()
+    // El form de Sign out NO es descendiente del form de publicar (HTML válido).
+    expect(publishForm).not.toContainElement(signOut)
+    expect(publishForm.querySelector('form')).toBeNull()
+  }, 15000)
+
   it('el sidebar muestra Story settings con ambas visibilidades y el date picker (f41/f45)', () => {
     renderEditor()
     const aside = screen.getByRole('complementary', { name: 'Story settings' })

@@ -661,6 +661,48 @@
         "Cero hex fuera de globals.css; ./init.sh --full verde"
       ],
       "status": "done"
+    },
+    {
+      "id": 50,
+      "name": "fix_editor_nested_form",
+      "title": "Fix: error de hidratación <form> dentro de <form> en /write",
+      "description": "Regresión de la f47: el `<form action={publishAction}>` del editor (`src/components/ui/write-editor.tsx:196`) envuelve toda la Editor Bar, que ahora monta `<UserMenu>` (f47); el UserMenu usa `<form action={signOut}>` (`src/components/layout/user-menu.tsx:102`) para Sign out → form anidado → Console Error 'In HTML, <form> cannot be a descendant of <form>. This will cause a hydration error.' Fix EDITOR-LOCAL (NO tocar user-menu.tsx; en TopNav/MobileNav el UserMenu no está dentro de ningún form, así que ahí es correcto): reestructurar write-editor.tsx para que la Editor Bar (header con back-to-dashboard + UserMenu) quede FUERA del `<form>`; el `<form id=\"write-form\" action={publishAction}>` envuelve solo los inputs hidden (draftId/cover/topics) + el contenido del editor + la sidebar; los botones Publish (~:246) y Save draft (~:237, conserva formAction={saveAction}) se asocian al form con el atributo nativo `form=\"write-form\"`. Verificar que el componente Button propaga las props nativas form/formAction al <button>. No hay otros forms anidados (date picker f45, cover, topics no contienen <form>).",
+      "acceptance": [
+        "/write ya no emite el Console Error '<form> cannot be a descendant of <form>'; no hay forms anidados en el editor",
+        "Publicar y Guardar borrador siguen funcionando (inputs hidden y botones asociados al form de publish vía form=/formAction); el Sign out del UserMenu sigue funcionando",
+        "El UserMenu del editor sigue ofreciendo Dashboard/Your Library/Settings/Sign out y el back-to-dashboard (f47) intactos; user-menu.tsx sin cambios (TopNav/MobileNav intactos)",
+        "E2E del editor reforzado con un guard que falla si /write emite pageerror/console error de hidratación (anti-regresión); ./init.sh --full verde",
+        "Cero hex fuera de globals.css"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 51,
+      "name": "fix_feed_tab_scroll",
+      "title": "Fix: las pestañas del feed (y del dashboard) saltan al inicio al cambiar",
+      "description": "Al cambiar de pestaña del feed del home (Latest/Popular/Following, f49) la página salta al inicio: la navegación `?feed=` usa el scroll-to-top por defecto de Next en `router.push`. `TransitionLink` YA soporta `scroll={false}` y lo propaga hasta `router.push` (`transition-link.tsx` → `transition-router-provider.tsx`), pero las tabs no lo pasan. Fix mínimo: añadir `scroll={false}` al `<TransitionLink>` de las tabs del feed (`src/components/ui/feed-tabs.tsx`). Aplicar lo mismo a los tabs por query del dashboard (`src/components/ui/dashboard-tabs.tsx`, `?tab=`, f46) por consistencia (mismo salto). El cambio es same-pathname (solo cambia el query), por lo que el provider de foco de la f28 no interviene (corre sobre usePathname); no hay que tocar el provider.",
+      "acceptance": [
+        "Cambiar entre las pestañas del feed del home (Latest/Popular/Following) actualiza el feed SIN saltar al inicio (se conserva la posición de scroll)",
+        "Los tabs del dashboard (Published/Drafts/Archived) tampoco saltan al inicio al cambiar de pestaña",
+        "La navegación entre rutas distintas conserva su comportamiento normal de scroll; el foco-a-h1 de la f28 intacto",
+        "Test (unit/E2E) que verifica el cambio de pestaña sin reset de scroll; ./init.sh verde",
+        "Cero hex fuera de globals.css"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 52,
+      "name": "fix_follow_buttons_coverage",
+      "title": "Fix: cablear los botones Follow que quedaron inertes (directorio, búsqueda, bio)",
+      "description": "La f48 solo cableó el botón Follow del header del perfil. Quedan 3 botones Follow inertes (`<Button disabled>`): directorio de autores (`src/components/ui/author-directory-card.tsx:89`, /authors), resultados de autor en búsqueda (`src/components/ui/author-result-card.tsx:71`, /search) y la bio card del artículo (`src/components/ui/post-article.tsx:245`). Fix: reemplazarlos por el `<FollowButton>` real de la f48 reusando las acciones `followAuthor`/`unfollowAuthor` (sin cambios de backend/esquema). Resolver el estado de follow: en /authors y /search EN LOTE con `getFollowingAuthorIds(viewerId)` (las queries `getAuthorsDirectory`/`searchAuthors` ya traen el `id` del autor); en la bio del artículo con `isFollowing` (un autor) — para ello añadir el `id` del autor al select de `src/lib/queries/get-post-by-slug.ts` y al tipo `ArticlePost.author`. Ocultar el botón cuando el autor es el propio viewer (como hace el perfil). Conservar el `z-10` de las cards para no romper el stretched-link de navegación. Mantener la visibilidad responsive existente (no cambiar breakpoints, p. ej. `max-md:hidden` donde ya esté). Actualizar comentarios/tests que aún afirman 'no hay backend de follows'.",
+      "acceptance": [
+        "Los botones Follow del directorio /authors, de los resultados de autor en /search y de la bio del artículo funcionan (seguir/dejar de seguir, estado Follow/Following, anon → /signin), reusando el FollowButton y las acciones de la f48",
+        "El estado follow se resuelve correctamente: en lote vía getFollowingAuthorIds en /authors y /search; isFollowing en la bio del post; get-post-by-slug expone el id del autor",
+        "El botón no aparece para el propio viewer; el stretched-link/navegación de las cards sigue funcionando (z-10 intacto)",
+        "Tests RTL/integración de los botones cableados + E2E de follow desde /authors; ./init.sh --full verde",
+        "Cero hex fuera de globals.css; sin cambios de esquema"
+      ],
+      "status": "pending"
     }
   ]
 }

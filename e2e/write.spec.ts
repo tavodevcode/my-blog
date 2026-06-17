@@ -1,3 +1,4 @@
+import type { ConsoleMessage, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 
 // Write Post (feature 10), contra pnpm dev + Supabase local seedeado.
@@ -9,11 +10,38 @@ const SEED_EMAIL = 'maya.linde@gusblog.dev'
 // Password compartida del seed, documentada en .env.example.
 const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'gusblog-dev-2026'
 
+// f50: el editor mete UserMenu (que usa <form action={signOut}>) en la Editor
+// Bar. Si la barra quedase dentro del <form action={publishAction}> habría
+// <form> anidado → React lo reporta como Console Error de hidratación. Este
+// helper recolecta los mensajes que delatan esa regresión (console.error y
+// pageerror) para afirmar que NO aparecen. El patrón del listener sigue al guard
+// de pageerror de view-transitions.spec.ts (f29).
+const NESTED_FORM_PATTERN = /<form> cannot be a descendant of <form>|cannot be a descendant of <form>|hydrat/i
+
+function collectHydrationErrors (page: Page): string[] {
+  const errors: string[] = []
+  const onConsole = (message: ConsoleMessage): void => {
+    if (message.type() === 'error' && NESTED_FORM_PATTERN.test(message.text())) {
+      errors.push(message.text())
+    }
+  }
+  const onPageError = (error: Error): void => {
+    if (NESTED_FORM_PATTERN.test(error.message)) errors.push(error.message)
+  }
+  page.on('console', onConsole)
+  page.on('pageerror', onPageError)
+  return errors
+}
+
 test('signin → /write → draft → topic → cover → publish → visible en el feed', async ({ page, isMobile }) => {
   // El editor ya es responsive (f21, frame P9L6xs), pero este flujo usa la
   // sidebar Story settings (topic picker), que es solo-desktop por diseño:
   // el frame mobile no la dibuja.
   test.skip(isMobile, 'el flujo usa la sidebar Story settings, solo-desktop por el frame P9L6xs')
+
+  // Guard f50: el flujo de publicar real no debe emitir el error de hidratación
+  // de <form> anidado en ningún punto (carga + interacción).
+  const hydrationErrors = collectHydrationErrors(page)
 
   const runId = Date.now()
   const title = `E2E night bus bakery ${runId}`
@@ -65,6 +93,9 @@ test('signin → /write → draft → topic → cover → publish → visible en
   await expect(
     page.locator('#latest article').filter({ hasText: title }).first()
   ).toBeVisible()
+
+  // El flujo completo no produjo el error de <form> anidado (f50).
+  expect(hydrationErrors, hydrationErrors.join('\n')).toHaveLength(0)
 })
 
 test('modo Preview (f44): escribir con formato → Preview coincide → publicar → /post coincide', async ({ page, isMobile }) => {
@@ -121,4 +152,40 @@ test('usuario anónimo en /write es redirigido a /signin', async ({ page }) => {
   await page.goto('/write')
   await expect(page).toHaveURL('/signin')
   await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
+})
+
+test('f50: /write no emite el Console Error de <form> anidado al cargar ni al abrir el UserMenu', async ({ page, isMobile }) => {
+  // El UserMenu (con su <form action={signOut}>) es solo-desktop en el editor; en
+  // mobile el acceso al dashboard lo cubre la X. La regresión f47 (form anidado)
+  // se reproducía en desktop, así que el guard se centra ahí.
+  test.skip(isMobile, 'el UserMenu del editor es solo-desktop (frame P9L6xs); en mobile la salida es la X')
+
+  const hydrationErrors = collectHydrationErrors(page)
+
+  await page.goto('/signin')
+  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL('/')
+
+  await page.goto('/write')
+  // El editor cargó e hidrató: el título es interactivo.
+  await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible()
+
+  // Abrir el UserMenu monta su <form action={signOut}> (la pieza que antes
+  // anidaba). Debe quedar fuera del form de publicar, sin error.
+  await page.getByRole('button', { name: /^Account menu for / }).click()
+  await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible()
+  // El editor sigue teniendo un único <form> propio (el de publicar) + el del
+  // Sign out, NO anidados: el de Sign out no es descendiente del de publicar.
+  const signOutNestedInPublishForm = page.locator('form[aria-label="Write a story"] form')
+  await expect(signOutNestedInPublishForm).toHaveCount(0)
+
+  // Alternar a Preview y volver tampoco reintroduce el error (re-render del árbol).
+  await page.getByRole('tab', { name: 'Preview' }).click()
+  await page.getByRole('tab', { name: 'Write' }).click()
+
+  // Margen para que cualquier console.error de hidratación tardío se registre.
+  await page.waitForTimeout(300)
+  expect(hydrationErrors, hydrationErrors.join('\n')).toHaveLength(0)
 })
