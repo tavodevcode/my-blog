@@ -703,6 +703,20 @@
         "Cero hex fuera de globals.css; sin cambios de esquema"
       ],
       "status": "done"
+    },
+    {
+      "id": 53,
+      "name": "article_share_more_actions",
+      "title": "Cablear los botones de compartir y «...» del lector de artículos",
+      "description": "Cablear los dos botones inertes (`<button disabled>`) de la cabecera del lector de artículos (`src/components/ui/post-article.tsx`): compartir (icono lucide Share) y más opciones (icono Ellipsis), presentes en la byline desktop (líneas ~172-189, frame b7LwnQ) y en la M Article Bar mobile (líneas ~92-109, frame k2AKJQ). Sin backend, sin cambios de esquema y sin dependencias nuevas. (1) SHARE: nuevo client island `src/components/ui/share-button.tsx` (molde de bookmark-button.tsx) que usa la Web Share API (`navigator.share({title,url})`) cuando existe — ignorando AbortError si el usuario cancela — y si no hace fallback a `navigator.clipboard.writeText(url)` con una confirmación accesible (`role=status` aria-live polite, transitoria, p. ej. 'Link copied'). (2) MÁS OPCIONES: nuevo client island `src/components/ui/article-more-menu.tsx` que REUSA el patrón accesible del UserMenu (`src/components/layout/user-menu.tsx`: useRef + cierre por pointerdown fuera + Escape + role=menu/menuitem + aria-haspopup/aria-expanded + foco) con tres acciones cliente: 'Copy link' (clipboard + misma confirmación), 'Share on X' (abre `https://twitter.com/intent/tweet?text=<título>&url=<url>` en pestaña nueva, rel=noopener) y 'Share via email' (`mailto:?subject=<título>&body=<url>`). La URL es la canónica ABSOLUTA del post construida en cliente con `window.location.origin` + `/post/${post.slug}` (slug ya en props) y el texto usa `post.title`. Reemplazar los botones disabled inline en AMBAS ubicaciones (desktop y mobile) por los nuevos componentes, conservando fidelidad de iconos (lucide Share/Ellipsis, h-5 w-5, gap, color text-text-secondary) y la visibilidad responsive existente. El menú es una extensión fuera de Pencil (como el UserMenu f37): estilarlo consistente con el UserMenu y los tokens, en light y dark. Quitar los comentarios/labels obsoletos ('not available yet', nota A-002). Accesibilidad sin regresiones (axe).",
+      "acceptance": [
+        "El botón de compartir usa la Web Share API nativa donde existe y, donde no, copia el enlace al portapapeles con confirmación accesible (role=status); funciona en la byline desktop y en la M Article Bar mobile",
+        "El botón «...» abre un menú accesible (role menu/menuitem, aria-haspopup/expanded, cierre por Escape y click-fuera, foco gestionado) con 'Copy link', 'Share on X' y 'Share via email'; X y email abren intent/mailto en pestaña nueva (rel=noopener) y 'Copy link' muestra la confirmación accesible",
+        "El enlace compartido es la URL canónica absoluta de /post/[slug] (window.location.origin + post.slug) y el texto usa el título del post; sin backend, sin cambios de esquema, sin dependencias nuevas (package.json sin cambios)",
+        "Fidelidad visual de los iconos en byline desktop (b7LwnQ) y M Article Bar mobile (k2AKJQ) en light y dark, registrada en progress/impl_article_share_more_actions.md; el menú es consistente con el UserMenu y los tokens",
+        "Tests RTL de los nuevos componentes (share: fallback a copiar con clipboard mockeado; menú: rinde los 3 items, cierra con Escape/click-fuera, hrefs correctos de X y mailto) + E2E del flujo determinista (abrir «...» → Copy link → confirmación); cero hex fuera de globals.css; ./init.sh --full verde"
+      ],
+      "status": "done"
     }
   ]
 }

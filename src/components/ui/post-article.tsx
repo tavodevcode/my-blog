@@ -1,10 +1,11 @@
-import { Ellipsis, Share } from 'lucide-react'
 import Image from 'next/image'
+import { ArticleMoreMenu } from '@/components/ui/article-more-menu'
 import { Avatar } from '@/components/ui/avatar'
 import { BackButton } from '@/components/ui/back-button'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
 import { ClapButton } from '@/components/ui/clap-button'
 import { FollowButton } from '@/components/ui/follow-button'
+import { ShareButton } from '@/components/ui/share-button'
 import { MarkdownContent } from '@/components/ui/markdown-content'
 import { TagPill } from '@/components/ui/tag-pill'
 import { TransitionLink } from '@/components/ui/transition-link'
@@ -87,26 +88,8 @@ export function PostArticle ({ post, engagement, viewerId, viewerFollowing }: Po
         <BackButton />
         <div className='flex items-center gap-4'>
           <BookmarkButton postId={engagement.postId} bookmarked={engagement.bookmarked} />
-          {/* A-002: afordancias de acción honestas (sin backend) → botones
-              deshabilitados con label accesible, no iconos aria-hidden. */}
-          <button
-            type='button'
-            disabled
-            aria-label='Share (not available yet)'
-            title='Sharing is not available yet'
-            className='text-text-secondary'
-          >
-            <Share aria-hidden='true' className='h-5 w-5' />
-          </button>
-          <button
-            type='button'
-            disabled
-            aria-label='More options (not available yet)'
-            title='More options are not available yet'
-            className='text-text-secondary'
-          >
-            <Ellipsis aria-hidden='true' className='h-5 w-5' />
-          </button>
+          <ShareButton slug={post.slug} title={post.title} />
+          <ArticleMoreMenu slug={post.slug} title={post.title} />
         </div>
       </div>
 
@@ -157,9 +140,8 @@ export function PostArticle ({ post, engagement, viewerId, viewerFollowing }: Po
           </div>
 
           {/* Fila de iconos 20px gap 18 de b7LwnQ: clap (extensión f11) +
-              bookmark reales; share y ellipsis siguen decorativos (sin
-              feature). En mobile la fila no existe (k2AKJQ): las acciones
-              viven en la M Article Bar. */}
+              bookmark + share + more, todos reales. En mobile la fila no
+              existe (k2AKJQ): las acciones viven en la M Article Bar. */}
           <div className='flex items-center gap-[18px] max-md:hidden'>
             <ClapButton
               postId={engagement.postId}
@@ -167,26 +149,8 @@ export function PostArticle ({ post, engagement, viewerId, viewerFollowing }: Po
               userClaps={engagement.userClaps}
             />
             <BookmarkButton postId={engagement.postId} bookmarked={engagement.bookmarked} />
-            {/* A-002: ver nota de la M Article Bar — botones deshabilitados
-                accesibles en lugar de iconos aria-hidden. */}
-            <button
-              type='button'
-              disabled
-              aria-label='Share (not available yet)'
-              title='Sharing is not available yet'
-              className='text-text-secondary'
-            >
-              <Share aria-hidden='true' className='h-5 w-5' />
-            </button>
-            <button
-              type='button'
-              disabled
-              aria-label='More options (not available yet)'
-              title='More options are not available yet'
-              className='text-text-secondary'
-            >
-              <Ellipsis aria-hidden='true' className='h-5 w-5' />
-            </button>
+            <ShareButton slug={post.slug} title={post.title} />
+            <ArticleMoreMenu slug={post.slug} title={post.title} />
           </div>
         </div>
       </header>

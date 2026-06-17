@@ -256,7 +256,8 @@ describe('PostArticle', () => {
     const back = screen.getByRole('button', { name: 'Go back' })
     const bar = back.parentElement
     expect(bar).toHaveClass('md:hidden')
-    // back + bookmark + share + ellipsis (A-002: ya no son iconos aria-hidden).
+    // back + bookmark + share (ShareButton) + more (ArticleMoreMenu trigger):
+    // 4 triggers reales (f53: ya no son botones disabled).
     expect(bar?.querySelectorAll('button')).toHaveLength(4)
   })
 
@@ -266,22 +267,20 @@ describe('PostArticle', () => {
     expect(clap.closest('div.flex.items-center')).toHaveClass('max-md:hidden')
   })
 
-  it('share y ellipsis son botones deshabilitados accesibles en byline y barra mobile (A-002)', () => {
+  it('share y «...» son client islands funcionales (f53) en byline y barra mobile', () => {
     renderArticle()
-    // Ya no son iconos aria-hidden invisibles a teclado/AT: cada uno aparece
-    // dos veces (byline desktop + M Article Bar) como <button disabled> con
-    // aria-label explicativo y title.
-    const shareButtons = screen.getAllByRole('button', { name: 'Share (not available yet)' })
+    // Ahora son ShareButton y ArticleMoreMenu reales, cada uno presente dos
+    // veces (byline desktop + M Article Bar mobile) y habilitados.
+    const shareButtons = screen.getAllByRole('button', { name: 'Share this story' })
     expect(shareButtons).toHaveLength(2)
-    for (const button of shareButtons) {
-      expect(button).toBeDisabled()
-      expect(button).toHaveAttribute('title', 'Sharing is not available yet')
-    }
-    const moreButtons = screen.getAllByRole('button', { name: 'More options (not available yet)' })
+    for (const button of shareButtons) expect(button).toBeEnabled()
+    // El trigger del menú "..." anuncia su popover (aria-haspopup/expanded).
+    const moreButtons = screen.getAllByRole('button', { name: 'More options' })
     expect(moreButtons).toHaveLength(2)
     for (const button of moreButtons) {
-      expect(button).toBeDisabled()
-      expect(button).toHaveAttribute('title', 'More options are not available yet')
+      expect(button).toBeEnabled()
+      expect(button).toHaveAttribute('aria-haspopup', 'menu')
+      expect(button).toHaveAttribute('aria-expanded', 'false')
     }
   })
 
