@@ -16,6 +16,12 @@ vi.mock('@/lib/actions/posts', () => ({
   publishPost: publishPostMock,
 }))
 
+// El avatar del Editor Bar es ahora el UserMenu real (f47), cuyo "Sign out"
+// dispara la Server Action signOut: se mockea para poder renderizarlo.
+vi.mock('@/lib/actions/auth', () => ({
+  signOut: vi.fn(),
+}))
+
 function makeTopic (n: number, name: string): Topic {
   return {
     id: `00000000-0000-4000-a000-00000000000${n}`,
@@ -71,16 +77,57 @@ describe('WriteEditor', () => {
     expect(screen.getByText('Draft')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save draft' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Publish' })).toBeInTheDocument()
+    // El avatar es ahora el botón del UserMenu (f47); la imagen sigue presente.
     expect(screen.getByRole('img', { name: 'Maya Linde' })).toBeInTheDocument()
   })
 
-  it('en mobile (P9L6xs): X cierra a /, logo/Save draft/avatar solo-desktop y badge centrado', () => {
+  // ── Chrome del editor (f47): volver al dashboard + UserMenu ──
+  it('tiene un back link a /dashboard en el Editor Bar (desktop, fiel a Mkyd0)', () => {
+    renderEditor()
+    const back = screen.getByRole('link', { name: 'Dashboard' })
+    expect(back).toHaveAttribute('href', '/dashboard')
+    // Solo-desktop: en mobile la salida al dashboard la cubre la X (abajo).
+    expect(back).toHaveClass('max-md:hidden')
+  })
+
+  it('el avatar del Editor Bar es el UserMenu real (f37): abre Dashboard, Your Library, Settings y Sign out', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    const trigger = screen.getByRole('button', { name: 'Account menu for Maya Linde' })
+    expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(trigger)
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+
+    const items = screen.getAllByRole('menuitem')
+    expect(items).toHaveLength(4)
+    expect(items[0]).toHaveTextContent('Dashboard')
+    expect(items[0]).toHaveAttribute('href', '/dashboard')
+    expect(items[1]).toHaveTextContent('Your Library')
+    expect(items[1]).toHaveAttribute('href', '/library')
+    expect(items[2]).toHaveTextContent('Settings')
+    expect(items[2]).toHaveAttribute('href', '/settings')
+    expect(items[3]).toHaveTextContent('Sign out')
+
+    // Esc cierra el menú (accesibilidad heredada del UserMenu).
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('menu')).toBeNull()
+  }, 15000)
+
+  it('en mobile (P9L6xs): X cierra a /dashboard, logo/Save draft/avatar solo-desktop y badge centrado', () => {
     renderEditor()
     const close = screen.getByRole('link', { name: 'Close editor' })
-    expect(close).toHaveAttribute('href', '/')
+    expect(close).toHaveAttribute('href', '/dashboard')
     expect(close).toHaveClass('hidden', 'max-md:flex')
     expect(screen.getByRole('link', { name: 'gusblog' })).toHaveClass('max-md:hidden')
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveClass('max-md:hidden')
     expect(screen.getByRole('button', { name: 'Save draft' })).toHaveClass('max-md:hidden')
+    // El UserMenu del editor es solo-desktop (su contenedor max-md:hidden); en
+    // mobile el acceso al dashboard lo cubre la X.
+    expect(screen.getByRole('button', { name: 'Account menu for Maya Linde' }).closest('span'))
+      .toHaveClass('max-md:hidden')
     expect(screen.getByText('Draft').parentElement)
       .toHaveClass('max-md:absolute', 'max-md:left-1/2')
   })

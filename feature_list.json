@@ -606,6 +606,61 @@
         "Unit del componente (navegación de meses, selección, estados Publish now/futura/inválida) + E2E de programar una fecha futura; ./init.sh --full verde"
       ],
       "status": "done"
+    },
+    {
+      "id": 46,
+      "name": "dashboard_archive",
+      "title": "Dashboard: pestaña Archived funcional (archivar/desarchivar stories)",
+      "description": "Hacer funcional la pestaña Archived del Writer Dashboard (frame Vspox / mobile fXa3U), hoy un tab muerto (parseDashboardTab mapea 'archived' a 'published'). Migración ADITIVA en supabase/migrations/: columna archived_at timestamptz null en posts (ortogonal a status, mismo patrón que visibility de la f40); regenerar database.types.ts. Server actions archivePost/unarchivePost en src/lib/actions/posts.ts (molde deleteDraft -> setPostArchived: update archived_at, maybeSingle null = error honesto, RLS impide ajenos, revalidatePath). StoryRowMenu (story-row-menu.tsx): añadir Archive (reversible, sin confirm) y Unarchive como role=menuitem. dashboard-tabs.tsx: Archived pasa a tab real (parseDashboardTab deja de mapearlo a published); la query del dashboard devuelve los archivados del dueño y Published/Drafts los excluyen. Filtrar archived_at IS NULL en TODAS las queries de listado público (get-feed-posts, get-featured-posts, get-author-posts, get-topic-with-posts, search-posts, conteos de directories) y en sitemap; reescribir la policy posts_select_published_or_own sumando 'and archived_at is null' a la rama pública (un archivado tampoco se lee por /post/[slug] para anon; el dueño sí lo ve). Tests de integración gemelos de post-visibility.int.",
+      "acceptance": [
+        "Archivar una story desde el kebab del dashboard la mueve a la pestaña Archived; desarchivar la devuelve a Published/Drafts; el dueño ve sus archivados, anon no (ni en listados ni por /post/[slug])",
+        "Migración aditiva (archived_at timestamptz null) + policy RLS de select actualizada; database.types.ts regenerado y committeado; Published/Drafts del dashboard excluyen archivados",
+        "Todas las queries de listado público y el sitemap excluyen archivados; tests de integración (archivado fuera de listados/slug para anon, visible para el dueño)",
+        "Tests RTL de los tabs/kebab actualizados (Archived ya no inerte); fidelidad visual contra Vspox/fXa3U registrada en el review",
+        "Cero hex fuera de globals.css; ./init.sh --full verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 47,
+      "name": "write_editor_chrome",
+      "title": "Editor /write: volver al dashboard + menú de cuenta completo (UserMenu)",
+      "description": "El editor /write vive en el route group (editor) con layout passthrough, por eso NO monta TopNav/MobileNav (únicos sitios donde se renderiza UserMenu) y el avatar BarAvatar de la Editor Bar es decorativo; además logo (desktop) y X (mobile) navegan a / en vez de /dashboard. Fix sin tocar el layout (editor): en la Editor Bar (write-editor.tsx, bloque izquierdo del header) añadir un control 'volver al dashboard' (TransitionLink a /dashboard con icono lucide arrow-left) fiel a Mkyd0/P9L6xs, y reapuntar la X mobile a /dashboard; reemplazar BarAvatar por el componente UserMenu existente (src/components/layout/user-menu.tsx, feature 37) pasando {name, avatarUrl} (WriteEditorUser ya tiene ese shape) para exponer Dashboard/Your Library/Settings/Sign out con su accesibilidad (role menu/menuitem, Esc, cierre al click). Tests: write-editor.test.tsx (back link + UserMenu montado), reusar user-menu.test.tsx. Sin cambios de modelo de datos ni de server actions.",
+      "acceptance": [
+        "En /write hay un control visible para volver al dashboard (desktop y mobile) que navega a /dashboard, fiel a Mkyd0/P9L6xs",
+        "El avatar del editor abre el UserMenu con Dashboard, Your Library, Settings y Sign out (las 4 entradas de la f37), con su accesibilidad (role menu/menuitem, Esc, cierre al click)",
+        "No se rompe el layout (editor) ni el flujo Write/Preview (f44); fiel en light y dark",
+        "Tests RTL del editor (back link + UserMenu) actualizados; cero hex fuera de globals.css; ./init.sh verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 48,
+      "name": "follow_system",
+      "title": "Sistema de follows: seguir autores (botón Follow) + quitar Message",
+      "description": "Crear el sistema de follows (no existe tabla). Migración ADITIVA en supabase/migrations/: tabla follows (follower_id y following_id FK a profiles, created_at, PK/unique (follower_id, following_id), CHECK follower_id <> following_id) con RLS (select público o autenticado; insert/delete solo del propio follower_id); regenerar database.types.ts. Queries tipadas en src/lib/queries/: isFollowing(viewerId, authorId), conteo de followers de un autor, y getFollowingAuthorIds(viewerId) (para la f49). Server actions followAuthor/unfollowAuthor en src/lib/actions/ (auth requerida; anon -> redirect /signin como el clap de la f11; prohíbe auto-follow; revalidatePath del perfil). author-profile-header.tsx (botones disabled actuales): cablear el botón Follow con estado Follow/Following (label y estilo activo fieles a n48PY) y QUITAR el botón Message (decisión de producto: no hay backend de mensajería). Reflejar el conteo de followers del header desde la DB si el frame lo muestra. Tests de integración (RLS: no seguir como otro, no auto-follow; conteos) + E2E (seguir un autor logueado). Fiel a n48PY light+dark.",
+      "acceptance": [
+        "Un usuario autenticado puede seguir/dejar de seguir a un autor desde su perfil; el botón refleja el estado (Follow/Following) y persiste tras recargar; anon que pulsa Follow es redirigido a /signin",
+        "Tabla follows con migración aditiva + RLS (un usuario no puede crear follows de otro ni seguirse a sí mismo), database.types.ts regenerado y committeado",
+        "El botón Message se elimina del header del perfil; el conteo de followers (si el diseño lo muestra) refleja la DB",
+        "Tests de integración de la RLS/colisión + E2E de follow; fidelidad visual contra n48PY (estado activo) en light y dark registrada en el review",
+        "Cero hex fuera de globals.css; ./init.sh --full verde"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": 49,
+      "name": "home_feed_tabs",
+      "title": "Home: pestañas Latest/Popular/Following funcionales + quitar Audio",
+      "description": "Las pestañas de la primera sección del home (src/app/(main)/(home)/page.tsx) son <span> inertes (solo 'Latest' alimenta el feed). Hacerlas funcionales con SSR vía searchParam (p. ej. ?feed=latest|popular|following): tabs como TransitionLink que fijan el param, con estado activo fiel a ogQAa. Latest = getFeedPosts (orden published_at desc, ya existe). Popular = variante nueva que ordena por conteo de claps (patrón de getFeaturedPosts que ya selecciona claps(count)). Following = posts de autores que el viewer sigue, usando getFollowingAuthorIds de la f48 (tabla follows); requiere sesión: anon -> prompt de sign-in/empty coherente con el diseño; logueado sin follows -> empty state. QUITAR la pestaña Audio (no hay modelo de audio). TODAS las variantes respetan el filtrado existente (visibility='public', published_at<=now de la f40/f41 y archived_at IS NULL de la f46). Tests de las queries (Popular/Following) + E2E de cambiar de pestaña. Depende de la f48 (follows). Fiel a ogQAa light+dark.",
+      "acceptance": [
+        "Las pestañas Latest, Popular y Following del home funcionan: Latest por fecha, Popular por claps, Following por autores seguidos (vía follows de la f48); el tab activo se refleja (fiel a ogQAa)",
+        "Following sin sesión muestra un prompt/empty coherente; logueado sin follows muestra empty state; la pestaña Audio se elimina",
+        "Todas las variantes respetan visibility=public, published_at<=now y archived_at null (f40/f41/f46)",
+        "Tests de las queries (Popular/Following) + E2E de navegación entre pestañas; fidelidad visual contra ogQAa en light y dark registrada en el review",
+        "Cero hex fuera de globals.css; ./init.sh --full verde"
+      ],
+      "status": "pending"
     }
   ]
 }

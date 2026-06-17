@@ -1,9 +1,9 @@
 'use client'
 
-import { Check, X } from 'lucide-react'
+import { ArrowLeft, Check, X } from 'lucide-react'
 import Image from 'next/image'
 import { useActionState, useLayoutEffect, useRef, useState } from 'react'
-import { Avatar } from '@/components/ui/avatar'
+import { UserMenu } from '@/components/layout/user-menu'
 import { Button } from '@/components/ui/button'
 import { CoverImagePicker } from '@/components/ui/cover-image-picker'
 import { EditorToolbar } from '@/components/ui/editor-toolbar'
@@ -84,22 +84,6 @@ function DraftBadge ({ savedAt }: { savedAt: string | null }) {
     <span className='flex items-center gap-1.5 font-caption text-[13px] text-text-muted'>
       {savedAt !== null && <Check aria-hidden='true' className='h-3.5 w-3.5' />}
       {savedAt === null ? 'Draft' : `Draft saved ${savedAtLabel(savedAt)}`}
-    </span>
-  )
-}
-
-// Avatar del Editor Bar (36, ring crayon). Usuarios sin avatar (trigger →
-// null): monograma, mismo fallback que el UserMenu del TopNav.
-function BarAvatar ({ user }: { user: WriteEditorUser }) {
-  if (user.avatarUrl !== null) {
-    return <Avatar src={user.avatarUrl} alt={user.name} outlined />
-  }
-  return (
-    <span
-      title={user.name}
-      className='flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-crayon bg-accent-secondary font-heading text-base font-bold text-text-primary'
-    >
-      {user.name.charAt(0).toUpperCase()}
     </span>
   )
 }
@@ -217,15 +201,29 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
       ))}
 
       {/* ── Editor Bar (U6NGn): space-between, padding [18,64]; en <768px es
-          la M Write Bar de P9L6xs: X cerrar + Draft saved centrado + Publish ── */}
+          la M Write Bar de P9L6xs: X cerrar + Draft saved centrado + Publish.
+          El editor vive en el route group (editor) (layout passthrough): NO
+          monta TopNav/MobileNav, así que su chrome de navegación va aquí (f47).
+          Volver al dashboard: en desktop un back link "← Dashboard" antes del
+          logo (extensión coherente con Mkyd0, igual criterio que el UserMenu de
+          la f37, sin frame de dropdown); en mobile la X "Close editor" apunta a
+          /dashboard (P9L6xs). El logo gusblog sigue enlazando a home. El avatar
+          es el UserMenu real (f37): Dashboard/Your Library/Settings/Sign out. ── */}
       <header className='relative flex items-center justify-between px-16 py-[18px] max-md:px-4 max-md:py-3'>
         <div className='flex items-center gap-4'>
           <TransitionLink
-            href='/'
+            href='/dashboard'
             aria-label='Close editor'
             className='hidden text-text-primary max-md:flex'
           >
             <X aria-hidden='true' className='h-[22px] w-[22px]' />
+          </TransitionLink>
+          <TransitionLink
+            href='/dashboard'
+            className='flex items-center gap-1.5 font-caption text-sm text-text-secondary transition-colors hover:text-text-primary max-md:hidden'
+          >
+            <ArrowLeft aria-hidden='true' className='h-[18px] w-[18px]' />
+            Dashboard
           </TransitionLink>
           <TransitionLink href='/' className='font-heading text-[22px] font-bold text-text-primary max-md:hidden'>
             gusblog
@@ -249,7 +247,7 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
             Publish
           </Button>
           <span className='flex max-md:hidden'>
-            <BarAvatar user={user} />
+            <UserMenu name={user.name} avatarUrl={user.avatarUrl} />
           </span>
         </div>
       </header>
