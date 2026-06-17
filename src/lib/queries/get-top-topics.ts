@@ -13,6 +13,8 @@ export async function getTopTopics (supabase: TypedSupabaseClient, limit = 3) {
     .eq('posts.visibility', 'public')
     // published_at <= now() (f41): los programados no cuentan hasta su fecha.
     .lte('posts.published_at', new Date().toISOString())
+    // archived_at is null (f46): los archivados no cuentan.
+    .is('posts.archived_at', null)
 
   if (error) throw new Error(`getTopTopics: ${error.message}`)
   return data

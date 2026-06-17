@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
 import { deriveExcerpt } from '@/lib/excerpt'
-import { deleteDraftRow, resolvePublishAt } from '@/lib/actions/posts-core'
+import { deleteDraftRow, resolvePublishAt, setPostArchived } from '@/lib/actions/posts-core'
 import { slugify } from '@/lib/slugify'
 import { createClient } from '@/lib/supabase/server'
 import type { TypedSupabaseClient } from '@/lib/supabase/server'
@@ -268,4 +268,39 @@ export async function deleteDraft (postId: string): Promise<DeleteDraftResult> {
   } catch {
     return { ok: false, error: 'We couldn\'t delete your draft right now. Try again in a moment.' }
   }
+}
+
+export type ArchivePostResult = { ok: true } | { ok: false, error: string }
+
+// Archivar/desarchivar una story desde el dashboard (f46). Reversible: archivar
+// la saca de Published/Drafts hacia Archived (y de los listados públicos),
+// desarchivar la devuelve. El núcleo (posts-core) actualiza archived_at y la RLS
+// impide tocar posts ajenos: si nada se actualizó, el error es honesto en vez de
+// un éxito fantasma (mismo patrón que deleteDraft). Como archivar/desarchivar
+// cambia qué hay en los listados públicos, además del dashboard se revalida la
+// home (layout) — el patrón de publishPost.
+async function setArchived (postId: string, archived: boolean): Promise<ArchivePostResult> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user === null) redirect('/signin')
+
+  try {
+    const updated = await setPostArchived(supabase, postId, archived)
+    if (!updated) {
+      return { ok: false, error: 'Only your own stories can be archived.' }
+    }
+    revalidatePath('/dashboard')
+    revalidatePath('/', 'layout')
+    return { ok: true }
+  } catch {
+    return { ok: false, error: 'We couldn\'t update that story right now. Try again in a moment.' }
+  }
+}
+
+export async function archivePost (postId: string): Promise<ArchivePostResult> {
+  return await setArchived(postId, true)
+}
+
+export async function unarchivePost (postId: string): Promise<ArchivePostResult> {
+  return await setArchived(postId, false)
 }

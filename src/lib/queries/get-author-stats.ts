@@ -25,6 +25,7 @@ export async function getAuthorStats (
   // (getAuthorPosts también excluye unlisted): nada de "5 stories, 4 visibles".
   // published_at <= now() (f41): los programados no suman a stories ni claps
   // del perfil público hasta su fecha (el grid getAuthorPosts tampoco los lista).
+  // archived_at is null (f46): los archivados tampoco suman (fuera del grid).
   const nowIso = new Date().toISOString()
   const [postsResult, clapsResult] = await Promise.all([
     supabase
@@ -33,14 +34,16 @@ export async function getAuthorStats (
       .eq('author_id', authorId)
       .eq('status', 'published')
       .eq('visibility', 'public')
-      .lte('published_at', nowIso),
+      .lte('published_at', nowIso)
+      .is('archived_at', null),
     supabase
       .from('claps')
-      .select('count, post:posts!inner(author_id, status, visibility, published_at)')
+      .select('count, post:posts!inner(author_id, status, visibility, published_at, archived_at)')
       .eq('post.author_id', authorId)
       .eq('post.status', 'published')
       .eq('post.visibility', 'public')
-      .lte('post.published_at', nowIso),
+      .lte('post.published_at', nowIso)
+      .is('post.archived_at', null),
   ])
 
   if (postsResult.error) throw new Error(`getAuthorStats: ${postsResult.error.message}`)

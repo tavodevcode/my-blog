@@ -69,3 +69,29 @@ export async function deleteDraftRow (
   if (error) throw new Error(`deleteDraftRow: ${error.message}`)
   return data !== null
 }
+
+// Núcleo de archivar/desarchivar (feature 46). Sin 'use server': las Server
+// Actions archivePost/unarchivePost (posts.ts) lo envuelven (auth + revalidate)
+// y los tests de integración lo ejercitan directo con clientes reales (mismo
+// patrón que deleteDraftRow).
+//
+// Archivar es reversible (a diferencia de borrar): set archived_at = now(),
+// desarchivar = null. NO toca status: un post archivado conserva si era draft o
+// published, y al desarchivar vuelve a su lista natural. La RLS posts_update_own
+// garantiza que jamás se archiva un post ajeno: el update afecta 0 filas y
+// devolvemos false (error honesto arriba, igual que deleteDraftRow).
+export async function setPostArchived (
+  supabase: TypedSupabaseClient,
+  postId: string,
+  archived: boolean
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('posts')
+    .update({ archived_at: archived ? new Date().toISOString() : null })
+    .eq('id', postId)
+    .select('id')
+    .maybeSingle()
+
+  if (error) throw new Error(`setPostArchived: ${error.message}`)
+  return data !== null
+}

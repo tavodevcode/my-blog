@@ -29,6 +29,8 @@ export async function getTopicWithPosts (
     .eq('visibility', 'public')
     // published_at <= now() (f41): el grid del topic no muestra programados.
     .lte('published_at', new Date().toISOString())
+    // archived_at is null (f46): el grid del topic no muestra archivados.
+    .is('archived_at', null)
     .order('published_at', { ascending: false })
 
   if (postsError) throw new Error(`getTopicWithPosts: ${postsError.message}`)

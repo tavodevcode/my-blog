@@ -9,6 +9,7 @@ import { getSessionProfile } from '@/lib/queries/get-session-profile'
 import { getWriterStories } from '@/lib/queries/get-writer-stories'
 import { createClient } from '@/lib/supabase/server'
 import { computeWriterStats, parseDashboardTab, storiesForTab } from '@/lib/writer-stats'
+import type { DashboardTab } from '@/lib/writer-stats'
 
 // Writer Dashboard (feature 18), fiel al frame Vspox: header "Your stories"
 // + CTA Write a new story, 3 stat cards, tabs Published/Drafts (?tab=, con
@@ -29,6 +30,18 @@ export const metadata: Metadata = {
 
 interface DashboardPageProps {
   searchParams: Promise<{ tab?: string | string[] }>
+}
+
+const TAB_EMPTY_LABEL: Record<DashboardTab, string> = {
+  published: 'No published stories yet.',
+  drafts: 'No drafts yet.',
+  archived: 'No archived stories yet.',
+}
+
+const TAB_SECTION_LABEL: Record<DashboardTab, string> = {
+  published: 'Published stories',
+  drafts: 'Draft stories',
+  archived: 'Archived stories',
 }
 
 function pluralize (count: number, singular: string): string {
@@ -60,7 +73,12 @@ export default async function DashboardPage ({ searchParams }: DashboardPageProp
   const stories = await getWriterStories(supabase)
   const stats = computeWriterStats(stories)
   const rows = storiesForTab(stories, activeTab)
-  const emptyLabel = activeTab === 'published' ? 'No published stories yet.' : 'No drafts yet.'
+  const emptyLabel = TAB_EMPTY_LABEL[activeTab]
+  const sectionLabel = TAB_SECTION_LABEL[activeTab]
+  // Mobile (fXa3U) no tiene tabs ni el kebab (solo-desktop): la lista única
+  // muestra las stories ACTIVAS (published + drafts mezclados); las archivadas
+  // se gestionan en desktop, así que no se cuelan en la lista mobile.
+  const mobileStories = stories.filter((story) => story.archived_at === null)
 
   return (
     <main id='main' tabIndex={-1}>
@@ -109,20 +127,22 @@ export default async function DashboardPage ({ searchParams }: DashboardPageProp
           active={activeTab}
           publishedCount={stats.published}
           draftsCount={stats.drafts}
+          archivedCount={stats.archived}
         />
       </div>
 
       <section
-        aria-label={activeTab === 'published' ? 'Published stories' : 'Draft stories'}
+        aria-label={sectionLabel}
         className='px-[120px] pb-[72px] pt-8 max-md:hidden'
       >
         <StoryListCard stories={rows} emptyLabel={emptyLabel} />
       </section>
 
-      {/* MD List (fXa3U): en mobile la card lista TODAS las stories, con sus
-          pills Published/Draft mezcladas, sin tabs. */}
+      {/* MD List (fXa3U): en mobile la card lista las stories ACTIVAS, con sus
+          pills Published/Draft mezcladas, sin tabs (las archivadas se gestionan
+          en desktop). */}
       <section aria-label='All your stories' className='px-4 pb-5 md:hidden'>
-        <StoryListCard stories={stories} emptyLabel='No stories yet.' />
+        <StoryListCard stories={mobileStories} emptyLabel='No stories yet.' />
       </section>
 
       {/* MD CTA (fXa3U): botón 186w centrado, padding [4,16,28,16]. */}

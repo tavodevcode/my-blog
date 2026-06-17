@@ -102,6 +102,73 @@ test('draft desde /write → aparece en Drafts → Edit draft reabre el editor �
   await expect(page.getByText('No drafts yet.')).toBeVisible()
 })
 
+test('Archive desde el kebab mueve la story a Archived y la saca del feed; Unarchive la devuelve (f46)', async ({ page, isMobile }) => {
+  // El kebab y los tabs son solo-desktop (frame Vspox; mobile fXa3U no los dibuja).
+  test.skip(isMobile, 'el kebab de fila y los tabs del dashboard son solo-desktop (frame Vspox)')
+
+  const runId = Date.now()
+  const email = `e2e+archive-${runId}@test.local`
+  const title = `E2E archive harbor ${runId}`
+  const slug = `e2e-archive-harbor-${runId}`
+  const body = [
+    'This harbor story will be archived and pulled from the public feed.',
+    'Then it will be restored and reappear among the published.',
+  ].join('\n\n')
+
+  // ── Usuario nuevo por run ──
+  await page.goto('/signup')
+  await page.getByLabel('Name', { exact: true }).fill('E2E Archivist')
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page).toHaveURL('/')
+
+  // ── Publicar una story (público, default) ──
+  await page.goto('/write')
+  await page.getByRole('textbox', { name: 'Title' }).fill(title)
+  await page.getByRole('textbox', { name: 'Story' }).fill(body)
+  await page.getByRole('button', { name: 'Add tag' }).click()
+  await page.getByRole('menuitem', { name: 'Craft' }).click()
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await expect(page).toHaveURL(new RegExp(`/post/${slug}$`), { timeout: 15000 })
+
+  // ── Aparece en Published del dashboard ──
+  await page.goto('/dashboard')
+  await expect(page.getByRole('link', { name: 'Published (1)' })).toBeVisible()
+  const publishedSection = page.getByLabel('Published stories')
+  await expect(publishedSection.getByRole('heading', { level: 3, name: title })).toBeVisible()
+
+  // ── Archive desde el kebab (reversible, sin diálogo de confirmación) ──
+  await publishedSection.getByRole('button', { name: `Actions for ${title}` }).click()
+  await page.getByRole('menuitem', { name: 'Archive' }).click()
+
+  // El revalidate saca la fila de Published y baja su count; sube Archived.
+  await expect(page.getByRole('link', { name: 'Published (0)' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Archived (1)' })).toBeVisible()
+  await expect(publishedSection.getByRole('heading', { level: 3, name: title })).toBeHidden()
+
+  // ── La story archivada NO aparece en el feed público (home) ──
+  await page.goto('/')
+  await expect(page.locator('#latest article').filter({ hasText: title })).toHaveCount(0)
+
+  // ── Está en el tab Archived ──
+  await page.goto('/dashboard?tab=archived')
+  const archivedSection = page.getByLabel('Archived stories')
+  await expect(archivedSection.getByRole('heading', { level: 3, name: title })).toBeVisible()
+
+  // ── Unarchive la devuelve a Published ──
+  await archivedSection.getByRole('button', { name: `Actions for ${title}` }).click()
+  await page.getByRole('menuitem', { name: 'Unarchive' }).click()
+  await expect(page.getByRole('link', { name: 'Archived (0)' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Published (1)' })).toBeVisible()
+
+  // Y reaparece en el feed público.
+  await page.goto('/')
+  await expect(
+    page.locator('#latest article').filter({ hasText: title }).first()
+  ).toBeVisible()
+})
+
 test('un draft ajeno no se puede abrir por URL (/write?draft= ajeno → 404)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'el dashboard responsive llega en la f22')
 

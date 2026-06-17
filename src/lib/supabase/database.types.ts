@@ -138,6 +138,7 @@ export type Database = {
       }
       posts: {
         Row: {
+          archived_at: string | null
           author_id: string
           content: string
           cover_image: string | null
@@ -152,6 +153,7 @@ export type Database = {
           visibility: Database['public']['Enums']['post_visibility']
         }
         Insert: {
+          archived_at?: string | null
           author_id: string
           content: string
           cover_image?: string | null
@@ -166,6 +168,7 @@ export type Database = {
           visibility?: Database['public']['Enums']['post_visibility']
         }
         Update: {
+          archived_at?: string | null
           author_id?: string
           content?: string
           cover_image?: string | null

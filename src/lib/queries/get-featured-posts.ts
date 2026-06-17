@@ -20,6 +20,8 @@ export async function getFeaturedPosts (
     .eq('visibility', 'public')
     // published_at <= now() (f41): los posts programados no se destacan hasta su fecha.
     .lte('published_at', new Date().toISOString())
+    // archived_at is null (f46): un archivado no se destaca.
+    .is('archived_at', null)
 
   if (error) throw new Error(`getFeaturedPosts: ${error.message}`)
 

@@ -2,21 +2,25 @@
 
 import { Ellipsis } from 'lucide-react'
 import { useEffect, useRef, useState, useTransition } from 'react'
-import { deleteDraft } from '@/lib/actions/posts'
+import { archivePost, deleteDraft, unarchivePost } from '@/lib/actions/posts'
 import { TransitionLink } from '@/components/ui/transition-link'
 
 // Row More del Writer Dashboard (frame Vspox): el icono ellipsis 18 muted de
 // cada fila, convertido en menú real (decisión 5 del explore — sin iconos
 // muertos). Published → "View story"; draft → "Edit draft" (/write?draft=) y
 // "Delete draft" con confirmación accesible inline (role alertdialog +
-// Cancel/Delete) — PROHIBIDO window.confirm por conventions. Mismo patrón de
-// apertura/cierre (Escape + pointerdown fuera) que el UserMenu del TopNav.
+// Cancel/Delete) — PROHIBIDO window.confirm por conventions. Todas las filas
+// (f46): "Archive" si está activa, "Unarchive" si está archivada — archivar es
+// reversible, así que NO pide confirmación (a diferencia de Delete draft).
+// Mismo patrón de apertura/cierre (Escape + pointerdown fuera) que el UserMenu.
 
 export interface StoryRowMenuStory {
   id: string
   title: string
   slug: string
   status: 'draft' | 'published'
+  /** Archivado (f46): NULL = activa (ofrece Archive); no-NULL = archivada (ofrece Unarchive). */
+  archived_at: string | null
 }
 
 export interface StoryRowMenuProps {
@@ -73,6 +77,24 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
     })
   }
 
+  const isArchived = story.archived_at !== null
+
+  // Archive/Unarchive (f46): reversible, sin confirm. El revalidatePath de la
+  // action mueve la fila de tab (Published/Drafts ↔ Archived) en el re-render.
+  const handleArchiveToggle = () => {
+    startTransition(async () => {
+      const result = isArchived
+        ? await unarchivePost(story.id)
+        : await archivePost(story.id)
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
+      setError(null)
+      setOpen(false)
+    })
+  }
+
   return (
     <div ref={containerRef} className='relative flex'>
       <button
@@ -116,6 +138,18 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
                 </button>
               </>
               )}
+          <button
+            type='button'
+            role='menuitem'
+            onClick={handleArchiveToggle}
+            disabled={pending}
+            className={MENU_ITEM_CLASSES}
+          >
+            {isArchived ? 'Unarchive' : 'Archive'}
+          </button>
+          {error !== null && (
+            <p role='alert' className='px-3 py-1 font-caption text-xs text-text-secondary'>{error}</p>
+          )}
         </div>
       )}
 

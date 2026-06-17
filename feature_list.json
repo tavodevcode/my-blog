@@ -619,7 +619,7 @@
         "Tests RTL de los tabs/kebab actualizados (Archived ya no inerte); fidelidad visual contra Vspox/fXa3U registrada en el review",
         "Cero hex fuera de globals.css; ./init.sh --full verde"
       ],
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 47,

@@ -27,6 +27,7 @@ export async function getAuthorsDirectory (
 ): Promise<DirectoryAuthor[]> {
   // published_at <= now() (f41): los programados no inflan stories ni claps del
   // autor hasta su fecha (mismo criterio que getAuthorStats/getAuthorPosts).
+  // archived_at is null (f46): los archivados tampoco inflan los conteos.
   const nowIso = new Date().toISOString()
   const [profilesResult, clapsResult] = await Promise.all([
     supabase
@@ -34,13 +35,15 @@ export async function getAuthorsDirectory (
       .select('id, username, name, avatar_url, bio, posts!posts_author_id_fkey(count)')
       .eq('posts.status', 'published')
       .eq('posts.visibility', 'public')
-      .lte('posts.published_at', nowIso),
+      .lte('posts.published_at', nowIso)
+      .is('posts.archived_at', null),
     supabase
       .from('claps')
-      .select('count, post:posts!inner(author_id, status, visibility, published_at)')
+      .select('count, post:posts!inner(author_id, status, visibility, published_at, archived_at)')
       .eq('post.status', 'published')
       .eq('post.visibility', 'public')
-      .lte('post.published_at', nowIso),
+      .lte('post.published_at', nowIso)
+      .is('post.archived_at', null),
   ])
 
   if (profilesResult.error) {

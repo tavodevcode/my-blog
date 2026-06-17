@@ -20,6 +20,8 @@ export interface WriterStory {
   published_at: string | null
   updated_at: string
   content: string
+  /** Archivado (f46): NULL = activo; timestamp = archivado (reversible). */
+  archived_at: string | null
   /** Claps recibidos (suma real de claps.count sobre el post). */
   claps: number
   /** Bookmarks recibidos (count real vía RPC). */
@@ -35,7 +37,7 @@ export async function getWriterStories (
   const [postsResult, bookmarksResult] = await Promise.all([
     supabase
       .from('posts')
-      .select('id, title, slug, status, published_at, updated_at, content, claps (count)')
+      .select('id, title, slug, status, published_at, updated_at, content, archived_at, claps (count)')
       .eq('author_id', user.id)
       .order('updated_at', { ascending: false }),
     supabase.rpc('get_my_bookmark_counts'),

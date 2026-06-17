@@ -17,9 +17,11 @@ vi.mock('@/lib/queries/get-session-profile', () => ({
 vi.mock('@/lib/queries/get-writer-stories', () => ({
   getWriterStories: vi.fn(),
 }))
-// El menú de fila (client island) importa la server action: se aísla.
+// El menú de fila (client island) importa las server actions: se aíslan.
 vi.mock('@/lib/actions/posts', () => ({
   deleteDraft: vi.fn(),
+  archivePost: vi.fn(),
+  unarchivePost: vi.fn(),
 }))
 vi.mock('next/navigation', () => ({
   redirect: vi.fn(() => {
@@ -42,6 +44,7 @@ function makeStory (overrides: Partial<WriterStory> & Pick<WriterStory, 'id'>): 
     published_at: '2026-06-06T09:00:00Z',
     updated_at: '2026-06-06T09:00:00Z',
     content: 'palabra '.repeat(440),
+    archived_at: null,
     claps: 0,
     bookmarks: 0,
     ...overrides,
@@ -172,9 +175,43 @@ describe('Writer Dashboard (/dashboard)', () => {
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
   })
 
-  it('Archived queda presentacional: ni link ni botón', async () => {
+  it('Archived es un tab real (f46): link a ?tab=archived con su count', async () => {
     await renderDashboard()
-    expect(screen.getByText('Archived')).toHaveClass('text-text-muted')
-    expect(screen.queryByRole('link', { name: 'Archived' })).toBeNull()
+    // Sin archivados, el count es 0 pero el tab existe y es navegable.
+    expect(screen.getByRole('link', { name: 'Archived (0)' })).toHaveAttribute(
+      'href', '/dashboard?tab=archived'
+    )
+  })
+
+  it('?tab=archived lista solo los archivados; Published/Drafts los excluyen', async () => {
+    const archived = makeStory({
+      id: 'z',
+      title: 'An archived essay',
+      claps: 5,
+      bookmarks: 1,
+      archived_at: '2026-06-08T09:00:00Z',
+    })
+    vi.mocked(getWriterStories).mockResolvedValue([...STORIES, archived])
+
+    await renderDashboard('archived')
+    // El tab Archived activo, con count 1; published/drafts sin el archivado.
+    expect(screen.getByRole('link', { name: 'Archived (1)' })).toHaveAttribute(
+      'aria-current', 'page'
+    )
+    expect(screen.getByRole('link', { name: 'Published (2)' })).toBeInTheDocument()
+    const list = screen.getByRole('region', { name: 'Archived stories' })
+    expect(
+      within(list).getByRole('heading', { level: 3, name: 'An archived essay' })
+    ).toBeInTheDocument()
+
+    // Las stats (cards) NO cuentan el archivado: stories published siguen en 2.
+    const statsRegion = screen.getByRole('region', { name: 'Your stats' })
+    const cards = within(statsRegion).getAllByRole('article')
+    expect(within(cards[0]).getByText('2')).toBeInTheDocument()
+  })
+
+  it('estado vacío del tab archived', async () => {
+    await renderDashboard('archived')
+    expect(screen.getByText('No archived stories yet.')).toBeInTheDocument()
   })
 })

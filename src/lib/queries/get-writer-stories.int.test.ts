@@ -105,6 +105,7 @@ describe('getWriterStories (integración, stack local)', () => {
     expect(stats).toEqual({
       published: 2,
       drafts: 1,
+      archived: 0,
       claps: 5,
       clappedStories: 1,
       bookmarks: 2,

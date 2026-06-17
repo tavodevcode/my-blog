@@ -18,6 +18,7 @@ function makeStory (overrides: Partial<WriterStory>): WriterStory {
     published_at: '2026-06-06T09:00:00Z',
     updated_at: '2026-06-06T09:00:00Z',
     content: 'palabra '.repeat(440),
+    archived_at: null,
     claps: 12,
     bookmarks: 3,
     ...overrides,

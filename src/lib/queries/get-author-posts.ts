@@ -6,7 +6,8 @@ import { POST_SUMMARY_SELECT } from './post-summary'
 // drafts quedan fuera por el filtro (y por RLS para cualquiera que no sea el
 // autor); los unlisted (f40) tampoco aparecen en su perfil público. El filtro
 // published_at <= now() (f41) deja fuera los programados: ni el propio autor
-// los ve en su perfil público hasta su fecha (sí en el dashboard).
+// los ve en su perfil público hasta su fecha (sí en el dashboard). archived_at
+// is null (f46): los archivados tampoco salen en el perfil público.
 export async function getAuthorPosts (
   supabase: TypedSupabaseClient,
   authorId: string
@@ -18,6 +19,7 @@ export async function getAuthorPosts (
     .eq('status', 'published')
     .eq('visibility', 'public')
     .lte('published_at', new Date().toISOString())
+    .is('archived_at', null)
     .order('published_at', { ascending: false })
 
   if (error) throw new Error(`getAuthorPosts: ${error.message}`)
