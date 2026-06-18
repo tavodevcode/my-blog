@@ -31,11 +31,26 @@ function setReducedMotion (matches: boolean) {
   )
 }
 
+// VT mock que ejecuta el callback (resuelve la promesa interna del provider) y
+// expone `ready` ya resuelta, igual que un Chromium feliz.
+function installViewTransition () {
+  const startViewTransition = vi.fn((cb: () => Promise<void>) => {
+    cb().catch(() => {})
+    return { finished: Promise.resolve(), ready: Promise.resolve(), updateCallbackDone: Promise.resolve() }
+  })
+  ;(document as { startViewTransition?: unknown }).startViewTransition = startViewTransition
+  return startViewTransition
+}
+
+const scrollTo = vi.fn()
+
 beforeEach(() => {
   push.mockClear()
   replace.mockClear()
+  scrollTo.mockClear()
   pathname = '/'
   setReducedMotion(false)
+  vi.stubGlobal('scrollTo', scrollTo)
 })
 
 afterEach(() => {
@@ -243,5 +258,138 @@ describe('TransitionRouterProvider', () => {
     )
 
     expect(document.activeElement).toBe(screen.getByTestId('m'))
+  })
+
+  // ── f54: reset de scroll al tope en navegación cross-pathname ──────────────
+  describe('scroll reset (f54)', () => {
+    it('cross-pathname con VT: resetea el scroll al tope tras transition.ready', async () => {
+      pathname = '/'
+      installViewTransition()
+      const { rerender } = render(
+        <TransitionRouterProvider>
+          <Consumer href='/about' />
+        </TransitionRouterProvider>
+      )
+
+      // navigate abre la VT (setea los refs); el scroll aún NO se ha tocado: el
+      // reset vive en el efecto de pathname, no en navigate.
+      await userEvent.click(screen.getByRole('button', { name: 'go' }))
+      expect(scrollTo).not.toHaveBeenCalled()
+
+      // Commit de la ruta nueva: el efecto de pathname corre y, tras `ready`
+      // (microtask), resetea el scroll al tope (0,0).
+      pathname = '/about'
+      rerender(
+        <TransitionRouterProvider>
+          <Consumer href='/about' />
+        </TransitionRouterProvider>
+      )
+
+      await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 0))
+    })
+
+    it('cross-pathname sin VT (fallback): resetea el scroll al tope de forma síncrona', async () => {
+      pathname = '/'
+      delete (document as { startViewTransition?: unknown }).startViewTransition
+      const { rerender } = render(
+        <TransitionRouterProvider>
+          <Consumer href='/authors' />
+        </TransitionRouterProvider>
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'go' }))
+
+      pathname = '/authors'
+      rerender(
+        <TransitionRouterProvider>
+          <Consumer href='/authors' />
+        </TransitionRouterProvider>
+      )
+
+      // Sin VT (`ready` undefined) el reset es síncrono en el commit.
+      expect(scrollTo).toHaveBeenCalledWith(0, 0)
+    })
+
+    it('same-pathname (tab ?feed=, f51): NO resetea el scroll', async () => {
+      pathname = '/'
+      installViewTransition()
+      render(
+        <TransitionRouterProvider>
+          <Consumer href='/?feed=popular' opts={{ scroll: false }} />
+        </TransitionRouterProvider>
+      )
+
+      // Tab del feed: misma ruta, solo cambia ?feed=. navigate hace push directo
+      // y el pathname NO cambia → el efecto de scroll no se dispara. (En la app
+      // real `usePathname` no cambia para un cambio de query.)
+      await userEvent.click(screen.getByRole('button', { name: 'go' }))
+      expect(push).toHaveBeenCalledWith('/?feed=popular', { scroll: false })
+
+      // Aunque forzáramos un re-render con el MISMO pathname, el efecto (dep
+      // [pathname]) no vuelve a correr: el scroll se conserva.
+      await Promise.resolve()
+      expect(scrollTo).not.toHaveBeenCalled()
+    })
+
+    it('cross-pathname con scroll:false explícito: NO resetea (preserva posición)', async () => {
+      pathname = '/'
+      installViewTransition()
+      const { rerender } = render(
+        <TransitionRouterProvider>
+          <Consumer href='/about' opts={{ scroll: false }} />
+        </TransitionRouterProvider>
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'go' }))
+
+      pathname = '/about'
+      rerender(
+        <TransitionRouterProvider>
+          <Consumer href='/about' opts={{ scroll: false }} />
+        </TransitionRouterProvider>
+      )
+
+      // El caller pidió scroll:false: respetamos su intención también cross-route.
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(scrollTo).not.toHaveBeenCalled()
+    })
+
+    it('cross-pathname con ancla (#seccion): NO resetea (manda el ancla)', async () => {
+      pathname = '/'
+      installViewTransition()
+      const { rerender } = render(
+        <TransitionRouterProvider>
+          <Consumer href='/about#values' />
+        </TransitionRouterProvider>
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'go' }))
+
+      pathname = '/about'
+      rerender(
+        <TransitionRouterProvider>
+          <Consumer href='/about#values' />
+        </TransitionRouterProvider>
+      )
+
+      // Deep-link con ancla: el scroll lo manda el navegador hacia #values, no
+      // forzamos el tope.
+      await Promise.resolve()
+      await Promise.resolve()
+      expect(scrollTo).not.toHaveBeenCalled()
+    })
+
+    it('mount inicial (primer render): NO resetea el scroll', () => {
+      pathname = '/'
+      installViewTransition()
+      render(
+        <TransitionRouterProvider>
+          <main id='main' tabIndex={-1}><h1 tabIndex={-1}>Inicio</h1></main>
+        </TransitionRouterProvider>
+      )
+      // El guard didMountRef corta antes de tocar el scroll en la carga inicial.
+      expect(scrollTo).not.toHaveBeenCalled()
+    })
   })
 })

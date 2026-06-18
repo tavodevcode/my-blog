@@ -14,19 +14,32 @@ describe('Footer', () => {
     expect(logo).toHaveClass('font-heading', 'text-lg', 'font-bold')
   })
 
-  it('renderiza Help, Privacy, Terms y RSS como botones deshabilitados honestos (sin destino real, A-003)', () => {
+  it('cablea Help/Privacy/Terms como enlaces internos y RSS al feed (feature 55)', () => {
     render(<Footer />)
     const nav = screen.getByRole('navigation', { name: 'Footer' })
-    // Ya no son enlaces con href='#' (que navegaban al top): sin destino real
-    // se renderizan como botones disabled con title explicativo.
-    expect(within(nav).queryAllByRole('link')).toHaveLength(0)
-    const buttons = within(nav).getAllByRole('button')
-    expect(buttons.map((button) => button.textContent)).toEqual(['Help', 'Privacy', 'Terms', 'RSS'])
-    for (const button of buttons) {
-      expect(button).toBeDisabled()
-      expect(button).toHaveClass('font-caption', 'text-[13px]', 'text-text-muted')
+
+    // Ya no hay botones deshabilitados: las 4 acciones tienen destino real.
+    expect(within(nav).queryAllByRole('button')).toHaveLength(0)
+
+    const links = within(nav).getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual(['Help', 'Privacy', 'Terms', 'RSS'])
+
+    expect(within(nav).getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help')
+    expect(within(nav).getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy')
+    expect(within(nav).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms')
+    expect(within(nav).getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/feed.xml')
+
+    for (const link of links) {
+      expect(link).toHaveClass('font-caption', 'text-[13px]', 'text-text-muted')
     }
-    expect(within(nav).getByRole('button', { name: 'Help' })).toHaveAttribute('title', 'Help is not available yet')
+  })
+
+  it('el enlace RSS apunta al feed como recurso (type rss y sin title de "no disponible")', () => {
+    render(<Footer />)
+    const rss = within(screen.getByRole('navigation', { name: 'Footer' }))
+      .getByRole('link', { name: 'RSS' })
+    expect(rss).toHaveAttribute('type', 'application/rss+xml')
+    expect(rss).not.toHaveAttribute('title')
   })
 
   it('muestra el copyright "© 2026 gusblog" en Geist 13 muted', () => {

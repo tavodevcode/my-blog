@@ -32,6 +32,37 @@ test('navegar entre rutas del nav deja la página interactiva (sin congelarse po
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
+// f54: navegar cross-pathname desde el TopNav debe dejar SIEMPRE la página arriba
+// (scrollY 0) con el nav visible, aunque la ruta de origen estuviera scrolleada.
+// El bug: con la VT, el scroll-to-top implícito de Next "a veces" llegaba tarde y
+// la ruta nueva conservaba el scrollY anterior, tapando el nav. Encadenamos varias
+// navegaciones para cubrir el carácter intermitente del síntoma.
+test('cross-pathname desde el TopNav resetea el scroll al tope (f54)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'el nav superior con links Authors/About vive en el chrome desktop')
+
+  await page.goto('/')
+
+  const topNav = page.getByRole('navigation', { name: 'Main' })
+  const goAndAssertTop = async (linkName: string, urlRe: RegExp) => {
+    // Scrolleamos abajo en la ruta de origen para reproducir el escenario del bug.
+    await page.evaluate(() => window.scrollTo(0, 1200))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+
+    await topNav.getByRole('link', { name: linkName, exact: true }).click()
+    await expect(page).toHaveURL(urlRe)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+    // La ruta nueva queda arriba (scroll 0) y el TopNav es visible.
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(topNav).toBeInViewport()
+  }
+
+  await goAndAssertTop('Authors', /\/authors$/)
+  await goAndAssertTop('About', /\/about$/)
+  await goAndAssertTop('Topics', /\/topics$/)
+  await goAndAssertTop('Stories', /\/$|\/\?/)
+})
+
 test('ancla same-page (#latest en Home): sin TimeoutError y hace scroll al ancla', async ({ page }) => {
   const pageErrors: Error[] = []
   page.on('pageerror', (error) => { pageErrors.push(error) })

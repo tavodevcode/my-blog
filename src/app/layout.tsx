@@ -28,6 +28,14 @@ export const metadata: Metadata = {
     template: `%s — ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
+  // Discoverability del feed RSS (feature 55): Next emite
+  // <link rel="alternate" type="application/rss+xml" href="/feed.xml"> en el
+  // <head> de todas las rutas, para que lectores y navegadores lo detecten.
+  alternates: {
+    types: {
+      'application/rss+xml': '/feed.xml',
+    },
+  },
 }
 
 export default async function RootLayout ({

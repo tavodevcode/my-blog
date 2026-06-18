@@ -3,63 +3,50 @@
 > Este archivo se vacía al cerrar cada sesión y se mueve a `history.md`.
 > Mientras trabajas, **mantenlo actualizado en tiempo real**, no al final.
 
-- **Feature en curso:** (ninguna) — 53 `article_share_more_actions` cerrada (review APPROVED), pendiente de commit.
+- **Feature en curso:** (ninguna) — 54 y 55 `done` (pendientes de commit). Reporte del usuario: scroll del nav + footer inerte.
 - **Inicio:** 2026-06-17
-- **Agente:** leader → implementer → reviewer
+- **Agente:** leader (coordina implementer/reviewer por feature; se ejecutan en secuencia)
 
-### Plan (implementer)
+### Lote actual
 
-- `share-button.tsx` (client island, molde bookmark): props `slug`+`title`,
-  URL absoluta en cliente (`window.location.origin + '/post/' + slug`); Web Share
-  API con AbortError ignorado, fallback a clipboard + confirmación `role=status`
-  aria-live polite (inline, tokens, auto-oculta ~2s).
-- `article-more-menu.tsx` (client island, patrón a11y UserMenu): trigger Ellipsis
-  con `aria-haspopup=menu`/`aria-expanded`; menú con Copy link (clipboard + conf),
-  Share on X (intent, rel=noopener target=_blank), Share via email (mailto). URL
-  resuelta en cliente (useEffect) para hrefs correctos tras montar.
-- Cableo: reemplazar los 4 `<button disabled>` (desktop byline + M Article Bar
-  mobile) por `<ShareButton/>`+`<ArticleMoreMenu/>`; conservar orden/gap/responsive;
-  quitar comentarios A-002.
-- Tests RTL colocados + E2E determinista (abrir «...» → Copy link → confirmación)
-  en ambos projects.
-- Verificar fidelidad Pencil (b7LwnQ desktop, k2AKJQ mobile) vía MCP.
-
-### Estado implementer (cerrado, pendiente de review)
-
-- **Implementado y verde:** `./init.sh --full` OK (lint, typecheck, 802 unit,
-  integración, build prod, E2E). Feature sigue `in_progress` (la valida un reviewer).
-- Informe: `progress/impl_article_share_more_actions.md`.
-- **Nota de herramienta:** las herramientas MCP `pencil` NO estaban disponibles en
-  la sesión del implementer (`mcp__pencil__get_editor_state` → "No such tool
-  available"); la fidelidad de la fila de iconos se verificó por screenshots reales
-  vía Playwright (desktop-1440 y mobile-390, light y dark) + invariancia estructural
-  (los iconos no cambian de forma/tamaño/color respecto a los `<button disabled>`
-  previos, ya fieles a b7LwnQ/k2AKJQ). El reviewer puede re-verificar contra Pencil
-  si dispone del MCP.
-
-## Feature 53 — decisiones de producto (usuario)
-
-- **Share (↗):** Web Share API nativa (`navigator.share`) con fallback a copiar
-  enlace (`navigator.clipboard.writeText`) + confirmación accesible (`role=status`).
-- **Menú «...»:** Copy link · Share on X · Share via email (intent/mailto, sin backend).
-- Sin backend, sin cambios de esquema, sin dependencias nuevas. Reusar el patrón
-  del UserMenu (f37) para el dropdown y el molde de bookmark-button.tsx para las islas.
-- Exploración previa: `progress/explore_article_actions.md`.
+- **54** `fix_nav_scroll_reset` — al navegar por el TopNav (Stories/Topics/Authors/About)
+  la página a veces queda con el scroll de la ruta previa y tapa el nav. Causa raíz:
+  `router.push` cross-pathname corre dentro de la View Transition y el scroll-to-top de
+  Next llega tarde respecto al swap de DOM. Fix: `window.scrollTo(0,0)` anclado a
+  `transition.ready`, SOLO en cross-pathname (no regresa f51/f28/f29). Diagnóstico:
+  `progress/explore_nav_scroll.md`.
+  - **DONE (pendiente de commit).** Tocado solo `transition-router-provider.tsx`:
+    reset `window.scrollTo(0,0)` anclado a `transition.ready` (síncrono en fallback),
+    SOLO cross-pathname; `skipScrollResetRef` respeta `scroll:false` y anclas `#…`.
+    +6 unit (808 total). Review en `progress/review_fix_nav_scroll_reset.md`: el
+    REJECTED inicial era solo por el flake transitorio `mobile-extended.spec.ts:76`;
+    el leader re-corrió `./init.sh --full` → VERDE (exit 0, bloque 12 E2E OK) →
+    veredicto efectivo APPROVED.
+- **55** `footer_links_help_privacy_terms_rss` — Help/Privacy/Terms/RSS del footer son
+  `<button disabled>` (A-003). **Decisión del usuario:** crear páginas reales /help,
+  /privacy, /terms (molde /about, contenido boilerplate, fieles al design system) +
+  **feed RSS real** /feed.xml desde `getFeedPosts` (con helper de escaping XML); footer →
+  TransitionLink + `<a href=/feed.xml>`; reescribir footer.test.tsx; añadir las 3 rutas al
+  sitemap. Scope: `progress/explore_footer_links.md`.
+  - **DONE (pendiente de commit).** Review APPROVED (`progress/review_footer_links_help_privacy_terms_rss.md`); el reviewer verificó empíricamente que el feed NO filtra posts unlisted/programados/archivados. Informe:
+    `progress/impl_footer_links_help_privacy_terms_rss.md`.
+    - Creados: `src/lib/xml.ts`(+test), `src/app/feed.xml/route.ts`(+test),
+      `(main)/{help,privacy,terms}/page.tsx`(+test c/u).
+    - Editados: `footer.tsx` (4 links: TransitionLink x3 + `<a href=/feed.xml>`,
+      fuera A-003 y title), `footer.test.tsx` (reescrito: 4 links/0 disabled),
+      `sitemap.ts` (+3 rutas), `layout.tsx` (rel=alternate al feed).
+    - `./init.sh --full` **VERDE a la primera** (unit 138 files/833 tests, int,
+      build, e2e). Feed verificado funcional: `curl /feed.xml` → 21 items del seed,
+      Content-Type rss+xml, `xmllint` well-formed OK.
+    - NO hay frames Pencil para /help /privacy /terms → fidelidad = consistencia
+      /about + tokens (protocolo visual MCP no aplica, sin referencia que comparar).
 
 ## Estado del backlog
 
-**53/53 features en `done`.** Sin features `pending` ni `in_progress`.
+**55/55 features en `done`.** Sin `pending` ni `in_progress`. (53 commiteada en `9ab37ce`; **54 y 55 pendientes de commit**.)
 
-- **53** `article_share_more_actions` — botones de compartir y «...» del lector de
-  artículos cableados: Share (Web Share API + fallback copiar enlace + confirmación
-  `role=status`) y menú «...» (Copy link / Share on X / Share via email, intent/mailto,
-  sin backend). Reusa el patrón a11y del UserMenu y el molde de bookmark-button.
-  `./init.sh --full` verde; review APPROVED (`progress/review_article_share_more_actions.md`);
-  fidelidad Pencil de la fila de iconos (b7LwnQ → nodo Q9SPlB: bookmark·share·ellipsis)
-  confirmada por el leader vía MCP. **Pendiente de commit.**
-
-Último lote previo (bugfixes de las regresiones que reportó el usuario sobre las
-mejoras 46–49), cerrado el 2026-06-17 — ver `progress/history.md`:
+Lote previo (bugfixes de regresiones de las mejoras 46–49) + feature 53, del
+2026-06-17 — ver `progress/history.md`:
 
 - **50** `fix_editor_nested_form` — error de hidratación `<form>` dentro de `<form>` en `/write` — commit `db748eb`.
 - **51** `fix_feed_tab_scroll` — pestañas del home/dashboard saltaban al inicio — commit `4c2ad4a`.

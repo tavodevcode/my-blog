@@ -168,6 +168,33 @@ function resolveTargetPathname (href: string): string | null {
   }
 }
 
+// True si el href destino apunta a un ancla (`#…`) DENTRO de otra ruta
+// (cross-pathname con hash, p. ej. `/post/x#seccion`). En ese caso el scroll lo
+// manda el ancla del navegador, así que no forzamos el reset al tope. Los hrefs
+// hash-only (same-page) ni llegan aquí: `navigate` sale antes por la rama
+// same-pathname.
+function hasHash (href: string): boolean {
+  if (typeof window === 'undefined') return href.includes('#')
+  try {
+    return new URL(href, window.location.href).hash !== ''
+  } catch {
+    return href.includes('#')
+  }
+}
+
+// Reset de scroll al tope tras una navegación cross-pathname. Lo hacemos NOSOTROS
+// (en vez de depender del scroll-to-top implícito de Next) porque la View
+// Transition puentea ese reset: el `router.push` corre dentro de
+// `startViewTransition`, y el orden entre el intercambio de DOM de la VT y el
+// scroll de Next no está garantizado → la ruta nueva conservaba "a veces" el
+// scrollY anterior y tapaba el nav. Anclado a `transition.ready` (o síncrono sin
+// VT), cae en el frame correcto y es determinista.
+function resetScrollToTop (): void {
+  if (typeof window !== 'undefined') {
+    window.scrollTo(0, 0)
+  }
+}
+
 export function TransitionRouterProvider ({ children }: { children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -191,6 +218,13 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
   // el foco caiga en un nodo que la transición está por reemplazar.
   const transitionRef = useRef<ViewTransition | null>(null)
 
+  // Si la navegación cross-pathname en curso debe SALTARSE el reset de scroll al
+  // tope: cuando el caller pidió `scroll: false` (preserva posición, futuro-proof
+  // de las tabs f51 si alguna fuese cross-pathname) o cuando el href lleva un
+  // ancla (`#…`) y el scroll lo manda ese ancla. `navigate` lo setea; el efecto
+  // de pathname lo consume. Default `false` ⇒ resetear.
+  const skipScrollResetRef = useRef(false)
+
   useEffect(() => {
     // El pathname cambió ⇒ React ya pintó la nueva ruta: cerramos la VT.
     resolveRef.current?.()
@@ -212,6 +246,24 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
     // intercambio y dejaba el foco en el contenedor raíz (el síntoma del flaky).
     const transition = transitionRef.current
     transitionRef.current = null
+
+    // Reset de scroll al tope SOLO en cross-pathname (este efecto solo corre al
+    // cambiar `pathname`: las tabs same-pathname de f51 salen antes en `navigate`
+    // y nunca llegan aquí). Anclado al mismo `ready` que el foco para caer tras el
+    // intercambio de DOM de la VT; sin VT (`ready` undefined) lo hacemos síncrono
+    // (fallback Safari/Firefox). Se salta si el caller pidió `scroll: false` o si
+    // el destino lleva ancla. El `scrollTo` y el `focus({ preventScroll })` no
+    // compiten: el scroll lo fijamos nosotros, el foco no lo mueve.
+    const skipScrollReset = skipScrollResetRef.current
+    skipScrollResetRef.current = false
+    if (!skipScrollReset) {
+      if (transition?.ready !== undefined) {
+        transition.ready.then(resetScrollToTop, resetScrollToTop)
+      } else {
+        resetScrollToTop()
+      }
+    }
+
     return scheduleFocusNewPageHeading(transition?.ready)
   }, [pathname])
 
@@ -241,12 +293,19 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
 
       // Navegación same-page (cambio de hash o de query sin cambiar de ruta):
       // el commit de pathname no llega, así que abrir una VT la dejaría colgada
-      // hasta el TimeoutError. Hacemos el push directo sin transición.
+      // hasta el TimeoutError. Hacemos el push directo sin transición. NO tocamos
+      // `skipScrollResetRef`: el efecto de pathname no se dispara aquí, así que el
+      // scroll se conserva (las tabs f51 con `scroll: false` viven en esta rama).
       const targetPathname = resolveTargetPathname(href)
       if (targetPathname !== null && targetPathname === pathname) {
         push()
         return
       }
+
+      // Cross-pathname: el efecto de pathname reseteará el scroll al tope salvo
+      // que el caller pida explícitamente `scroll: false` o el destino lleve un
+      // ancla (`#…`), en cuyo caso el scroll lo manda el ancla.
+      skipScrollResetRef.current = scroll === false || hasHash(href)
 
       if (!supportsViewTransitions() || prefersReducedMotion()) {
         push()

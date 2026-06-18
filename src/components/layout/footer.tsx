@@ -1,12 +1,20 @@
+import { TransitionLink } from '@/components/ui/transition-link'
+
 // Fiel a la sección Footer `lrZTn` del frame Home (ogQAa): rule 1px
 // border-subtle + UNA fila space-between (logo | links | copyright).
 // Estructura exacta en progress/explore_top_nav_footer_layout.md.
 
-// A-003: el diseño dibuja estos enlaces pero no existe destino real para
-// ninguno (no hay páginas Help/Privacy/Terms ni feed RSS). En vez de href='#'
-// (que mentía: navegaba al top), se renderizan como botones deshabilitados
-// honestos —mismo patrón que Follow/Subscribe— con title explicativo.
-const FOOTER_LINKS = ['Help', 'Privacy', 'Terms', 'RSS'] as const
+// Help/Privacy/Terms son páginas reales (feature 55); RSS es el feed real en
+// /feed.xml. Help/Privacy/Terms navegan con TransitionLink (navegación SPA);
+// RSS es un recurso (el XML del feed), no una vista de la app, así que va con un
+// <a> normal — TransitionLink lo dejaría caer a navegación nativa de todos modos.
+const LINK_CLASS = 'font-caption text-[13px] text-text-muted'
+
+const NAV_LINKS = [
+  { label: 'Help', href: '/help' },
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
+] as const
 
 export function Footer () {
   return (
@@ -20,18 +28,18 @@ export function Footer () {
         </span>
         <nav aria-label='Footer'>
           <ul className='flex items-center gap-6'>
-            {FOOTER_LINKS.map((label) => (
+            {NAV_LINKS.map(({ label, href }) => (
               <li key={label}>
-                <button
-                  type='button'
-                  disabled
-                  title={`${label} is not available yet`}
-                  className='font-caption text-[13px] text-text-muted'
-                >
+                <TransitionLink href={href} className={LINK_CLASS}>
                   {label}
-                </button>
+                </TransitionLink>
               </li>
             ))}
+            <li>
+              <a href='/feed.xml' type='application/rss+xml' className={LINK_CLASS}>
+                RSS
+              </a>
+            </li>
           </ul>
         </nav>
         <p className='font-caption text-[13px] text-text-muted'>© 2026 gusblog</p>

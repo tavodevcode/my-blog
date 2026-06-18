@@ -717,6 +717,35 @@
         "Tests RTL de los nuevos componentes (share: fallback a copiar con clipboard mockeado; menú: rinde los 3 items, cierra con Escape/click-fuera, hrefs correctos de X y mailto) + E2E del flujo determinista (abrir «...» → Copy link → confirmación); cero hex fuera de globals.css; ./init.sh --full verde"
       ],
       "status": "done"
+    },
+    {
+      "id": 54,
+      "name": "fix_nav_scroll_reset",
+      "title": "Fix: al navegar por el TopNav la página a veces queda con el scroll de la ruta anterior (tapa el nav)",
+      "description": "Al hacer click en los links del TopNav (Stories/Topics/Authors/About) la página a VECES queda con el scroll de la ruta de origen (no vuelve arriba), tapando el propio nav. Causa raíz (ver progress/explore_nav_scroll.md): la navegación soft cross-pathname corre `router.push` DENTRO de `document.startViewTransition`, y el scroll-to-top implícito de Next compite con el intercambio de DOM de la VT; cuando llega tarde respecto al snapshot/animación no se aplica al viewport final → la ruta nueva conserva el scrollY anterior (de ahí el 'a veces'). NOTA: la hipótesis del foco NO aplica — `focusNewPageHeading` ya usa `focus({ preventScroll: true })` (transition-router-provider.tsx:73). Fix: en el efecto de `pathname` del `TransitionRouterProvider` (src/components/.../transition-router-provider.tsx, ~líneas 194-216) hacer un `window.scrollTo(0,0)` EXPLÍCITO anclado a `transition.ready` (y en el fallback sin VT), SOLO en navegación cross-pathname (excluir el mount inicial y la navegación same-pathname por query). No debe regresar f51 (tabs same-pathname de feed/dashboard con scroll={false} conservan posición), ni f28 (foco al h1/main con preventScroll), ni f29 (anclas same-page sin TimeoutError). Respetar prefers-reduced-motion.",
+      "acceptance": [
+        "Navegar entre rutas distintas desde el TopNav (Stories/Topics/Authors/About) deja SIEMPRE la página arriba (scroll 0) con el TopNav visible, aunque la ruta de origen estuviera scrolleada",
+        "No regresa f51: las tabs same-pathname (?feed= del home, ?tab= del dashboard) conservan su posición de scroll (no saltan arriba)",
+        "No regresa f28 (foco al h1/main tras la transición, con preventScroll) ni f29 (anclas same-page sin TimeoutError); prefers-reduced-motion intacto",
+        "El reset se ancla a la View Transition (transition.ready) y solo aplica en cross-pathname; con la VT no disponible (Safari/Firefox) la ruta nueva también queda arriba (fallback)",
+        "Test (unit del provider mockeando startViewTransition + scrollTo, y/o E2E cross-route vs tab same-pathname) que demuestra: cross-route → scroll 0; tab same-pathname → scroll conservado; cero hex fuera de globals.css; ./init.sh --full verde"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 55,
+      "name": "footer_links_help_privacy_terms_rss",
+      "title": "Cablear el footer: páginas /help, /privacy, /terms + feed RSS real",
+      "description": "Los 4 controles del footer (Help/Privacy/Terms/RSS) son `<button type=button disabled>` honestos (decisión A-003 en src/components/layout/footer.tsx:9,21-36). Hacerlos funcionales. (1) PÁGINAS: crear 3 páginas estáticas nuevas en src/app/(main)/: help, privacy, terms con el molde de src/app/(main)/about/page.tsx (estáticas, `generateMetadata` por ruta, tokens del design system, fieles al estilo del sitio; el layout (main) ya aporta nav+footer). Contenido boilerplate sensato para un blog literario, en el idioma/registro del sitio (Help: ayuda/FAQ básica de uso; Privacy: política de privacidad genérica; Terms: términos de servicio genéricos). (2) RSS: crear el feed real como route handler en src/app/feed.xml/route.ts (patrón de src/app/auth/recovery/route.ts → NextResponse; espejo de sitemap.ts/robots.ts) que genera RSS 2.0 VÁLIDO desde getFeedPosts (title/slug/excerpt/published_at/author.name) usando absoluteUrl()/SITE_URL/SITE_NAME/SITE_DESCRIPTION de src/lib/site.ts; ESCAPAR XML correctamente — no hay helper, crear uno (`escapeXml`) y testearlo (un título con & < > \" no debe romper el feed); Content-Type application/rss+xml (o application/xml). (3) FOOTER: reemplazar los 4 `<button disabled>` por enlaces reales — Help/Privacy/Terms con TransitionLink a sus rutas; RSS con `<a href=\"/feed.xml\">` (recurso, no navegación SPA); quitar la nota A-003 y los title 'not available yet'. (4) TESTS: reescribir footer.test.tsx (hoy blinda '0 links / 4 disabled buttons') para afirmar los 4 enlaces con sus href. (5) Añadir /help, /privacy, /terms a src/app/sitemap.ts (rutas estáticas). Opcional: `<link rel=alternate type=application/rss+xml>` en el head del layout apuntando a /feed.xml (documentar decisión). Sin dependencias nuevas; sin cambios de esquema.",
+      "acceptance": [
+        "El footer ya no tiene botones disabled: Help/Privacy/Terms navegan a sus páginas vía TransitionLink y RSS abre /feed.xml",
+        "/help, /privacy, /terms responden 200, son estáticas y fieles al design system (cero hex fuera de globals.css), con generateMetadata y contenido boilerplate sensato; montan nav+footer del layout (main)",
+        "/feed.xml devuelve RSS 2.0 válido (Content-Type XML) con los posts published de getFeedPosts; el XML escapa correctamente caracteres especiales (test con un título que contiene & y <); URLs vía absoluteUrl()/SITE_URL",
+        "footer.test.tsx reescrito afirma los 4 enlaces y sus href; /help, /privacy y /terms aparecen en sitemap.xml",
+        "Tests: RTL del footer (4 links), unit del escaping XML y del route handler del feed (estructura RSS + items), render de las 3 páginas; ./init.sh --full verde",
+        "Sin dependencias nuevas; sin cambios de esquema"
+      ],
+      "status": "done"
     }
   ]
 }

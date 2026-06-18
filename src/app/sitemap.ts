@@ -23,6 +23,10 @@ export default async function sitemap (): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl('/about'), priority: 0.5, changeFrequency: 'yearly' },
     { url: absoluteUrl('/authors'), priority: 0.6, changeFrequency: 'weekly' },
     { url: absoluteUrl('/topics'), priority: 0.6, changeFrequency: 'weekly' },
+    // Páginas de footer (feature 55): contenido estático que cambia poco.
+    { url: absoluteUrl('/help'), priority: 0.4, changeFrequency: 'yearly' },
+    { url: absoluteUrl('/privacy'), priority: 0.3, changeFrequency: 'yearly' },
+    { url: absoluteUrl('/terms'), priority: 0.3, changeFrequency: 'yearly' },
   ]
 
   const postRoutes: MetadataRoute.Sitemap = posts.map((post) => ({
