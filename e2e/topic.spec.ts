@@ -6,14 +6,15 @@ import { expect, test } from '@playwright/test'
 // no se toca en ningún otro spec: ahí los asserts pueden ser más finos.
 
 test('desde un artículo del seed, click en el TagPill del header lleva a su topic', async ({ page }) => {
-  await page.goto('/post/el-rio-recuerda')
+  await page.goto('/es/post/el-rio-recuerda')
 
   // Pill del header del artículo (el-rio-recuerda pertenece a nature y
   // essays; el orden del embed no está garantizado → se lee el destino real).
-  const pill = page.locator('article header a[href^="/topic/"]').first()
+  const pill = page.locator('article header a[href*="/topic/"]').first()
   const href = await pill.getAttribute('href')
   const name = (await pill.textContent())?.trim() ?? ''
-  expect(href).toMatch(/^\/topic\/(nature|essays)$/)
+  // El href lleva el prefijo de locale (/es/topic/…) que añade next-intl (f56).
+  expect(href).toMatch(/\/topic\/(nature|essays)$/)
   expect(name).not.toBe('')
 
   await pill.click()
@@ -25,7 +26,7 @@ test('desde un artículo del seed, click en el TagPill del header lleva a su top
 })
 
 test('la página del topic muestra header con stats reales, featured y grid Trending', async ({ page, isMobile }) => {
-  await page.goto('/topic/poetry')
+  await page.goto('/es/topic/poetry')
 
   // Header: kicker, h1 y stats reales "N stories · N writers".
   await expect(page.getByText('TOPIC', { exact: true })).toBeVisible()
@@ -54,18 +55,18 @@ test('la página del topic muestra header con stats reales, featured y grid Tren
   // El CTA "Read the story" es solo desktop desde la f21 (el frame mobile
   // M Featured cierra la card en la meta): el destino se asserta sobre el
   // DOM, válido en ambos projects.
-  await expect(featured.locator('a[href^="/post/"]').first()).toHaveAttribute(
-    'href', '/post/esquinas'
+  await expect(featured.locator('a[href*="/post/"]').first()).toHaveAttribute(
+    'href', '/es/post/esquinas'
   )
 
   // Grid: poetry tiene 4 posts en el seed → featured + 3 cards (todas
   // <article> en el DOM, también en mobile).
   expect(await page.locator('article').count()).toBeGreaterThanOrEqual(4)
   // El featured no se duplica en el grid: 'esquinas' solo aparece como CTA.
-  await expect(page.locator('a[href="/post/esquinas"]')).toHaveCount(1)
+  await expect(page.locator('a[href="/es/post/esquinas"]')).toHaveCount(1)
 })
 
 test('un slug de topic inexistente responde 404 vía notFound()', async ({ page }) => {
-  const response = await page.goto('/topic/no-existe-este-topic')
+  const response = await page.goto('/es/topic/no-existe-este-topic')
   expect(response?.status()).toBe(404)
 })

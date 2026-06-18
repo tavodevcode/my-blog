@@ -42,33 +42,33 @@ test('flujo completo: solicitud → Mailpit → nueva password → signin', asyn
   test.skip(isMobile, 'asserts del nav desktop; auth mobile en e2e/mobile-core.spec.ts')
 
   const email = `e2e-reset+${Date.now()}@test.local`
-  const accountMenu = page.getByRole('button', { name: 'Account menu for E2E Reset' })
+  const accountMenu = page.getByRole('button', { name: 'Menú de cuenta de E2E Reset' })
 
   // ── Usuario e2e propio del test (autoconfirm local: sin correo de signup) ──
-  await page.goto('/signup')
+  await page.goto('/es/signup')
   await page.getByLabel('Name', { exact: true }).fill('E2E Reset')
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(OLD_PASSWORD)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
   await expect(accountMenu).toBeVisible()
 
   // El flujo real empieza sin sesión ("olvidé mi password").
   await accountMenu.click()
-  await page.getByRole('menuitem', { name: 'Sign out' }).click()
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
+  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
+  await expect(page.getByRole('link', { name: 'Iniciar sesión', exact: true })).toBeVisible()
 
   // ── /signin → Forgot your password? → /reset-password ──
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByRole('link', { name: 'Forgot your password?' }).click()
-  await expect(page).toHaveURL('/reset-password')
+  await expect(page).toHaveURL('/es/reset-password')
   await expect(page.getByRole('heading', { level: 1, name: 'Reset your password' })).toBeVisible()
 
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByRole('button', { name: 'Send reset link' }).click()
 
   // ── /check-email con el email real del solicitante ──
-  await expect(page).toHaveURL(`/check-email?email=${encodeURIComponent(email)}`)
+  await expect(page).toHaveURL(`/es/check-email?email=${encodeURIComponent(email)}`)
   await expect(page.getByRole('heading', { level: 1, name: 'Check your inbox' })).toBeVisible()
   await expect(page.getByText(`We sent a reset link to ${email}.`)).toBeVisible()
 
@@ -77,7 +77,7 @@ test('flujo completo: solicitud → Mailpit → nueva password → signin', asyn
   await page.goto(resetLink)
 
   // verify → /new-password?code= → /auth/recovery (exchange) → /new-password limpia.
-  await expect(page).toHaveURL('/new-password')
+  await expect(page).toHaveURL('/es/new-password')
   await expect(page.getByRole('heading', { level: 1, name: 'Choose a new password' })).toBeVisible()
 
   // ── Cambiar la password (≥8 y coincidencia) deja la sesión iniciada ──
@@ -85,27 +85,27 @@ test('flujo completo: solicitud → Mailpit → nueva password → signin', asyn
   await page.getByLabel('Repeat new password', { exact: true }).fill(NEW_PASSWORD)
   await page.getByRole('button', { name: 'Save new password' }).click()
 
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
   await expect(accountMenu).toBeVisible()
 
   // ── Signout y signin con la NUEVA password ──
   await accountMenu.click()
-  await page.getByRole('menuitem', { name: 'Sign out' }).click()
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
+  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
+  await expect(page.getByRole('link', { name: 'Iniciar sesión', exact: true })).toBeVisible()
 
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(NEW_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
 
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
   await expect(accountMenu).toBeVisible()
 })
 
 test('/new-password sin sesión de recovery muestra el estado honesto', async ({ page }) => {
-  await page.goto('/new-password')
+  await page.goto('/es/new-password')
   await expect(page.getByText(/This reset link has expired or was already used/)).toBeVisible()
   const cta = page.getByRole('link', { name: 'Request a new link' })
   await expect(cta).toBeVisible()
-  await expect(cta).toHaveAttribute('href', '/reset-password')
+  await expect(cta).toHaveAttribute('href', '/es/reset-password')
 })

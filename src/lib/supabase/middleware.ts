@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+import { routing } from '@/i18n/routing'
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './config'
 import type { Database } from './database.types'
 
@@ -15,6 +16,18 @@ function isProtectedPath (pathname: string): boolean {
   return PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   )
+}
+
+// Con i18n (feature 56) los paths llegan prefijados (`/es/dashboard`). Quitamos
+// el prefijo de locale para comparar contra las constantes sin-prefijo y lo
+// devolvemos para re-prefijar los redirects. Sin prefijo válido → defaultLocale
+// y el path tal cual (cubre paths que el proxy aún no normalizó).
+function stripLocale (pathname: string): { locale: string, rest: string } {
+  const seg = pathname.split('/')[1]
+  if (routing.locales.includes(seg as typeof routing.locales[number])) {
+    return { locale: seg, rest: pathname.slice(seg.length + 1) || '/' }
+  }
+  return { locale: routing.defaultLocale, rest: pathname }
 }
 
 // Redirección que conserva las cookies de sesión ya escritas en la
@@ -64,13 +77,16 @@ export async function updateSession (request: NextRequest): Promise<NextResponse
   const { data: { user } } = await supabase.auth.getUser()
 
   const { pathname } = request.nextUrl
+  // El proxy compone next-intl primero, así que aquí el path ya viene prefijado:
+  // des-prefijamos para comparar y re-prefijamos los redirects con el mismo locale.
+  const { locale, rest } = stripLocale(pathname)
 
-  if (user === null && isProtectedPath(pathname)) {
-    return redirectKeepingCookies(request, supabaseResponse, '/signin')
+  if (user === null && isProtectedPath(rest)) {
+    return redirectKeepingCookies(request, supabaseResponse, `/${locale}/signin`)
   }
 
-  if (user !== null && AUTH_ROUTES.some((route) => pathname === route)) {
-    return redirectKeepingCookies(request, supabaseResponse, '/')
+  if (user !== null && AUTH_ROUTES.some((route) => rest === route)) {
+    return redirectKeepingCookies(request, supabaseResponse, `/${locale}`)
   }
 
   return supabaseResponse

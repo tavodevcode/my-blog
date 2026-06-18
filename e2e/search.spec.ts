@@ -6,14 +6,16 @@ import { expect, test } from '@playwright/test'
 // projects; en mobile la entrada es el icono search del MobileNav.
 
 test('el search pill del nav lleva a /search y muestra el buscador', async ({ page, isMobile }) => {
-  await page.goto('/')
+  await page.goto('/es')
   if (isMobile) {
-    await page.getByRole('link', { name: 'Search stories' }).click()
+    // MobileNav: aria-label del icono de búsqueda (chrome traducido, f56).
+    await page.getByRole('link', { name: 'Buscar historias' }).click()
   } else {
-    await page.getByRole('link', { name: 'Search stories…' }).click()
+    // TopNav: el Search Pill muestra el placeholder traducido con ellipsis.
+    await page.getByRole('link', { name: 'Buscar historias…' }).click()
   }
 
-  await expect(page).toHaveURL('/search')
+  await expect(page).toHaveURL('/es/search')
   await expect(
     page.getByRole('textbox', { name: 'Search stories, authors and topics' })
   ).toBeVisible()
@@ -24,7 +26,7 @@ test('el search pill del nav lleva a /search y muestra el buscador', async ({ pa
 })
 
 test('buscar un término del seed EN MAYÚSCULAS encuentra resultados (ilike)', async ({ page }) => {
-  await page.goto('/search')
+  await page.goto('/es/search')
 
   const input = page.getByRole('textbox', { name: 'Search stories, authors and topics' })
   await input.fill('MAPAS')
@@ -42,11 +44,11 @@ test('buscar un término del seed EN MAYÚSCULAS encuentra resultados (ilike)', 
   expect(await stories.locator('article').count()).toBeGreaterThanOrEqual(1)
   await expect(
     stories.getByRole('link', { name: 'Mapas que mienten un poco' })
-  ).toHaveAttribute('href', '/post/mapas-que-mienten-un-poco')
+  ).toHaveAttribute('href', '/es/post/mapas-que-mienten-un-poco')
 })
 
 test('un término imposible muestra el empty state con sugerencias reales', async ({ page, isMobile }) => {
-  await page.goto('/search')
+  await page.goto('/es/search')
 
   const input = page.getByRole('textbox', { name: 'Search stories, authors and topics' })
   await input.fill('porcupines in love')
@@ -63,19 +65,19 @@ test('un término imposible muestra el empty state con sugerencias reales', asyn
 
   // TRY: 3 sugerencias = topics reales con link a su topic page.
   await expect(empty.getByText('TRY', { exact: true })).toBeVisible()
-  const suggestions = empty.locator('a[href^="/topic/"]')
+  const suggestions = empty.locator('a[href*="/topic/"]')
   await expect(suggestions).toHaveCount(3)
 
   // Acciones del diseño: Write it yourself (primary) y Browse topics
   // (solo-desktop desde la f22: el frame Tyr47 lo recorta en mobile).
   await expect(empty.getByRole('link', { name: 'Write it yourself' })).toHaveAttribute(
-    'href', '/write'
+    'href', '/es/write'
   )
   if (isMobile) {
-    await expect(empty.locator('a[href="/topics"]')).toBeHidden()
+    await expect(empty.locator('a[href="/es/topics"]')).toBeHidden()
   } else {
     await expect(empty.getByRole('link', { name: 'Browse topics' })).toHaveAttribute(
-      'href', '/topics'
+      'href', '/es/topics'
     )
   }
 
@@ -84,7 +86,7 @@ test('un término imposible muestra el empty state con sugerencias reales', asyn
 })
 
 test('el clear del buscador limpia el input sin navegar', async ({ page }) => {
-  await page.goto('/search?q=mapas')
+  await page.goto('/es/search?q=mapas')
 
   const input = page.getByRole('textbox', { name: 'Search stories, authors and topics' })
   await expect(input).toHaveValue('mapas')

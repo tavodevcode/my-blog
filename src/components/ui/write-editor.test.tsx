@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-intl'
 import type { EditorFormState } from '@/lib/actions/posts'
 import type { Topic } from '@/lib/queries/get-topics'
 
@@ -43,7 +44,9 @@ vi.mock('@/lib/supabase/client', () => ({
 }))
 
 function renderEditor () {
-  return render(<WriteEditor user={USER} userId={USER_ID} topics={TOPICS} coverOptions={COVERS} />)
+  // El Editor Bar monta el UserMenu (f47), que usa useTranslations → necesita
+  // NextIntlClientProvider (es por defecto).
+  return renderWithIntl(<WriteEditor user={USER} userId={USER_ID} topics={TOPICS} coverOptions={COVERS} />)
 }
 
 // Programa una fecha inequívocamente futura con el date picker custom (f45):
@@ -94,22 +97,23 @@ describe('WriteEditor', () => {
     const user = userEvent.setup()
     renderEditor()
 
-    const trigger = screen.getByRole('button', { name: 'Account menu for Maya Linde' })
+    const trigger = screen.getByRole('button', { name: 'Menú de cuenta de Maya Linde' })
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
 
     await user.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
 
+    // El UserMenu se traduce (feature 56): Panel/Tu biblioteca/Ajustes/Cerrar sesión.
     const items = screen.getAllByRole('menuitem')
     expect(items).toHaveLength(4)
-    expect(items[0]).toHaveTextContent('Dashboard')
+    expect(items[0]).toHaveTextContent('Panel')
     expect(items[0]).toHaveAttribute('href', '/dashboard')
-    expect(items[1]).toHaveTextContent('Your Library')
+    expect(items[1]).toHaveTextContent('Tu biblioteca')
     expect(items[1]).toHaveAttribute('href', '/library')
-    expect(items[2]).toHaveTextContent('Settings')
+    expect(items[2]).toHaveTextContent('Ajustes')
     expect(items[2]).toHaveAttribute('href', '/settings')
-    expect(items[3]).toHaveTextContent('Sign out')
+    expect(items[3]).toHaveTextContent('Cerrar sesión')
 
     // Esc cierra el menú (accesibilidad heredada del UserMenu).
     await user.keyboard('{Escape}')
@@ -126,7 +130,7 @@ describe('WriteEditor', () => {
     expect(screen.getByRole('button', { name: 'Save draft' })).toHaveClass('max-md:hidden')
     // El UserMenu del editor es solo-desktop (su contenedor max-md:hidden); en
     // mobile el acceso al dashboard lo cubre la X.
-    expect(screen.getByRole('button', { name: 'Account menu for Maya Linde' }).closest('span'))
+    expect(screen.getByRole('button', { name: 'Menú de cuenta de Maya Linde' }).closest('span'))
       .toHaveClass('max-md:hidden')
     expect(screen.getByText('Draft').parentElement)
       .toHaveClass('max-md:absolute', 'max-md:left-1/2')
@@ -217,8 +221,8 @@ describe('WriteEditor', () => {
     // el del UserMenu solo se monta al abrir el menú.
     expect(container.querySelectorAll('form')).toHaveLength(1)
 
-    await user.click(screen.getByRole('button', { name: 'Account menu for Maya Linde' }))
-    const signOut = screen.getByRole('menuitem', { name: 'Sign out' })
+    await user.click(screen.getByRole('button', { name: 'Menú de cuenta de Maya Linde' }))
+    const signOut = screen.getByRole('menuitem', { name: 'Cerrar sesión' })
     const signOutForm = signOut.closest('form')
     expect(signOutForm).not.toBeNull()
     // El form de Sign out NO es descendiente del form de publicar (HTML válido).
@@ -352,7 +356,7 @@ describe('WriteEditor', () => {
       savedAt: '2026-06-12T10:00:00.000Z',
     })
     const user = userEvent.setup()
-    render(
+    renderWithIntl(
       <WriteEditor
         user={USER}
         userId={USER_ID}
@@ -386,7 +390,7 @@ describe('WriteEditor', () => {
   }, 15000)
 
   it('con initialDraft.visibility unlisted (f40) precarga el radio Unlisted', () => {
-    render(
+    renderWithIntl(
       <WriteEditor
         user={USER}
         userId={USER_ID}

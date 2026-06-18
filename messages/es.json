@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "global": {
+      "siteName": "gusblog",
+      "siteDescription": "Un rincón tranquilo de internet donde quienes escriben comparten ensayos, apuntes de campo y pequeñas maravillas."
+    }
+  },
+  "a11y": {
+    "skipToContent": "Saltar al contenido"
+  },
+  "states": {
+    "notFound": {
+      "metaTitle": "Página no encontrada — gusblog"
+    }
+  },
+  "nav": {
+    "stories": "Historias",
+    "topics": "Temas",
+    "authors": "Autores",
+    "about": "Acerca de",
+    "search": "Buscar",
+    "searchStories": "Buscar historias",
+    "searchStoriesPlaceholder": "Buscar historias…",
+    "signIn": "Iniciar sesión",
+    "getStarted": "Empezar",
+    "write": "Escribir",
+    "writeStory": "Escribir una historia",
+    "main": "Principal"
+  },
+  "mobileNav": {
+    "openMenu": "Abrir menú",
+    "sections": "Secciones",
+    "label": "Móvil",
+    "language": "Idioma"
+  },
+  "userMenu": {
+    "accountMenuFor": "Menú de cuenta de {name}",
+    "account": "Cuenta",
+    "dashboard": "Panel",
+    "library": "Tu biblioteca",
+    "settings": "Ajustes",
+    "signOut": "Cerrar sesión"
+  },
+  "tabBar": {
+    "label": "Pestañas móviles",
+    "home": "Inicio",
+    "search": "Buscar",
+    "library": "Biblioteca",
+    "profile": "Perfil",
+    "write": "Escribir una historia"
+  },
+  "footer": {
+    "label": "Pie de página",
+    "help": "Ayuda",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "rss": "RSS",
+    "copyright": "© {year} gusblog"
+  },
+  "languageSwitcher": {
+    "label": "Idioma",
+    "spanish": "ES",
+    "english": "EN",
+    "spanishFull": "Español",
+    "englishFull": "Inglés"
+  }
+}

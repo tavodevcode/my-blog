@@ -22,14 +22,14 @@ test('publicar como Unlisted → accesible por /post/[slug] pero NO en el feed',
   ].join('\n\n')
 
   // ── Signin ──
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── /write: título, cuerpo, topic ──
-  await page.goto('/write')
+  await page.goto('/es/write')
   await page.getByRole('textbox', { name: 'Title' }).fill(title)
   await page.getByRole('textbox', { name: 'Story' }).fill(body)
   await page.getByRole('button', { name: 'Add tag' }).click()
@@ -49,18 +49,18 @@ test('publicar como Unlisted → accesible por /post/[slug] pero NO en el feed',
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
   // El acceso directo a la URL del unlisted responde 200 (no 404).
-  const direct = await page.goto(`/post/${slug}`)
+  const direct = await page.goto(`/es/post/${slug}`)
   expect(direct?.status()).toBe(200)
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
   // ── NO aparece en el feed de / ──
-  await page.goto('/')
+  await page.goto('/es')
   await expect(
     page.locator('#latest article').filter({ hasText: title })
   ).toHaveCount(0)
 
   // ── NI en la búsqueda (no se indexa) ──
-  await page.goto(`/search?q=${encodeURIComponent(`unlisted lighthouse ${runId}`)}`)
+  await page.goto(`/es/search?q=${encodeURIComponent(`unlisted lighthouse ${runId}`)}`)
   await expect(page.locator('article').filter({ hasText: title })).toHaveCount(0)
 })
 
@@ -74,13 +74,13 @@ test('publicar como Public → SÍ aparece en el feed (control de la f40)', asyn
     'This story is meant to be found.',
   ].join('\n\n')
 
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/write')
+  await page.goto('/es/write')
   await page.getByRole('textbox', { name: 'Title' }).fill(title)
   await page.getByRole('textbox', { name: 'Story' }).fill(body)
   await page.getByRole('button', { name: 'Add tag' }).click()
@@ -92,7 +92,7 @@ test('publicar como Public → SÍ aparece en el feed (control de la f40)', asyn
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-public-harbor-${runId}$`), { timeout: 15000 })
 
-  await page.goto('/')
+  await page.goto('/es')
   await expect(
     page.locator('#latest article').filter({ hasText: title }).first()
   ).toBeVisible()

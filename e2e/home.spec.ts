@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Smoke del Home Feed (feature 6), contra pnpm dev + Supabase local seedeado.
 // Sustituye al smoke del placeholder de bootstrap.
 test('la home responde y muestra el hero con el feed real del seed', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/es')
 
   await expect(
     page.getByRole('heading', { level: 1, name: 'Stories worth slowing down for' })
@@ -14,14 +14,14 @@ test('la home responde y muestra el hero con el feed real del seed', async ({ pa
   await expect.poll(() => articles.count()).toBeGreaterThanOrEqual(3)
 
   // Las cards enlazan a /post/[slug] (la ruta llega en la f7; el link ya existe)
-  const postLinks = page.locator('article a[href^="/post/"]')
+  const postLinks = page.locator('article a[href*="/post/"]')
   expect(await postLinks.count()).toBeGreaterThanOrEqual(3)
 })
 
 // Tabs del feed Latest/Popular/Following (feature 49). Funcionales vía
 // searchParam ?feed= (SSR). La pestaña Audio ya no existe.
 test('las pestañas del feed cambian el contenido vía ?feed= (anon)', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/es')
 
   const tabs = page.getByRole('navigation', { name: 'Feed tabs' })
   await expect(tabs).toBeVisible()
@@ -49,9 +49,10 @@ test('las pestañas del feed cambian el contenido vía ?feed= (anon)', async ({ 
   await expect(
     stories.getByRole('heading', { name: 'Stories from authors you follow' })
   ).toBeVisible()
-  // El CTA del empty state (acotado a la sección para no chocar con el "Sign in"
-  // del TopNav) lleva a /signin.
-  await expect(stories.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/signin')
+  // El CTA del empty state (acotado a la sección para no chocar con el "Iniciar
+  // sesión" del TopNav) lleva a /signin. Este texto es de PANTALLA (no chrome),
+  // sigue en inglés hasta la f57.
+  await expect(stories.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/es/signin')
 })
 
 // f51: cambiar de pestaña del feed NO debe saltar al inicio. Las tabs navegan a
@@ -62,7 +63,7 @@ test('las pestañas del feed cambian el contenido vía ?feed= (anon)', async ({ 
 // distinta altura entre Latest/Popular) no clampa la posición y aislamos el
 // reset-to-top. Viewport-agnóstico (desktop-1440 y mobile-390).
 test('cambiar de pestaña del feed conserva la posición de scroll (f51)', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/es')
 
   const tabs = page.getByRole('navigation', { name: 'Feed tabs' })
   await expect(tabs.getByRole('link', { name: 'Popular' })).toBeVisible()
@@ -94,24 +95,24 @@ test('el feed Following muestra las stories del autor que sigo (logueado)', asyn
   const email = `e2e+feed-following-${Date.now()}@test.local`
 
   // ── Usuario nuevo + login (signup cubierto a fondo por auth.spec) ──
-  await page.goto('/signup')
+  await page.goto('/es/signup')
   await page.getByLabel('Name', { exact: true }).fill('E2E Feed Reader')
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── Following sin follows todavía: empty state "Nobody here yet" ──
-  await page.goto('/?feed=following')
+  await page.goto('/es/?feed=following')
   await expect(page.getByRole('heading', { name: 'Nobody here yet' })).toBeVisible()
 
   // ── Seguir a un autor del seed desde su perfil ──
-  await page.goto('/author/mayalinde')
+  await page.goto('/es/author/mayalinde')
   await page.getByRole('button', { name: 'Follow Maya Linde' }).click()
   await expect(page.getByRole('button', { name: 'Following Maya Linde' })).toBeVisible()
 
   // ── Volver al feed Following: ahora hay stories (las de Maya Linde) ──
-  await page.goto('/?feed=following')
+  await page.goto('/es/?feed=following')
   await expect(
     page.getByRole('navigation', { name: 'Feed tabs' }).getByRole('link', { name: 'Following' })
   ).toHaveAttribute('aria-current', 'page')

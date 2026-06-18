@@ -1,8 +1,10 @@
 'use server'
 
+import { getLocale } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
+import { localizedPath } from '@/i18n/server-redirect'
 import { deriveExcerpt } from '@/lib/excerpt'
 import { deleteDraftRow, resolvePublishAt, setPostArchived } from '@/lib/actions/posts-core'
 import { slugify } from '@/lib/slugify'
@@ -121,7 +123,7 @@ export async function saveDraft (
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   const row = {
     title: fields.title,
@@ -199,7 +201,7 @@ export async function publishPost (
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   const writePost = async (slug: string) => {
     const row = {
@@ -245,7 +247,7 @@ export async function publishPost (
   // El feed (/) y el reader leen de la DB en cada request, pero revalidamos
   // por si alguna de esas rutas termina cacheada en producción.
   revalidatePath('/', 'layout')
-  redirect(`/post/${slug}`)
+  redirect(localizedPath(await getLocale(), `/post/${slug}`))
 }
 
 export type DeleteDraftResult = { ok: true } | { ok: false, error: string }
@@ -256,7 +258,7 @@ export type DeleteDraftResult = { ok: true } | { ok: false, error: string }
 export async function deleteDraft (postId: string): Promise<DeleteDraftResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   try {
     const deleted = await deleteDraftRow(supabase, postId)
@@ -282,7 +284,7 @@ export type ArchivePostResult = { ok: true } | { ok: false, error: string }
 async function setArchived (postId: string, archived: boolean): Promise<ArchivePostResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   try {
     const updated = await setPostArchived(supabase, postId, archived)

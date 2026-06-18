@@ -6,14 +6,14 @@ import { expect, test } from '@playwright/test'
 
 test('desde un artículo, click en el autor del byline lleva a su perfil', async ({ page, isMobile }) => {
   // 'el-rio-recuerda' es de mayalinde (Maya Linde) en el seed.
-  await page.goto('/post/el-rio-recuerda')
+  await page.goto('/es/post/el-rio-recuerda')
 
   await page
     .getByRole('link', { name: 'Maya Linde' })
     .first()
     .click()
 
-  await expect(page).toHaveURL('/author/mayalinde')
+  await expect(page).toHaveURL('/es/author/mayalinde')
   await expect(page.getByRole('heading', { level: 1, name: 'Maya Linde' })).toBeVisible()
 
   // Stats reales desde la DB (f48): "N stories · N followers" (el dot es un
@@ -40,7 +40,7 @@ test('desde un artículo, click en el autor del byline lleva a su perfil', async
 
 test('el perfil muestra la bio del autor y sus posts publicados del seed', async ({ page }) => {
   // junokade no se toca en otros E2E: 4 published + 1 draft que NO aparece.
-  await page.goto('/author/junokade')
+  await page.goto('/es/author/junokade')
 
   await expect(page.getByRole('heading', { level: 1, name: 'Juno Kade' })).toBeVisible()
   await expect(
@@ -51,10 +51,10 @@ test('el perfil muestra la bio del autor y sus posts publicados del seed', async
   // el draft del seed no aparece en el perfil público.
   await expect(page.locator('article')).toHaveCount(4)
   await expect(page.getByRole('button', { name: /Show all/ })).toHaveCount(0)
-  await expect(page.locator('a[href="/post/borrador-poemas-del-puerto"]')).toHaveCount(0)
+  await expect(page.locator('a[href="/es/post/borrador-poemas-del-puerto"]')).toHaveCount(0)
 })
 
 test('un username inexistente responde 404 vía notFound()', async ({ page }) => {
-  const response = await page.goto('/author/este-username-no-existe')
+  const response = await page.goto('/es/author/este-username-no-existe')
   expect(response?.status()).toBe(404)
 })

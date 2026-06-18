@@ -10,7 +10,11 @@ const push = vi.fn()
 const replace = vi.fn()
 let pathname = '/'
 
-vi.mock('next/navigation', () => ({
+// El provider usa el usePathname/useRouter LOCALE-AWARE de @/i18n/navigation
+// (feature 56). El `pathname` mock alimenta la dependencia del efecto (path sin
+// prefijo). La comparación same-page del provider usa window.location.pathname,
+// que reseteamos en beforeEach para que cada test parta de '/'.
+vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push, replace }),
   usePathname: () => pathname,
 }))
@@ -49,6 +53,9 @@ beforeEach(() => {
   replace.mockClear()
   scrollTo.mockClear()
   pathname = '/'
+  // Reset del pathname REAL del navegador (lo usa la comparación same-page del
+  // provider). Algún test lo cambia con replaceState; partimos siempre de '/'.
+  window.history.replaceState({}, '', '/')
   setReducedMotion(false)
   vi.stubGlobal('scrollTo', scrollTo)
 })

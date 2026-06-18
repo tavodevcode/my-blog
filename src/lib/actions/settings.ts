@@ -1,8 +1,10 @@
 'use server'
 
+import { getLocale } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
+import { localizedPath } from '@/i18n/server-redirect'
 import { updateProfileRow } from '@/lib/actions/settings-core'
 import {
   readProfileFields,
@@ -36,7 +38,7 @@ export async function updateProfile (
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   const result = await updateProfileRow(supabase, user.id, fields)
   if (!result.ok) {
@@ -89,7 +91,7 @@ export async function changePassword (
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   const { error } = await supabase.auth.updateUser({ password })
   if (error !== null) {

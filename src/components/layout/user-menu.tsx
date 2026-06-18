@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { TransitionLink } from '@/components/ui/transition-link'
@@ -20,6 +21,7 @@ export interface UserMenuProps {
 }
 
 export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
+  const t = useTranslations('userMenu')
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -48,7 +50,7 @@ export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
     <div ref={containerRef} className='relative'>
       <button
         type='button'
-        aria-label={`Account menu for ${name}`}
+        aria-label={t('accountMenuFor', { name })}
         aria-haspopup='menu'
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -72,7 +74,7 @@ export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
       {open && (
         <div
           role='menu'
-          aria-label='Account'
+          aria-label={t('account')}
           className='absolute right-0 top-[calc(100%+8px)] z-10 min-w-36 rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-crayon'
         >
           <TransitionLink
@@ -81,7 +83,7 @@ export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
             onClick={() => setOpen(false)}
             className='block w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
           >
-            Dashboard
+            {t('dashboard')}
           </TransitionLink>
           <TransitionLink
             href='/library'
@@ -89,7 +91,7 @@ export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
             onClick={() => setOpen(false)}
             className='block w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
           >
-            Your Library
+            {t('library')}
           </TransitionLink>
           <TransitionLink
             href='/settings'
@@ -97,7 +99,7 @@ export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
             onClick={() => setOpen(false)}
             className='block w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
           >
-            Settings
+            {t('settings')}
           </TransitionLink>
           <form action={signOut}>
             <button
@@ -105,7 +107,7 @@ export function UserMenu ({ name, avatarUrl, size = 36 }: UserMenuProps) {
               role='menuitem'
               className='w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
             >
-              Sign out
+              {t('signOut')}
             </button>
           </form>
         </div>

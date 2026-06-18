@@ -41,13 +41,13 @@ test('programar con fecha futura → NO aparece en el home (anon)', async ({ pag
     'No reader should see this story until its appointed hour.',
   ].join('\n\n')
 
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/write')
+  await page.goto('/es/write')
   await page.getByRole('textbox', { name: 'Title' }).fill(title)
   await page.getByRole('textbox', { name: 'Story' }).fill(body)
   await page.getByRole('button', { name: 'Add tag' }).click()
@@ -62,7 +62,7 @@ test('programar con fecha futura → NO aparece en el home (anon)', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
   // En el home NO aparece (programado, defensa en profundidad del feed).
-  await page.goto('/')
+  await page.goto('/es')
   await expect(
     page.locator('#latest article').filter({ hasText: title })
   ).toHaveCount(0)
@@ -78,13 +78,13 @@ test('"Publish now" (sin fecha) → SÍ aparece en el home de inmediato', async 
     'This story is meant to be found right away.',
   ].join('\n\n')
 
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/write')
+  await page.goto('/es/write')
   await page.getByRole('textbox', { name: 'Title' }).fill(title)
   await page.getByRole('textbox', { name: 'Story' }).fill(body)
   await page.getByRole('button', { name: 'Add tag' }).click()
@@ -94,7 +94,7 @@ test('"Publish now" (sin fecha) → SÍ aparece en el home de inmediato', async 
   await page.getByRole('button', { name: 'Publish', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-instant-beacon-${runId}$`), { timeout: 15000 })
 
-  await page.goto('/')
+  await page.goto('/es')
   await expect(
     page.locator('#latest article').filter({ hasText: title }).first()
   ).toBeVisible()

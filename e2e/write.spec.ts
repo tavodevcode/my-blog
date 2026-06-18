@@ -51,14 +51,14 @@ test('signin → /write → draft → topic → cover → publish → visible en
   ].join('\n\n')
 
   // ── Signin con un usuario del seed ──
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── /write: editor con badge Draft y settings ──
-  await page.goto('/write')
+  await page.goto('/es/write')
   await expect(page.getByText('Draft', { exact: true })).toBeVisible()
   await page.getByRole('textbox', { name: 'Title' }).fill(title)
   await page.getByRole('textbox', { name: 'Story' }).fill(body)
@@ -89,7 +89,7 @@ test('signin → /write → draft → topic → cover → publish → visible en
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
   // ── El post publicado aparece en el feed de / (published_at desc) ──
-  await page.goto('/')
+  await page.goto('/es')
   await expect(
     page.locator('#latest article').filter({ hasText: title }).first()
   ).toBeVisible()
@@ -115,13 +115,13 @@ test('modo Preview (f44): escribir con formato → Preview coincide → publicar
     '- Two trawlers southbound',
   ].join('\n')
 
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/write')
+  await page.goto('/es/write')
   await page.getByRole('textbox', { name: 'Title' }).fill(title)
   await page.getByRole('textbox', { name: 'Story' }).fill(body)
 
@@ -149,8 +149,8 @@ test('modo Preview (f44): escribir con formato → Preview coincide → publicar
 })
 
 test('usuario anónimo en /write es redirigido a /signin', async ({ page }) => {
-  await page.goto('/write')
-  await expect(page).toHaveURL('/signin')
+  await page.goto('/es/write')
+  await expect(page).toHaveURL('/es/signin')
   await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
 })
 
@@ -162,20 +162,20 @@ test('f50: /write no emite el Console Error de <form> anidado al cargar ni al ab
 
   const hydrationErrors = collectHydrationErrors(page)
 
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/write')
+  await page.goto('/es/write')
   // El editor cargó e hidrató: el título es interactivo.
   await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible()
 
   // Abrir el UserMenu monta su <form action={signOut}> (la pieza que antes
   // anidaba). Debe quedar fuera del form de publicar, sin error.
-  await page.getByRole('button', { name: /^Account menu for / }).click()
-  await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible()
+  await page.getByRole('button', { name: /^Menú de cuenta de / }).click()
+  await expect(page.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeVisible()
   // El editor sigue teniendo un único <form> propio (el de publicar) + el del
   // Sign out, NO anidados: el de Sign out no es descendiente del de publicar.
   const signOutNestedInPublishForm = page.locator('form[aria-label="Write a story"] form')

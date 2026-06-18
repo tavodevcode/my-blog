@@ -7,9 +7,9 @@ test('desde la home, click en un PostCard abre /post/[slug] y muestra su título
   // (f21) con los asserts del chrome mobile; aquí solo corre en desktop.
   test.skip(isMobile, 'cubierto en mobile por e2e/mobile-core.spec.ts')
 
-  await page.goto('/')
+  await page.goto('/es')
 
-  const firstCardLink = page.locator('#latest article a[href^="/post/"]').first()
+  const firstCardLink = page.locator('#latest article a[href*="/post/"]').first()
   const title = (await firstCardLink.textContent())?.trim() ?? ''
   expect(title).not.toBe('')
 
@@ -19,7 +19,7 @@ test('desde la home, click en un PostCard abre /post/[slug] y muestra su título
 })
 
 test('el artículo del seed muestra byline con año, cuerpo y More stories', async ({ page }) => {
-  await page.goto('/post/el-rio-recuerda')
+  await page.goto('/es/post/el-rio-recuerda')
 
   await expect(
     page.getByRole('heading', { level: 1, name: 'El río recuerda' })
@@ -35,10 +35,10 @@ test('el artículo del seed muestra byline con año, cuerpo y More stories', asy
   // PostgREST no está garantizado, de ahí la alternancia).
   await expect(
     page.getByRole('link', { name: /Browse all (nature|essays)/ })
-  ).toHaveAttribute('href', /^\/topic\/(nature|essays)$/)
+  ).toHaveAttribute('href', /\/topic\/(nature|essays)$/)
 })
 
 test('un slug inexistente responde 404 vía notFound()', async ({ page }) => {
-  const response = await page.goto('/post/este-slug-no-existe')
+  const response = await page.goto('/es/post/este-slug-no-existe')
   expect(response?.status()).toBe(404)
 })

@@ -59,27 +59,29 @@ test('sin sesión: rutas auth no producen scroll horizontal a 390px', async ({ p
 })
 
 test('sin sesión: ruta 404 no produce scroll horizontal a 390px y muestra MobileNav', async ({ page }) => {
-  const route = '/esta-ruta-no-existe-del-todo'
+  const route = '/es/esta-ruta-no-existe-del-todo'
   await page.goto(route)
   // La 404 lleva MobileNav (frame Q2IWC) pero NO TabBar.
-  await expect(page.getByRole('navigation', { name: 'Mobile', exact: true })).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Mobile tabs' })).toHaveCount(0)
-  // Elementos estructurales del frame Q2IWC.
+  await expect(page.getByRole('navigation', { name: 'Móvil', exact: true })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Pestañas móviles' })).toHaveCount(0)
+  // Elementos estructurales del frame Q2IWC. El contenido del 404 (NotFoundContent)
+  // sigue en inglés en A1+A2 (se traduce en la f57); solo el chrome está en español.
   await expect(page.getByRole('heading', { name: 'This page wandered off' })).toBeVisible()
   await expect(page.getByText('ERROR 404')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Back home' })).toBeVisible()
-  // Acotar al main para excluir el icono de búsqueda del MobileNav que tiene el mismo nombre accesible.
+  // Acotar al main: el CTA "Search stories" del 404 (pantalla, inglés), no el icono
+  // de búsqueda del MobileNav (chrome, "Buscar historias") con nombre distinto.
   await expect(page.locator('main').getByRole('link', { name: 'Search stories' })).toBeVisible()
   await expectNoHorizontalScroll(page, route)
 })
 
 test('con sesión: rutas protegidas no producen scroll horizontal a 390px', async ({ page }) => {
   // Login con usuario del seed.
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   const privateRoutes = [
     '/library',
@@ -96,13 +98,13 @@ test('con sesión: rutas protegidas no producen scroll horizontal a 390px', asyn
 
 test('/library móvil: header izq, tabs cortos Saved/History/Highlights, TabBar bookmark activo', async ({ page }) => {
   // Login con usuario del seed (puede tener bookmarks).
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/library')
+  await page.goto('/es/library')
   await expect(page.getByRole('heading', { level: 1, name: 'Your library' })).toBeVisible()
 
   // Tabs cortos en mobile (XUkWY): Saved / History / Highlights.
@@ -111,24 +113,24 @@ test('/library móvil: header izq, tabs cortos Saved/History/Highlights, TabBar 
   await expect(page.getByText('Highlights', { exact: true })).toBeVisible()
 
   // TabBar visible con bookmark activo.
-  const tabBar = page.getByRole('navigation', { name: 'Mobile tabs' })
+  const tabBar = page.getByRole('navigation', { name: 'Pestañas móviles' })
   await expect(tabBar).toBeVisible()
-  await expect(tabBar.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page')
+  await expect(tabBar.getByRole('link', { name: 'Biblioteca' })).toHaveAttribute('aria-current', 'page')
 
   // MobileNav visible.
-  await expect(page.getByRole('navigation', { name: 'Mobile', exact: true })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Móvil', exact: true })).toBeVisible()
 
   await expectNoHorizontalScroll(page, '/library')
 })
 
 test('/dashboard móvil: header, 3 stat cards en fila, lista stories, CTA centrado, TabBar home activo', async ({ page }) => {
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/dashboard')
+  await page.goto('/es/dashboard')
   await expect(page.getByRole('heading', { level: 1, name: 'Your stories' })).toBeVisible()
 
   // 3 stat cards en fila (fXa3U): la región los contiene.
@@ -153,19 +155,19 @@ test('/dashboard móvil: header, 3 stat cards en fila, lista stories, CTA centra
   await expect(page.getByRole('link', { name: 'Write a new story' })).toBeVisible()
 
   // MobileNav visible, sin tabs de desktop visibles.
-  await expect(page.getByRole('navigation', { name: 'Mobile', exact: true })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Móvil', exact: true })).toBeVisible()
 
   await expectNoHorizontalScroll(page, '/dashboard')
 })
 
 test('/settings móvil: header, card de perfil encima del menú, 4 filas con chevron, TabBar user activo', async ({ page }) => {
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/settings')
+  await page.goto('/es/settings')
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
   await expect(page.getByText('Your corner, your rules.')).toBeVisible()
 
@@ -180,9 +182,9 @@ test('/settings móvil: header, card de perfil encima del menú, 4 filas con che
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
 
   // TabBar con user-round activo.
-  const tabBar = page.getByRole('navigation', { name: 'Mobile tabs' })
+  const tabBar = page.getByRole('navigation', { name: 'Pestañas móviles' })
   await expect(tabBar).toBeVisible()
-  await expect(tabBar.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
+  await expect(tabBar.getByRole('link', { name: 'Perfil' })).toHaveAttribute('aria-current', 'page')
 
   await expectNoHorizontalScroll(page, '/settings')
 })

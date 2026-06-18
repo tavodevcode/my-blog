@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { TransitionLink } from '@/components/ui/transition-link'
 
 // Fiel a la sección Footer `lrZTn` del frame Home (ogQAa): rule 1px
@@ -8,15 +9,21 @@ import { TransitionLink } from '@/components/ui/transition-link'
 // /feed.xml. Help/Privacy/Terms navegan con TransitionLink (navegación SPA);
 // RSS es un recurso (el XML del feed), no una vista de la app, así que va con un
 // <a> normal — TransitionLink lo dejaría caer a navegación nativa de todos modos.
+//
+// i18n (feature 56): labels vía useTranslations('footer') (Server Component
+// síncrono); el copyright usa el placeholder ICU {year}. El feed sigue en
+// /feed.xml (la versión por locale es f57).
 const LINK_CLASS = 'font-caption text-[13px] text-text-muted'
 
 const NAV_LINKS = [
-  { label: 'Help', href: '/help' },
-  { label: 'Privacy', href: '/privacy' },
-  { label: 'Terms', href: '/terms' },
+  { labelKey: 'help', href: '/help' },
+  { labelKey: 'privacy', href: '/privacy' },
+  { labelKey: 'terms', href: '/terms' },
 ] as const
 
 export function Footer () {
+  const t = useTranslations('footer')
+
   return (
     <footer className='flex w-full flex-col gap-6 px-30 pb-12'>
       <div aria-hidden='true' className='h-px w-full bg-border-subtle' />
@@ -26,23 +33,23 @@ export function Footer () {
           <span aria-hidden='true' className='h-5 w-5 rounded-full bg-accent-primary' />
           <span className='font-heading text-lg font-bold text-text-primary'>gusblog</span>
         </span>
-        <nav aria-label='Footer'>
+        <nav aria-label={t('label')}>
           <ul className='flex items-center gap-6'>
-            {NAV_LINKS.map(({ label, href }) => (
-              <li key={label}>
+            {NAV_LINKS.map(({ labelKey, href }) => (
+              <li key={labelKey}>
                 <TransitionLink href={href} className={LINK_CLASS}>
-                  {label}
+                  {t(labelKey)}
                 </TransitionLink>
               </li>
             ))}
             <li>
               <a href='/feed.xml' type='application/rss+xml' className={LINK_CLASS}>
-                RSS
+                {t('rss')}
               </a>
             </li>
           </ul>
         </nav>
-        <p className='font-caption text-[13px] text-text-muted'>© 2026 gusblog</p>
+        <p className='font-caption text-[13px] text-text-muted'>{t('copyright', { year: 2026 })}</p>
       </div>
     </footer>
   )

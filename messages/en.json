@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "global": {
+      "siteName": "gusblog",
+      "siteDescription": "A quiet corner of the internet where writers share essays, field notes and small wonders."
+    }
+  },
+  "a11y": {
+    "skipToContent": "Skip to content"
+  },
+  "states": {
+    "notFound": {
+      "metaTitle": "Page not found — gusblog"
+    }
+  },
+  "nav": {
+    "stories": "Stories",
+    "topics": "Topics",
+    "authors": "Authors",
+    "about": "About",
+    "search": "Search",
+    "searchStories": "Search stories",
+    "searchStoriesPlaceholder": "Search stories…",
+    "signIn": "Sign in",
+    "getStarted": "Get started",
+    "write": "Write",
+    "writeStory": "Write a story",
+    "main": "Main"
+  },
+  "mobileNav": {
+    "openMenu": "Open menu",
+    "sections": "Sections",
+    "label": "Mobile",
+    "language": "Language"
+  },
+  "userMenu": {
+    "accountMenuFor": "Account menu for {name}",
+    "account": "Account",
+    "dashboard": "Dashboard",
+    "library": "Your Library",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "tabBar": {
+    "label": "Mobile tabs",
+    "home": "Home",
+    "search": "Search",
+    "library": "Library",
+    "profile": "Profile",
+    "write": "Write a story"
+  },
+  "footer": {
+    "label": "Footer",
+    "help": "Help",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rss": "RSS",
+    "copyright": "© {year} gusblog"
+  },
+  "languageSwitcher": {
+    "label": "Language",
+    "spanish": "ES",
+    "english": "EN",
+    "spanishFull": "Spanish",
+    "englishFull": "English"
+  }
+}

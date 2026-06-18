@@ -123,31 +123,40 @@ describe('updateSession (middleware @supabase/ssr)', () => {
     }
   })
 
-  it('sin sesión, las rutas protegidas redirigen a /signin (antes del 404)', async () => {
-    for (const path of ['/write', '/library', '/dashboard', '/settings', '/settings/profile']) {
+  // i18n (feature 56): el proxy compone next-intl PRIMERO, así que updateSession
+  // recibe paths YA prefijados (/es/dashboard). Des-prefija para comparar contra
+  // PROTECTED_PREFIXES/AUTH_ROUTES y re-prefija los redirects con el MISMO locale.
+  it('sin sesión, las rutas protegidas redirigen a /<locale>/signin (antes del 404)', async () => {
+    for (const path of ['/es/write', '/es/library', '/es/dashboard', '/es/settings', '/es/settings/profile']) {
       const response = await updateSession(new NextRequest(`http://localhost:3000${path}`))
       expect(response.status).toBe(307)
-      expect(response.headers.get('location')).toBe('http://localhost:3000/signin')
+      expect(response.headers.get('location')).toBe('http://localhost:3000/es/signin')
     }
   })
 
-  it('con sesión, una ruta protegida pasa sin redirección', async () => {
+  it('conserva el locale en el redirect: /en/dashboard → /en/signin', async () => {
+    const response = await updateSession(new NextRequest('http://localhost:3000/en/dashboard'))
+    expect(response.status).toBe(307)
+    expect(response.headers.get('location')).toBe('http://localhost:3000/en/signin')
+  })
+
+  it('con sesión, una ruta protegida prefijada pasa sin redirección', async () => {
     const jar = await signInJar('sara.lowe@gusblog.dev')
-    const response = await updateSession(requestWithCookies(jar, 'http://localhost:3000/write'))
+    const response = await updateSession(requestWithCookies(jar, 'http://localhost:3000/es/write'))
     expect(response.status).toBe(200)
   })
 
-  it('con sesión, /signin y /signup redirigen a /', async () => {
+  it('con sesión, /<locale>/signin y /<locale>/signup redirigen a /<locale>', async () => {
     const jar = await signInJar('sara.lowe@gusblog.dev')
-    for (const path of ['/signin', '/signup']) {
+    for (const path of ['/es/signin', '/es/signup']) {
       const response = await updateSession(requestWithCookies(jar, `http://localhost:3000${path}`))
       expect(response.status).toBe(307)
-      expect(response.headers.get('location')).toBe('http://localhost:3000/')
+      expect(response.headers.get('location')).toBe('http://localhost:3000/es')
     }
   })
 
-  it('sin sesión, /signin y /signup pasan limpios', async () => {
-    for (const path of ['/signin', '/signup']) {
+  it('sin sesión, /<locale>/signin y /<locale>/signup pasan limpios', async () => {
+    for (const path of ['/es/signin', '/es/signup']) {
       const response = await updateSession(new NextRequest(`http://localhost:3000${path}`))
       expect(response.status).toBe(200)
     }

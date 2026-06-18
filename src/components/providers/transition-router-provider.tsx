@@ -1,8 +1,22 @@
 'use client'
 
-import { usePathname, useRouter } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { usePathname, useRouter } from '@/i18n/navigation'
+
+// i18n (feature 56): el provider usa el usePathname/useRouter LOCALE-AWARE de
+// next-intl. Matices que NO deben regresar:
+//  - usePathname de next-intl devuelve el path SIN prefijo de locale; cambia
+//    igual entre rutas lógicas distintas (`/`→`/about`), así que el efecto que
+//    cierra la VT, enfoca el <h1> (f28) y resetea el scroll (f54) sigue
+//    disparándose. Es la dependencia del useEffect.
+//  - Para la detección de navegación same-page (f51: tabs ?feed=/?tab=, anclas)
+//    comparamos contra `window.location.pathname` (CON prefijo) en AMBOS lados,
+//    porque `resolveTargetPathname(href)` también lo trae (resuelve con
+//    window.location.href). Mezclar uno con prefijo y otro sin él rompería la
+//    comparación. Ver `currentBrowserPathname()`.
+//  - router.push/replace de next-intl prefijan el locale actual: navigate(href)
+//    sigue recibiendo hrefs sin prefijo desde los call-sites.
 
 export interface NavigateOptions {
   replace?: boolean
@@ -168,6 +182,15 @@ function resolveTargetPathname (href: string): string | null {
   }
 }
 
+// Pathname REAL del navegador (CON prefijo de locale, p. ej. `/es/dashboard`).
+// La comparación same-page debe ser homogénea con `resolveTargetPathname` (que
+// también resuelve con prefijo desde window.location.href); usar el usePathname
+// de next-intl aquí (sin prefijo) rompería la detección de tabs/anclas (f51).
+function currentBrowserPathname (): string | null {
+  if (typeof window === 'undefined') return null
+  return window.location.pathname
+}
+
 // True si el href destino apunta a un ancla (`#…`) DENTRO de otra ruta
 // (cross-pathname con hash, p. ej. `/post/x#seccion`). En ese caso el scroll lo
 // manda el ancla del navegador, así que no forzamos el reset al tope. Los hrefs
@@ -213,6 +236,16 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
   // el efecto de pathname llega primero (navegación normal entre rutas).
   const backstopRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
+  // Red de seguridad i18n (feature 56): con el router locale-aware de next-intl
+  // hay navegaciones donde el commit que cambia el `usePathname` (sin prefijo)
+  // tarda más que el tick del backstop bajo carga (p. ej. redirecciones de auth
+  // encadenadas). Si NI el efecto de pathname NI el backstop cierran la VT, el
+  // navegador la aborta a los ~4s con `TimeoutError: Transition was aborted`
+  // (unhandledRejection que en dev dispara el overlay de error). Este timer la
+  // resuelve ANTES de ese límite, sin alterar el caso normal (el efecto cierra
+  // mucho antes). Se limpia en el efecto de pathname junto al backstop.
+  const safetyRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   // VT en curso de la última navegación. El efecto de pathname la consume para
   // esperar a `ready` (DOM nuevo intercambiado) antes de enfocar, evitando que
   // el foco caiga en un nodo que la transición está por reemplazar.
@@ -232,6 +265,10 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
     if (backstopRef.current !== null) {
       clearTimeout(backstopRef.current)
       backstopRef.current = null
+    }
+    if (safetyRef.current !== null) {
+      clearTimeout(safetyRef.current)
+      safetyRef.current = null
     }
 
     if (!didMountRef.current) {
@@ -277,6 +314,10 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
         clearTimeout(backstopRef.current)
         backstopRef.current = null
       }
+      if (safetyRef.current !== null) {
+        clearTimeout(safetyRef.current)
+        safetyRef.current = null
+      }
     }
   }, [])
 
@@ -296,8 +337,12 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
       // hasta el TimeoutError. Hacemos el push directo sin transición. NO tocamos
       // `skipScrollResetRef`: el efecto de pathname no se dispara aquí, así que el
       // scroll se conserva (las tabs f51 con `scroll: false` viven en esta rama).
+      // Comparamos contra el pathname REAL del navegador (con prefijo de locale),
+      // homogéneo con `resolveTargetPathname` — el usePathname de next-intl iría
+      // sin prefijo y la igualdad nunca casaría (f51 regresaría).
       const targetPathname = resolveTargetPathname(href)
-      if (targetPathname !== null && targetPathname === pathname) {
+      const browserPathname = currentBrowserPathname()
+      if (targetPathname !== null && targetPathname === browserPathname) {
         push()
         return
       }
@@ -337,6 +382,13 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
         resolveRef.current = null
       })
 
+      // `updateCallbackDone` es la promesa del callback (la que resolvemos vía
+      // resolveRef). Si por un caso degenerado expira (~4s) sin resolverse,
+      // rechaza con `TimeoutError: Transition was aborted` y, sin este catch,
+      // se propaga como unhandledRejection (en dev dispara el overlay de error y
+      // ensucia los tests). La ignoramos: el cambio de DOM ya ocurrió igual.
+      transition.updateCallbackDone.catch(() => {})
+
       // Backstop defensivo: si el pathname no cambia en el próximo tick (una
       // navegación same-page que no detectamos arriba), el efecto de pathname no
       // se dispara y la promesa colgaría 4s. La resolvemos nosotros, igual que
@@ -348,9 +400,23 @@ export function TransitionRouterProvider ({ children }: { children: ReactNode })
         resolveRef.current = null
       }, 0)
 
+      // Red de seguridad i18n: cubre el caso en que el backstop de tick-0 se
+      // limpie (porque el efecto de pathname corrió) pero la promesa de la VT
+      // siga pendiente por un commit lento del router de next-intl bajo carga.
+      // Resuelve antes del límite de ~4s del navegador para no inyectar el
+      // TimeoutError. El efecto de pathname lo limpia en la navegación normal.
+      safetyRef.current = setTimeout(() => {
+        safetyRef.current = null
+        resolveRef.current?.()
+        resolveRef.current = null
+      }, 1500)
+
       push()
     },
-    [router, pathname]
+    // `navigate` ya no lee el `pathname` de next-intl (la comparación same-page
+    // usa window.location.pathname); solo depende del router locale-aware, que se
+    // re-memoiza al cambiar de ruta/locale.
+    [router]
   )
 
   return (

@@ -1,9 +1,14 @@
 'use client'
 
-import Link from 'next/link'
 import type { ComponentProps, MouseEvent } from 'react'
 import { useTransitionRouter } from '@/components/providers/transition-router-provider'
+import { Link } from '@/i18n/navigation'
 
+// El <Link> de next-intl (feature 56) reemplaza a next/link POR DEBAJO: acepta
+// las mismas props (href, replace, scroll, target, onClick…) y prefija el locale
+// activo automáticamente, así los 24 call-sites siguen pasando hrefs SIN prefijo
+// (`/dashboard`, `/post/x`). El TransitionLink sigue siendo el único chokepoint de
+// View Transitions; next-intl es el chokepoint de locale.
 export type TransitionLinkProps = ComponentProps<typeof Link>
 
 function isModifiedEvent (event: MouseEvent<HTMLAnchorElement>): boolean {

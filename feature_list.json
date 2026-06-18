@@ -746,6 +746,36 @@
         "Sin dependencias nuevas; sin cambios de esquema"
       ],
       "status": "done"
+    },
+    {
+      "id": 56,
+      "name": "i18n_foundation_chrome",
+      "title": "i18n: fundación next-intl + rutas [locale] (/es por defecto, /en) + selector + chrome traducido",
+      "description": "Fundación de i18n (fases A1+A2 de `progress/plan_i18n.md`). Decisiones del usuario: multi-idioma (español por defecto + inglés con selector), librería next-intl, rutas con prefijo de locale. (1) INSTALAR `next-intl@4.13.0` (compat Next 16.2.9/React 19; dependencia JUSTIFICADA por decisión del usuario). Crear `src/i18n/routing.ts` (`locales:['es','en']`, `defaultLocale:'es'`, `localePrefix:'always'`, `localeDetection:false`), `src/i18n/navigation.ts` (createNavigation), `src/i18n/request.ts` (getRequestConfig), y el plugin createNextIntlPlugin en `next.config.ts`. (2) MIDDLEWARE COMPUESTO: el repo ya tiene middleware (Supabase `updateSession` en `src/middleware.ts`). VERIFICAR contra docs oficiales la convención de fichero para Next 16.2.9 (middleware.ts vs proxy.ts) antes de renombrar. Encadenar: next-intl routing primero; si redirige, cortar; si no, correr `updateSession` sobre el path ya prefijado, FUSIONANDO cookies en cada rama. `updateSession` razona hoy con paths sin prefijo (PROTECTED_PREFIXES/AUTH_ROUTES) → des-prefijar antes de comparar y re-prefijar los redirects a `/${locale}/signin`. (3) RESTRUCTURA: mover los route groups bajo `src/app/[locale]/` ((main),(home),(editor),(auth)); `[locale]/layout.tsx` con `NextIntlClientProvider` + `<html lang={locale}>` + `setRequestLocale` + `generateStaticParams`; `not-found`/`error` por locale; `/` redirige a `/es`. Lo de nivel app que NO se mueve: sitemap/robots/feed/manifest según el plan. (4) NAVEGACIÓN: `TransitionLink` y `TransitionRouterProvider` importan `Link`/`useRouter`/`usePathname` desde `src/i18n/navigation.ts` (los 24 call-sites no cambian sus hrefs; el prefijo lo añade next-intl). Cuidar que el `usePathname` de next-intl devuelve path SIN prefijo → no romper same-page (f51), VT/foco (f28) ni reset de scroll (f54). (5) SELECTOR de idioma en TopNav + MobileNav: cambia es↔en conservando la ruta actual vía `router.replace({locale})` FUERA de la View Transition (para no colgarla); sin frame Pencil (extensión fuera del diseño, como UserMenu) → estilo con tokens. (6) MENSAJES: crear `messages/es.json` + `messages/en.json` y traducir el CHROME (TopNav/MobileNav/Footer/UserMenu/TabBar) + metadata global (layout + `site.ts` SITE_NAME/SITE_DESCRIPTION localizados). (7) TESTS: helper de render que envuelve RTL con `NextIntlClientProvider`+messages; ACTUALIZAR todos los unit/E2E al nuevo esquema `/[locale]` (las rutas pasan a `/es/...`).",
+      "acceptance": [
+        "next-intl@4.13.0 instalado; `src/i18n/{routing,navigation,request}.ts` + plugin en next.config.ts; locales es/en, defaultLocale es, localePrefix 'always'",
+        "Las rutas viven bajo /[locale]; `/` redirige a `/es`; `/es` y `/en` sirven la app; `<html lang>` refleja el locale; render estático preservado (setRequestLocale + generateStaticParams)",
+        "Middleware compuesto: mantiene la sesión Supabase Y el routing de locale; rutas protegidas sin sesión redirigen a `/${locale}/signin`; cookies de sesión y de locale se propagan (E2E de auth verde)",
+        "El selector (TopNav + MobileNav) cambia es↔en conservando la ruta; View Transitions, foco (f28), reset de scroll cross-route (f54) y no-salto same-page (f51) siguen funcionando",
+        "Chrome (TopNav/MobileNav/Footer/UserMenu/TabBar) + metadata global traducidos es/en vía next-intl; `messages/{es,en}.json` existen; helper de test con NextIntlClientProvider",
+        "./init.sh --full verde (rutas/tests/E2E actualizados a /[locale]); cero hex fuera de globals.css"
+      ],
+      "status": "done"
+    },
+    {
+      "id": 57,
+      "name": "i18n_translate_rest",
+      "title": "i18n: traducir el resto de la UI + fechas/plurales + SEO por ruta + páginas legales (es/en)",
+      "description": "Sobre la fundación de la f56 (fase B de `progress/plan_i18n.md`). Extraer a `messages/{es,en}.json` TODOS los strings restantes y cablear `getTranslations` (Server) / `useTranslations` (Client): PostCard y cards, lector (post-article, byline, share/more menu, clap/bookmark/follow labels), formularios (signin/signup/reset/new-password/settings/write) incluidos placeholders y aria-labels, mensajes de error de los Server Actions (~44 vía `getTranslations('errors.*')`; los throw internos pueden quedar en inglés), empty states (search/library/dashboard), 404/error/loading. FECHAS/NÚMEROS con el formatter locale-aware de next-intl (reemplazar el hardcode 'en-US' de `format-date.ts` y call-sites) y PLURALES con mensajes ICU (reading-time 'min read', `pluralize` de `story-meta.ts`). SEO: `generateMetadata` localizado por ruta (post/author/topic/etc.) con `alternates.languages` (hreflang es/en) + canonical; `sitemap.ts` emite ambos locales con alternates; RSS feed por locale (`/es/feed.xml` + `/en/feed.xml` con `<language>` y metadatos traducidos) + `/feed.xml` raíz que redirige a `/es/feed.xml`. CONTENIDO de las páginas de copy largo (about/help/privacy/terms) traducido en es y en. Subdividible (B1-B4) si conviene.",
+      "acceptance": [
+        "Todos los strings visibles (cards, lector, formularios, estados vacíos, 404/error/loading, menús) traducidos es/en vía next-intl; no quedan strings hardcodeados visibles",
+        "Los mensajes de error de los Server Actions se muestran en el locale del usuario",
+        "Fechas/números formateados por locale (es: '17 jun 2026'…); plurales con ICU correctos en es y en (p. ej. '1 min de lectura' / '5 min de lectura')",
+        "generateMetadata localizado por ruta con hreflang (alternates.languages es/en) + canonical; sitemap con ambos locales; feed por locale (/es/feed.xml, /en/feed.xml) + redirección de /feed.xml",
+        "about/help/privacy/terms con contenido en ambos idiomas",
+        "./init.sh --full verde; cero hex fuera de globals.css; sin strings sin traducir"
+      ],
+      "status": "pending"
     }
   ]
 }

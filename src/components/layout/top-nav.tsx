@@ -1,19 +1,26 @@
 'use client'
 
 import { Feather, Search } from 'lucide-react'
-import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { UserMenu } from '@/components/layout/user-menu'
 import { Button } from '@/components/ui/button'
 import { CrayonCircle } from '@/components/ui/crayon-circle'
+import { LanguageSwitcher } from '@/components/ui/language-switcher'
 import { NavLink } from '@/components/ui/nav-link'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { WavyRule } from '@/components/ui/wavy-rule'
+import { usePathname } from '@/i18n/navigation'
 
 // Fiel al componente Top Nav `wcsxw` del .pen: padding 20/64, space-between,
 // logo (Crayon Circle dsK0V + quill + gusblog), links con squiggle activo,
 // Search Pill h7Y7mK y Nav Wavy Rule gtefR. Estructura exacta en
 // progress/explore_top_nav_footer_layout.md.
+//
+// i18n (feature 56): los labels salen de useTranslations('nav') y el active-state
+// usa el usePathname LOCALE-AWARE de next-intl (path SIN prefijo), así los hrefs
+// de NAV_ITEMS (sin prefijo) matchean sin tocarlos. El LanguageSwitcher (es↔en)
+// va junto al ThemeToggle.
 
 export interface TopNavUser {
   name: string
@@ -36,17 +43,18 @@ export interface TopNavProps {
 }
 
 interface NavItem {
-  label: string
+  /** Clave i18n del label dentro del namespace `nav`. */
+  labelKey: 'stories' | 'topics' | 'authors' | 'about'
   href: string
   /** Prefijo de detalle que también activa el link (p. ej. /topic/[slug]). */
   sectionPrefix?: string
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Stories', href: '/' },
-  { label: 'Topics', href: '/topics', sectionPrefix: '/topic/' },
-  { label: 'Authors', href: '/authors', sectionPrefix: '/author/' },
-  { label: 'About', href: '/about' },
+  { labelKey: 'stories', href: '/' },
+  { labelKey: 'topics', href: '/topics', sectionPrefix: '/topic/' },
+  { labelKey: 'authors', href: '/authors', sectionPrefix: '/author/' },
+  { labelKey: 'about', href: '/about' },
 ]
 
 function isActive (pathname: string, item: NavItem) {
@@ -79,6 +87,7 @@ function CrayonSearchOutline () {
 // Search Pill h7Y7mK (170×38): en la f3 es un enlace a /search; la búsqueda
 // real llega en la feature 14.
 function SearchPill () {
+  const t = useTranslations('nav')
   return (
     <TransitionLink
       href='/search'
@@ -86,12 +95,13 @@ function SearchPill () {
     >
       <CrayonSearchOutline />
       <Search aria-hidden='true' className='h-[15px] w-[15px] text-text-muted' />
-      <span className='font-caption text-[13px] text-text-muted'>Search stories…</span>
+      <span className='font-caption text-[13px] text-text-muted'>{t('searchStoriesPlaceholder')}</span>
     </TransitionLink>
   )
 }
 
 export function TopNav ({ user = null, currentPath }: TopNavProps) {
+  const t = useTranslations('nav')
   const pathname = usePathname()
   const activePath = currentPath ?? pathname
 
@@ -99,7 +109,7 @@ export function TopNav ({ user = null, currentPath }: TopNavProps) {
     // Sin bg propio: el fondo texturizado global (surface-primary +
     // paper-grain de la f1) ya aporta el fill $surface-primary del .pen.
     <nav
-      aria-label='Main'
+      aria-label={t('main')}
       className='relative flex w-full items-center justify-between px-16 py-5'
     >
       <TransitionLink href='/' className='flex items-center gap-2.5'>
@@ -113,24 +123,25 @@ export function TopNav ({ user = null, currentPath }: TopNavProps) {
       <div className='flex items-center gap-8'>
         {NAV_ITEMS.map((item) => (
           <NavLink key={item.href} href={item.href} active={isActive(activePath, item)}>
-            {item.label}
+            {t(item.labelKey)}
           </NavLink>
         ))}
       </div>
 
       <div className='flex items-center gap-4'>
         <SearchPill />
+        <LanguageSwitcher />
         <ThemeToggle />
         {user === null
           ? (
             <>
-              <Button variant='secondary' href='/signin'>Sign in</Button>
-              <Button href='/signup'>Get started</Button>
+              <Button variant='secondary' href='/signin'>{t('signIn')}</Button>
+              <Button href='/signup'>{t('getStarted')}</Button>
             </>
             )
           : (
             <>
-              <Button href='/write'>Write</Button>
+              <Button href='/write'>{t('write')}</Button>
               <UserMenu name={user.name} avatarUrl={user.avatarUrl} />
             </>
             )}

@@ -5,16 +5,16 @@ import { expect, test } from '@playwright/test'
 // int de auth) cuyos profiles también aparecen en el directorio.
 
 test('el nav Authors lleva a /authors y cada card navega al perfil', async ({ page, isMobile }) => {
-  await page.goto('/')
+  await page.goto('/es')
   if (isMobile) {
     // <768px el TopNav no existe: se navega por el menú del MobileNav (f21).
-    await page.getByRole('button', { name: 'Open menu' }).click()
-    await page.getByRole('menuitem', { name: 'Authors' }).click()
+    await page.getByRole('button', { name: 'Abrir menú' }).click()
+    await page.getByRole('menuitem', { name: 'Autores' }).click()
   } else {
-    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Authors' }).click()
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Autores' }).click()
   }
 
-  await expect(page).toHaveURL('/authors')
+  await expect(page).toHaveURL('/es/authors')
   await expect(page.getByRole('heading', { level: 1, name: 'Authors' })).toBeVisible()
 
   // Stats reales del header (el dot es un span decorativo, el párrafo
@@ -45,18 +45,18 @@ test('el nav Authors lleva a /authors y cada card navega al perfil', async ({ pa
 
   // junokade no se muta en otros E2E: card → perfil con sus stats.
   await grid.getByRole('link', { name: 'Juno Kade' }).click()
-  await expect(page).toHaveURL('/author/junokade')
+  await expect(page).toHaveURL('/es/author/junokade')
   await expect(page.getByRole('heading', { level: 1, name: 'Juno Kade' })).toBeVisible()
 })
 
 test('el directorio muestra el Writers CTA con su acción a /signup', async ({ page }) => {
-  await page.goto('/authors')
+  await page.goto('/es/authors')
 
   const cta = page.getByRole('region', { name: 'Become a writer' })
   await expect(
     cta.getByRole('heading', { name: 'Writing looks good on you' })
   ).toBeVisible()
   await expect(cta.getByRole('link', { name: 'Become a writer' })).toHaveAttribute(
-    'href', '/signup'
+    'href', '/es/signup'
   )
 })

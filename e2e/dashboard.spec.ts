@@ -8,8 +8,8 @@ import { expect, test } from '@playwright/test'
 const E2E_PASSWORD = 'gusblog-e2e-2026'
 
 test('anónimo en /dashboard redirige a /signin', async ({ page }) => {
-  await page.goto('/dashboard')
-  await expect(page).toHaveURL('/signin')
+  await page.goto('/es/dashboard')
+  await expect(page).toHaveURL('/es/signin')
 })
 
 test('draft desde /write → aparece en Drafts → Edit draft reabre el editor → Delete con confirmación', async ({ page, isMobile }) => {
@@ -23,15 +23,15 @@ test('draft desde /write → aparece en Drafts → Edit draft reabre el editor �
   const body = 'uno dos tres cuatro cinco seis siete ocho nueve diez once doce'
 
   // ── Usuario nuevo por run (signup ya cubierto a fondo por auth.spec) ──
-  await page.goto('/signup')
+  await page.goto('/es/signup')
   await page.getByLabel('Name', { exact: true }).fill('E2E Writer')
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── Dashboard recién creado: todo a cero y honesto ──
-  await page.goto('/dashboard')
+  await page.goto('/es/dashboard')
   await expect(page.getByRole('heading', { level: 1, name: 'Your stories' })).toBeVisible()
   await expect(
     page.getByText('Hello E2E — your words have 0 claps and counting.')
@@ -45,16 +45,16 @@ test('draft desde /write → aparece en Drafts → Edit draft reabre el editor �
 
   // ── Crear un draft vía /write (CTA real del header) ──
   await page.getByRole('link', { name: 'Write a new story' }).click()
-  await expect(page).toHaveURL('/write')
+  await expect(page).toHaveURL('/es/write')
   await page.getByRole('textbox', { name: 'Title' }).fill(title)
   await page.getByRole('textbox', { name: 'Story' }).fill(body)
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(page.getByText(/Draft saved/)).toBeVisible()
 
   // ── El draft aparece en el tab Drafts con count y meta reales ──
-  await page.goto('/dashboard')
+  await page.goto('/es/dashboard')
   await page.getByRole('link', { name: 'Drafts (1)' }).click()
-  await expect(page).toHaveURL('/dashboard?tab=drafts')
+  await expect(page).toHaveURL('/es/dashboard?tab=drafts')
   await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible()
   // Acotar al contenedor desktop para evitar strict-mode violation con el doble render desktop/mobile.
   const draftsSection = page.getByLabel('Draft stories')
@@ -74,7 +74,7 @@ test('draft desde /write → aparece en Drafts → Edit draft reabre el editor �
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(page.getByText(/Draft saved/)).toBeVisible()
 
-  await page.goto('/dashboard?tab=drafts')
+  await page.goto('/es/dashboard?tab=drafts')
   await expect(page.getByRole('link', { name: 'Drafts (1)' })).toBeVisible()
   await expect(draftsSection.getByText(/^Draft · edited today · 13 words · ~1 min read$/)).toBeVisible()
 
@@ -116,15 +116,15 @@ test('Archive desde el kebab mueve la story a Archived y la saca del feed; Unarc
   ].join('\n\n')
 
   // ── Usuario nuevo por run ──
-  await page.goto('/signup')
+  await page.goto('/es/signup')
   await page.getByLabel('Name', { exact: true }).fill('E2E Archivist')
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── Publicar una story (público, default) ──
-  await page.goto('/write')
+  await page.goto('/es/write')
   await page.getByRole('textbox', { name: 'Title' }).fill(title)
   await page.getByRole('textbox', { name: 'Story' }).fill(body)
   await page.getByRole('button', { name: 'Add tag' }).click()
@@ -133,7 +133,7 @@ test('Archive desde el kebab mueve la story a Archived y la saca del feed; Unarc
   await expect(page).toHaveURL(new RegExp(`/post/${slug}$`), { timeout: 15000 })
 
   // ── Aparece en Published del dashboard ──
-  await page.goto('/dashboard')
+  await page.goto('/es/dashboard')
   await expect(page.getByRole('link', { name: 'Published (1)' })).toBeVisible()
   const publishedSection = page.getByLabel('Published stories')
   await expect(publishedSection.getByRole('heading', { level: 3, name: title })).toBeVisible()
@@ -148,11 +148,11 @@ test('Archive desde el kebab mueve la story a Archived y la saca del feed; Unarc
   await expect(publishedSection.getByRole('heading', { level: 3, name: title })).toBeHidden()
 
   // ── La story archivada NO aparece en el feed público (home) ──
-  await page.goto('/')
+  await page.goto('/es')
   await expect(page.locator('#latest article').filter({ hasText: title })).toHaveCount(0)
 
   // ── Está en el tab Archived ──
-  await page.goto('/dashboard?tab=archived')
+  await page.goto('/es/dashboard?tab=archived')
   const archivedSection = page.getByLabel('Archived stories')
   await expect(archivedSection.getByRole('heading', { level: 3, name: title })).toBeVisible()
 
@@ -163,7 +163,7 @@ test('Archive desde el kebab mueve la story a Archived y la saca del feed; Unarc
   await expect(page.getByRole('link', { name: 'Published (1)' })).toBeVisible()
 
   // Y reaparece en el feed público.
-  await page.goto('/')
+  await page.goto('/es')
   await expect(
     page.locator('#latest article').filter({ hasText: title }).first()
   ).toBeVisible()
@@ -174,13 +174,13 @@ test('un draft ajeno no se puede abrir por URL (/write?draft= ajeno → 404)', a
 
   // junokade tiene el único draft del seed; mayalinde NO debe poder abrirlo.
   const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'gusblog-dev-2026'
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill('maya.linde@gusblog.dev')
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // Un uuid válido pero inexistente también cae al 404 honesto.
-  const response = await page.goto('/write?draft=00000000-0000-4000-a000-000000000000')
+  const response = await page.goto('/es/write?draft=00000000-0000-4000-a000-000000000000')
   expect(response?.status()).toBe(404)
 })

@@ -26,6 +26,12 @@ vi.mock('@/lib/actions/auth', () => ({
   signOut: vi.fn(),
 }))
 
+// El not-found raíz aporta <html>/<body> y lee la cookie de tema (SSR sin flash):
+// se mockea next/headers (sin cookie → sigue el sistema, sin data-theme).
+vi.mock('next/headers', () => ({
+  cookies: () => Promise.resolve({ get: () => undefined }),
+}))
+
 // Tras la feature 32 el contenido del 404 vive en <NotFoundContent /> y este
 // boundary solo añade el chrome (TopNav/MobileNav/Footer + lectura de sesión)
 // porque cubre URLs sin match, que solo tienen el root layout. Estos tests
@@ -59,7 +65,9 @@ describe('not-found raíz (iDUxR)', () => {
 
   it('monta el chrome completo: TopNav y Footer alrededor del 404', async () => {
     render(await NotFound())
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    // El root not-found provee su propio NextIntlClientProvider (es): el chrome
+    // se muestra en español.
+    expect(screen.getByRole('navigation', { name: 'Principal' })).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toBeInTheDocument()
   })
 
@@ -71,7 +79,7 @@ describe('not-found raíz (iDUxR)', () => {
       avatar_url: '/images/generated-1781140626268.png',
     })
     render(await NotFound())
-    expect(screen.getByRole('link', { name: 'Write' })).toHaveAttribute('href', '/write')
+    expect(screen.getByRole('link', { name: 'Escribir' })).toHaveAttribute('href', '/write')
   })
 
   it('la ilustración del erizo es decorativa (sin role img)', async () => {

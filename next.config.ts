@@ -1,3 +1,5 @@
+import createNextIntlPlugin from 'next-intl/plugin'
+
 import type { NextConfig } from 'next'
 
 // Host de Supabase Storage para next/image (feature 42): los covers subidos al
@@ -75,4 +77,8 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default nextConfig
+// Plugin de next-intl (feature 56): enlaza por convención ./src/i18n/request.ts
+// para resolver locale + mensajes por request. No toca la config de images.
+const withNextIntl = createNextIntlPlugin()
+
+export default withNextIntl(nextConfig)

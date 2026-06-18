@@ -1,15 +1,22 @@
 'use server'
 
+import { getLocale } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
+import { localizedPath } from '@/i18n/server-redirect'
 import { createClient } from '@/lib/supabase/server'
 
 // Server Actions de autenticación (features 8 y 9). Devuelven errores
 // tipados que el formulario muestra inline vía useActionState; nunca lanzan
 // al usuario. En éxito revalidan el layout (el TopNav lee la sesión
 // server-side) y redirigen.
+//
+// i18n (feature 56): con rutas [locale] los redirects deben prefijarse. Resolvemos
+// el locale del request (getLocale()) y redirigimos con el `redirect` NATIVO de Next
+// sobre el path prefijado (localizedPath); el redirect nativo es `never`, así que
+// corta el flujo limpiamente. (Los mensajes de error se traducen en la f57.)
 
 export interface AuthFormState {
   error: string | null
@@ -38,7 +45,7 @@ export async function signIn (
   }
 
   revalidatePath('/', 'layout')
-  redirect('/')
+  redirect(localizedPath(await getLocale(), '/'))
 }
 
 export async function signUp (
@@ -78,7 +85,7 @@ export async function signUp (
   // Con el autoconfirm local (enable_confirmations = false) el signUp deja
   // la sesión iniciada: el redirect aterriza en / ya con avatar en el nav.
   revalidatePath('/', 'layout')
-  redirect('/')
+  redirect(localizedPath(await getLocale(), '/'))
 }
 
 // Pide a Supabase el correo de reset (feature 9). El link del correo vuelve
@@ -96,12 +103,14 @@ export async function requestPasswordReset (
     return { error: 'Enter the email address you signed up with.' }
   }
 
+  const locale = await getLocale()
   const headerList = await headers()
   const origin = headerList.get('origin') ?? 'http://localhost:3000'
 
   const supabase = await createClient()
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}/new-password`,
+    // El link del correo debe conservar el locale: aterriza en /<locale>/new-password.
+    redirectTo: `${origin}/${locale}/new-password`,
   })
 
   if (error !== null) {
@@ -112,7 +121,7 @@ export async function requestPasswordReset (
     return { error: 'We couldn\'t send the email right now. Try again in a moment.' }
   }
 
-  redirect(`/check-email?email=${encodeURIComponent(email)}`)
+  redirect(localizedPath(locale, `/check-email?email=${encodeURIComponent(email)}`))
 }
 
 // Guarda la nueva password con la sesión de recovery ya canjeada por
@@ -145,12 +154,12 @@ export async function updatePassword (
   }
 
   revalidatePath('/', 'layout')
-  redirect('/')
+  redirect(localizedPath(await getLocale(), '/'))
 }
 
 export async function signOut (): Promise<void> {
   const supabase = await createClient()
   await supabase.auth.signOut()
   revalidatePath('/', 'layout')
-  redirect('/')
+  redirect(localizedPath(await getLocale(), '/'))
 }

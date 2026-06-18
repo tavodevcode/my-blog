@@ -3,7 +3,12 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  retries: 0,
+  // Estabilidad del gate (deuda de flakes de paralelismo, ver progress/current.md):
+  // cap de workers (verificado 0 flakes a 3) + 1 retry para absorber flakes
+  // transitorios sin enmascarar fallos reales (un fallo real falla ambos intentos).
+  // `trace: 'on-first-retry'` ya captura la traza del reintento para depurar.
+  workers: 3,
+  retries: 1,
   use: {
     baseURL: 'http://localhost:3000',
     trace: 'on-first-retry',

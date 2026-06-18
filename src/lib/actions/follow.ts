@@ -1,8 +1,10 @@
 'use server'
 
+import { getLocale } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
+import { localizedPath } from '@/i18n/server-redirect'
 import { followAuthor, unfollowAuthor } from '@/lib/actions/follow-core'
 import { createClient } from '@/lib/supabase/server'
 
@@ -25,7 +27,7 @@ export async function followAuthorAction (
 ): Promise<FollowResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   // No te sigues a ti mismo (el botón no se muestra en el perfil propio, pero la
   // action lo rechaza igualmente; el CHECK follows_no_self es la barrera dura).
@@ -48,7 +50,7 @@ export async function unfollowAuthorAction (
 ): Promise<FollowResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   try {
     const following = await unfollowAuthor(supabase, user.id, authorId)

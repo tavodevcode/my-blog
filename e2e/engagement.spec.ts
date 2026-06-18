@@ -30,12 +30,12 @@ test('clap incrementa y bookmark persiste para un usuario autenticado', async ({
   const email = `e2e+engagement-${Date.now()}@test.local`
 
   // ── Usuario nuevo por run (signup ya cubierto a fondo por auth.spec) ──
-  await page.goto('/signup')
+  await page.goto('/es/signup')
   await page.getByLabel('Name', { exact: true }).fill('E2E Clapper')
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── Clap: el contador visible del byline incrementa con el total REAL ──
   await page.goto(ARTICLE_PATH)
@@ -76,16 +76,16 @@ test('clap incrementa y bookmark persiste para un usuario autenticado', async ({
     .toHaveAttribute('aria-pressed', 'true')
 
   // ── Signout para el tramo anónimo ──
-  await page.getByRole('button', { name: 'Account menu for E2E Clapper' }).click()
-  await page.getByRole('menuitem', { name: 'Sign out' }).click()
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Menú de cuenta de E2E Clapper' }).click()
+  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
+  await expect(page.getByRole('link', { name: 'Iniciar sesión', exact: true })).toBeVisible()
 
   // ── Anónimo: clap y bookmark redirigen a /signin ──
   await page.goto(ARTICLE_PATH)
   await clapButton(page).click()
-  await expect(page).toHaveURL('/signin')
+  await expect(page).toHaveURL('/es/signin')
 
   await page.goto(ARTICLE_PATH)
   await page.getByRole('button', { name: 'Bookmark this story' }).click()
-  await expect(page).toHaveURL('/signin')
+  await expect(page).toHaveURL('/es/signin')
 })

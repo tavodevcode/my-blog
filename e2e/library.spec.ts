@@ -10,8 +10,8 @@ const ARTICLE_PATH = '/post/el-rio-recuerda'
 const ARTICLE_TITLE = 'El río recuerda'
 
 test('anónimo en /library redirige a /signin', async ({ page }) => {
-  await page.goto('/library')
-  await expect(page).toHaveURL('/signin')
+  await page.goto('/es/library')
+  await expect(page).toHaveURL('/es/signin')
 })
 
 test('bookmark desde un artículo aparece en /library y al quitarlo vuelve el estado vacío', async ({ page, isMobile }) => {
@@ -21,15 +21,15 @@ test('bookmark desde un artículo aparece en /library y al quitarlo vuelve el es
   const email = `e2e+library-${Date.now()}@test.local`
 
   // ── Usuario nuevo por run (signup ya cubierto a fondo por auth.spec) ──
-  await page.goto('/signup')
+  await page.goto('/es/signup')
   await page.getByLabel('Name', { exact: true }).fill('E2E Librarian')
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── /library recién creado: estado vacío del diseño ──
-  await page.goto('/library')
+  await page.goto('/es/library')
   await expect(page.getByRole('heading', { level: 1, name: 'Your library' })).toBeVisible()
   await expect(page.getByText('No stories saved yet')).toBeVisible()
   await expect(page.getByText('Tap the bookmark on any story to add it here.')).toBeVisible()
@@ -42,7 +42,7 @@ test('bookmark desde un artículo aparece en /library y al quitarlo vuelve el es
   await expect(bylineBookmark).toHaveAttribute('aria-pressed', 'true')
 
   // ── Aparece en /library: card + count real + meta "Saved today" ──
-  await page.goto('/library')
+  await page.goto('/es/library')
   await expect(
     page.getByRole('heading', { level: 3, name: ARTICLE_TITLE })
   ).toBeVisible()

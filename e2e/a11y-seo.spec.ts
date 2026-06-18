@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 // Accesibilidad + SEO (feature 28). Corre en desktop-1440 y mobile-390.
 
 test('el skip-link aparece al tabular y lleva el foco al <main id="main">', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/es')
 
   // El skip-link es el primer focusable del <body>: un Tab desde el documento
   // lo enfoca y lo hace visible (clase .skip-link, fuera de pantalla en reposo).
@@ -21,8 +21,8 @@ test('el skip-link aparece al tabular y lleva el foco al <main id="main">', asyn
 test('tras navegar por un Link, el foco queda en el <h1> del destino', async ({ page, isMobile }) => {
   test.skip(isMobile, 'el nav superior con el link Authors vive en el chrome desktop')
 
-  await page.goto('/')
-  await page.getByRole('link', { name: 'Authors' }).click()
+  await page.goto('/es')
+  await page.getByRole('link', { name: 'Autores' }).click()
   await expect(page).toHaveURL(/\/authors$/)
 
   const heading = page.getByRole('heading', { level: 1 })
@@ -45,13 +45,13 @@ test('el dialog del cover (CoverImagePicker) atrapa el foco con teclado y Escape
   const SEED_EMAIL = 'maya.linde@gusblog.dev'
   const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'gusblog-dev-2026'
 
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/write')
+  await page.goto('/es/write')
   // f42: la galería de ilustraciones vive tras "Choose from library"; la
   // dropzone principal ahora sube un archivo propio a Storage.
   const trigger = page.getByRole('button', { name: 'Choose from library' })
@@ -96,12 +96,13 @@ test('GET /robots.txt responde 200, apunta al sitemap y bloquea rutas privadas',
 
 test('el HTML SSR de un post trae meta OpenGraph y el bloque JSON-LD Article', async ({ page, request }) => {
   // Tomamos un slug real del feed para no acoplar el test al seed.
-  await page.goto('/')
+  await page.goto('/es')
   const href = await page
-    .locator('#latest article a[href^="/post/"]')
+    .locator('#latest article a[href*="/post/"]')
     .first()
     .getAttribute('href')
-  expect(href).toMatch(/^\/post\//)
+  // El href lleva el prefijo de locale (/es/post/…) que añade next-intl (f56).
+  expect(href).toMatch(/\/post\//)
 
   const res = await request.get(href as string)
   expect(res.status()).toBe(200)

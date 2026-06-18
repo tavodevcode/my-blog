@@ -28,14 +28,14 @@ test('subir un cover propio a Storage → cover en el editor → publish → cov
   ].join('\n\n')
 
   // ── Signin con un usuario del seed ──
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── /write: subir el cover propio vía el input file (browse) ──
-  await page.goto('/write')
+  await page.goto('/es/write')
   await page.getByRole('textbox', { name: 'Title' }).fill(title)
   await page.getByRole('textbox', { name: 'Story' }).fill(body)
 
@@ -99,13 +99,13 @@ test('subir un cover propio a Storage → cover en el editor → publish → cov
 test('arrastrar un archivo no soportado (gif) muestra error y no sube nada', async ({ page, isMobile }) => {
   test.skip(isMobile, 'el flujo de la dropzone se prueba en desktop')
 
-  await page.goto('/signin')
+  await page.goto('/es/signin')
   await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
   await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
-  await page.goto('/write')
+  await page.goto('/es/write')
 
   // El input file está limitado a accept=image/png,jpeg,webp; un drop de gif lo
   // saltaría y la validación pura lo rechaza con un mensaje claro. Lo probamos

@@ -20,7 +20,7 @@ test.describe('dark mode (prefers-color-scheme: dark)', () => {
   test.use({ colorScheme: 'dark' })
 
   test('Home: el fondo es oscuro y el texto claro, sin regresión del feed', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('/es')
 
     // El hero sigue presente (no hay regresión estructural en dark).
     await expect(
@@ -36,8 +36,8 @@ test.describe('dark mode (prefers-color-scheme: dark)', () => {
   })
 
   test('Article: un post carga en dark con el fondo oscuro', async ({ page }) => {
-    await page.goto('/')
-    const firstCardLink = page.locator('#latest article a[href^="/post/"]').first()
+    await page.goto('/es')
+    const firstCardLink = page.locator('#latest article a[href*="/post/"]').first()
     const title = (await firstCardLink.textContent())?.trim() ?? ''
     expect(title).not.toBe('')
 
@@ -52,7 +52,7 @@ test.describe('dark mode (prefers-color-scheme: dark)', () => {
 
 test('light mode (default): el fondo permanece claro (la paleta light queda intacta)', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
-  await page.goto('/')
+  await page.goto('/es')
   await expect(
     page.getByRole('heading', { level: 1, name: 'Stories worth slowing down for' })
   ).toBeVisible()
@@ -69,7 +69,7 @@ const DARK_SURFACE_PRIMARY = 'rgb(26, 23, 20)'
 test.describe('theme toggle (feature 30: data-theme + cookie)', () => {
   test('a) emulateMedia dark sin cookie → fondo dark OFICIAL de Pencil', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' })
-    await page.goto('/')
+    await page.goto('/es')
     // Sin cookie no se pinta data-theme: manda el @media.
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/)
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
@@ -78,7 +78,7 @@ test.describe('theme toggle (feature 30: data-theme + cookie)', () => {
 
   test('b) click en el toggle fuerza dark y PERSISTE tras reload sin flash', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' })
-    await page.goto('/')
+    await page.goto('/es')
 
     const toggle = page.getByRole('switch', { name: 'Toggle dark mode' }).first()
     await toggle.click()
@@ -103,7 +103,7 @@ test.describe('theme toggle (feature 30: data-theme + cookie)', () => {
     await page.context().addCookies([
       { name: 'theme', value: 'light', url: 'http://localhost:3000' },
     ])
-    await page.goto('/')
+    await page.goto('/es')
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)

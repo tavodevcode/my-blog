@@ -23,12 +23,12 @@ test('estando logueado, seguir a un autor desde su perfil persiste tras recargar
   const email = `e2e+follow-${testInfo.project.name}-${Date.now()}@test.local`
 
   // ── Usuario nuevo por run (signup ya cubierto a fondo por auth.spec) ──
-  await page.goto('/signup')
+  await page.goto('/es/signup')
   await page.getByLabel('Name', { exact: true }).fill('E2E Follower')
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── Perfil del autor: estado inicial Follow (aún no lo sigo) ──
   await page.goto(author.path)
@@ -62,14 +62,14 @@ test('estando logueado, seguir a un autor desde su perfil persiste tras recargar
   await expect(page.getByRole('button', { name: `Follow ${author.name}` })).toHaveAttribute('aria-pressed', 'false')
 
   // ── Signout para el tramo anónimo ──
-  await page.getByRole('button', { name: 'Account menu for E2E Follower' }).click()
-  await page.getByRole('menuitem', { name: 'Sign out' }).click()
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Menú de cuenta de E2E Follower' }).click()
+  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
+  await expect(page.getByRole('link', { name: 'Iniciar sesión', exact: true })).toBeVisible()
 
   // ── Anónimo: pulsar Follow redirige a /signin ──
   await page.goto(author.path)
   await page.getByRole('button', { name: `Follow ${author.name}` }).click()
-  await expect(page).toHaveURL('/signin')
+  await expect(page).toHaveURL('/es/signin')
 })
 
 // f52: el botón Follow del directorio /authors (antes inerte) está cableado al
@@ -87,15 +87,15 @@ test('estando logueado, seguir a un autor desde el directorio /authors persiste 
 
   const email = `e2e+follow-dir-${Date.now()}@test.local`
 
-  await page.goto('/signup')
+  await page.goto('/es/signup')
   await page.getByLabel('Name', { exact: true }).fill('E2E Directory Follower')
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
   await page.getByRole('button', { name: 'Create account' }).click()
-  await expect(page).toHaveURL('/')
+  await expect(page).toHaveURL('/es')
 
   // ── Directorio: la card del autor del seed muestra Follow (no seguido aún) ──
-  await page.goto('/authors')
+  await page.goto('/es/authors')
   const followButton = page.getByRole('button', { name: `Follow ${DIR_AUTHOR_NAME}` })
   await expect(followButton).toBeVisible()
   await expect(followButton).toHaveAttribute('aria-pressed', 'false')
@@ -106,7 +106,7 @@ test('estando logueado, seguir a un autor desde el directorio /authors persiste 
   await expect(followingButton).toBeVisible()
   await expect(followingButton).toHaveAttribute('aria-pressed', 'true')
   // El Follow va por encima del stretched link de la card: el click NO navega.
-  await expect(page).toHaveURL('/authors')
+  await expect(page).toHaveURL('/es/authors')
 
   // ── Reload: el estado Following persiste (DB, no estado de cliente) ──
   await page.reload()
@@ -119,7 +119,7 @@ test('estando logueado, seguir a un autor desde el directorio /authors persiste 
   await expect(page.getByRole('button', { name: `Following ${DIR_AUTHOR_NAME}` })).toHaveAttribute('aria-pressed', 'true')
 
   // ── Limpieza: dejar de seguir para no arrastrar estado entre runs ──
-  await page.goto('/authors')
+  await page.goto('/es/authors')
   await page.getByRole('button', { name: `Following ${DIR_AUTHOR_NAME}` }).click()
   await expect(page.getByRole('button', { name: `Follow ${DIR_AUTHOR_NAME}` })).toBeVisible()
 })

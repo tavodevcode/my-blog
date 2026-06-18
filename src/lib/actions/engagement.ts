@@ -1,8 +1,10 @@
 'use server'
 
+import { getLocale } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
+import { localizedPath } from '@/i18n/server-redirect'
 import { applyClap, toggleBookmarkRow } from '@/lib/actions/engagement-core'
 import { createClient } from '@/lib/supabase/server'
 
@@ -22,7 +24,7 @@ export type BookmarkResult =
 export async function clapPost (postId: string): Promise<ClapResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   try {
     const totals = await applyClap(supabase, postId, user.id)
@@ -38,7 +40,7 @@ export async function clapPost (postId: string): Promise<ClapResult> {
 export async function toggleBookmark (postId: string): Promise<BookmarkResult> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (user === null) redirect('/signin')
+  if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
 
   try {
     const bookmarked = await toggleBookmarkRow(supabase, postId, user.id)
