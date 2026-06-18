@@ -3,15 +3,86 @@
     "global": {
       "siteName": "gusblog",
       "siteDescription": "A quiet corner of the internet where writers share essays, field notes and small wonders."
+    },
+    "home": {
+      "title": "Stories to read slowly",
+      "description": "Essays, field notes and small wonders from writers who take their time."
+    },
+    "about": {
+      "title": "About"
+    },
+    "help": {
+      "title": "Help"
+    },
+    "privacy": {
+      "title": "Privacy"
+    },
+    "terms": {
+      "title": "Terms"
+    },
+    "authors": {
+      "title": "Authors",
+      "description": "Meet the writers on gusblog: essayists, chroniclers and storytellers who take their time."
+    },
+    "topics": {
+      "title": "Topics",
+      "description": "Explore gusblog by topic: from nature to the craft of writing, find stories that call to you."
+    },
+    "search": {
+      "title": "Search",
+      "titleWithQuery": "Search: {query}"
+    },
+    "library": {
+      "title": "Your library",
+      "description": "Stories you bookmarked to read slowly, later, with tea."
+    },
+    "dashboard": {
+      "title": "Your stories",
+      "description": "Your published stories, drafts in progress, and how readers respond."
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Your public profile, your account and your preferences."
+    },
+    "write": {
+      "title": "Write a story",
+      "description": "A quiet editor to write and publish your next story."
+    },
+    "signin": {
+      "title": "Sign in",
+      "description": "Get back to your library, your drafts and the authors you follow."
+    },
+    "signup": {
+      "title": "Create account",
+      "description": "Join gusblog to read, write and save stories."
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "description": "We'll send you a link to choose a new password."
+    },
+    "newPassword": {
+      "title": "New password",
+      "description": "Choose a new password for your account."
+    },
+    "checkEmail": {
+      "title": "Check your email",
+      "description": "We sent you a link to reset your password."
+    },
+    "post": {
+      "titleByAuthor": "{title} · by {author}"
+    },
+    "author": {
+      "title": "{name} (@{username})",
+      "description": "Stories by {name} on gusblog."
+    },
+    "topic": {
+      "title": "{name}",
+      "description": "Stories about {name} on gusblog."
     }
   },
   "a11y": {
-    "skipToContent": "Skip to content"
-  },
-  "states": {
-    "notFound": {
-      "metaTitle": "Page not found — gusblog"
-    }
+    "skipToContent": "Skip to content",
+    "toggleTheme": "Toggle dark mode"
   },
   "nav": {
     "stories": "Stories",
@@ -63,5 +134,635 @@
     "english": "EN",
     "spanishFull": "Spanish",
     "englishFull": "English"
+  },
+  "cards": {
+    "readingTime": "{count, plural, one {# min read} other {# min read}}",
+    "readingTimeApprox": "{count, plural, one {~# min read} other {~# min read}}",
+    "claps": "{count, plural, one {# clap} other {# claps}}",
+    "bookmarks": "{count, plural, one {# bookmark} other {# bookmarks}}",
+    "words": "{count, plural, one {# word} other {# words}}",
+    "readTheStory": "Read the story",
+    "featured": "Featured",
+    "bookmarkStory": "Bookmark {title}",
+    "statusPublished": "Published",
+    "statusDraft": "Draft",
+    "relativeToday": "today",
+    "relativeYesterday": "yesterday",
+    "relativeDaysAgo": "{count, plural, one {# day ago} other {# days ago}}",
+    "relativeLastWeek": "last week",
+    "savedLabel": "Saved {when}",
+    "editedLabel": "edited {when}",
+    "metaPublished": "Published · {date} · {claps} · {bookmarks}",
+    "metaPublishedNoDate": "Published · {claps} · {bookmarks}",
+    "metaDraft": "Draft · {edited} · {words} · {readingTime}",
+    "stories": "{count, plural, one {# story} other {# stories}}",
+    "writers": "{count, plural, one {# writer} other {# writers}}",
+    "authors": "{count, plural, one {# author} other {# authors}}",
+    "followers": "{count, plural, one {# follower} other {# followers}}",
+    "topics": "{count, plural, one {# topic} other {# topics}}"
+  },
+  "author": {
+    "about": "About {name}",
+    "aboutLabel": "About {name}",
+    "joined": "Joined {date}",
+    "writesAbout": "WRITES ABOUT",
+    "postcardCaption": "Postcard from this month's field trip",
+    "noPhoto": "{name}, no profile photo",
+    "wroteStories": "Wrote {count, plural, one {# story} other {# stories}}",
+    "storiesAndClaps": "{stories} · {claps}",
+    "noStories": "No stories yet.",
+    "showAllStories": "Show all {count} stories"
+  },
+  "topic": {
+    "kicker": "TOPIC",
+    "followTopic": "Follow topic",
+    "followTopicUnavailable": "Following topics is not available yet",
+    "share": "Share",
+    "shareUnavailable": "Sharing is not available yet",
+    "related": "RELATED",
+    "featuredStory": "Featured story",
+    "storiesIn": "Stories in {name}"
+  },
+  "feedGrid": {
+    "showMoreStories": "Show more stories"
+  },
+  "tabs": {
+    "feedLabel": "Feed tabs",
+    "feedLatest": "Latest",
+    "feedPopular": "Popular",
+    "feedFollowing": "Following",
+    "dashboardLabel": "Your stories tabs",
+    "dashboardPublished": "Published ({count})",
+    "dashboardDrafts": "Drafts ({count})",
+    "dashboardArchived": "Archived ({count})",
+    "topicTrending": "Trending",
+    "topicLatest": "Latest",
+    "topicBestOfMonth": "Best of the month",
+    "librarySaved": "Saved stories",
+    "librarySavedShort": "Saved",
+    "libraryHistory": "Reading history",
+    "libraryHistoryShort": "History",
+    "libraryHighlights": "Highlights",
+    "profileStories": "Stories",
+    "profileAbout": "About",
+    "profileSaved": "Saved"
+  },
+  "home": {
+    "welcome": "Welcome",
+    "newStoriesBadge": "New stories every morning",
+    "heroTitle": "Stories worth slowing down for",
+    "heroSubtitle": "A quiet corner of the internet where writers share essays, field notes and small wonders.",
+    "startReading": "Start reading",
+    "becomeWriter": "Become a writer",
+    "heroStats": "2,400 writers · 18k weekly readers",
+    "featuredStory": "Featured story",
+    "stories": "Stories",
+    "followingAnonTitle": "Stories from authors you follow",
+    "followingAnonDescription": "Sign in to see the latest stories from the writers you follow, gathered in one quiet place.",
+    "signIn": "Sign in",
+    "followingEmptyTitle": "Nobody here yet",
+    "followingEmptyDescription": "Follow a few writers and their new stories will gather here, quietly.",
+    "findWriters": "Find writers"
+  },
+  "avatarPicker": {
+    "changePhoto": "Change photo",
+    "hint": "Pick an illustrated portrait from the gusblog gallery.",
+    "dialogLabel": "Choose a profile photo",
+    "galleryHeading": "ILLUSTRATIONS FROM THE GUSBLOG LIBRARY",
+    "usePortrait": "Use portrait {name}"
+  },
+  "newsletter": {
+    "label": "Newsletter",
+    "kicker": "THE SUNDAY LETTER",
+    "title": "One good story, every Sunday",
+    "description": "Our editors pick the week's most quietly brilliant piece and send it with their notes. No noise, ever.",
+    "footnote": "Join 18,000 readers · one email a week · unsubscribe anytime",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "subscribe": "Subscribe",
+    "unavailable": "Subscriptions are not available yet"
+  },
+  "authorsDirectory": {
+    "kicker": "THE PEOPLE",
+    "title": "Authors",
+    "description": "The writers behind the stories — people who notice things slowly and write them down carefully.",
+    "allAuthors": "All authors",
+    "becomeWriterSection": "Become a writer",
+    "ctaTitle": "Writing looks good on you",
+    "ctaDescription": "Join 38 writers telling slow stories to 18,000 readers.",
+    "becomeWriter": "Become a writer"
+  },
+  "topicsDirectory": {
+    "kicker": "THE THREADS",
+    "title": "Topics",
+    "description": "The threads we keep pulling — the subjects our writers return to, gathered in one place.",
+    "allTopics": "All topics"
+  },
+  "storyMenu": {
+    "actionsFor": "Actions for {title}",
+    "viewStory": "View story",
+    "editDraft": "Edit draft",
+    "deleteDraft": "Delete draft",
+    "archive": "Archive",
+    "unarchive": "Unarchive",
+    "deleteConfirmLabel": "Delete draft {title}",
+    "deleteConfirmQuestion": "Delete this draft? This can't be undone.",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "cancel": "Cancel"
+  },
+  "reader": {
+    "share": "Share this story",
+    "linkCopied": "Link copied",
+    "moreOptions": "More options",
+    "copyLink": "Copy link",
+    "shareOnX": "Share on X",
+    "shareViaEmail": "Share via email",
+    "bookmarkStory": "Bookmark this story",
+    "clapAria": "Clap for this story ({total} claps, {yours} yours)",
+    "follow": "Follow",
+    "following": "Following",
+    "followAuthor": "Follow {name}",
+    "followingAuthor": "Following {name}",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "backLabel": "Go back",
+    "moreStories": "More stories like this",
+    "browseAllStories": "Browse all stories",
+    "browseAll": "Browse all {topic}"
+  },
+  "forms": {
+    "auth": {
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Your password",
+      "nameLabel": "Name",
+      "namePlaceholder": "What should we call you?",
+      "createPasswordPlaceholder": "Create a password",
+      "newPasswordLabel": "New password",
+      "newPasswordPlaceholder": "New password",
+      "repeatPasswordLabel": "Repeat new password",
+      "repeatPasswordPlaceholder": "Repeat new password",
+      "forgotPassword": "Forgot your password?",
+      "signInLabel": "Sign in",
+      "signInSubmit": "Sign in",
+      "createAccountLabel": "Create account",
+      "createAccountSubmit": "Create account",
+      "resetLabel": "Reset your password",
+      "sendResetLink": "Send reset link",
+      "newPasswordFormLabel": "Choose a new password",
+      "saveNewPassword": "Save new password",
+      "passwordHintSignup": "At least 8 characters — make it something you'd write home about",
+      "passwordHintNew": "At least 8 characters, and different from the last one",
+      "resendEmailLabel": "Resend reset email",
+      "resendEmail": "Resend email"
+    },
+    "settings": {
+      "profileHeading": "Public profile",
+      "profileLabel": "Public profile",
+      "accountHeading": "Account",
+      "accountLabel": "Account",
+      "accountIntro": "Choose a new password. You'll stay signed in on this device.",
+      "nameLabel": "Display name",
+      "namePlaceholder": "Your name",
+      "usernameLabel": "Username",
+      "usernamePlaceholder": "your-username",
+      "usernameHint": "Your public address: gusblog.dev/author/{username}",
+      "usernamePlaceholderToken": "username",
+      "bioLabel": "Bio",
+      "bioPlaceholder": "Tell readers who you are",
+      "emailLabel": "Email",
+      "emailHint": "Changing your email needs a confirmation message, so it can’t be edited here yet.",
+      "avatarLabel": "Avatar URL",
+      "avatarPlaceholder": "https://…",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "savedJustNow": "Last saved just now",
+      "lastSaved": "Last saved {when}",
+      "passwordHeading": "Password",
+      "currentPasswordLabel": "Current password",
+      "newPasswordLabel": "New password",
+      "repeatPasswordLabel": "Repeat new password",
+      "confirmPasswordLabel": "Confirm new password",
+      "changePassword": "Change password",
+      "updatePassword": "Update password",
+      "passwordUpdated": "Password updated",
+      "passwordUpdatedHint": "Password updated — use it the next time you sign in.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "write": {
+      "formLabel": "Write a story",
+      "closeEditor": "Close editor",
+      "backToDashboard": "Dashboard",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "draft": "Draft",
+      "draftSaved": "Draft saved {time}",
+      "modeLabel": "Editor mode",
+      "modeWrite": "Write",
+      "modePreview": "Preview",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Give your story a title",
+      "storyLabel": "Story",
+      "storyPlaceholder": "Tell your story…",
+      "previewLabel": "Story preview",
+      "untitledStory": "Untitled story",
+      "settingsLabel": "Story settings",
+      "settingsHeading": "Story settings",
+      "tagsLabel": "TAGS",
+      "addTag": "Add tag",
+      "availableTags": "Available tags",
+      "removeTag": "Remove tag {name}",
+      "visibilityLabel": "VISIBILITY",
+      "visibilityPublic": "Public",
+      "visibilityPublicHint": "Anyone can read this story",
+      "visibilityUnlisted": "Unlisted",
+      "visibilityUnlistedHint": "Only people with the link",
+      "words": "{count, plural, one {# word} other {# words}}",
+      "wordsAndReadingTime": "{words} · {readingTime}",
+      "formatting": "Formatting",
+      "formatBold": "Bold",
+      "formatItalic": "Italic",
+      "formatInlineCode": "Inline code",
+      "formatLink": "Insert link",
+      "formatQuote": "Quote",
+      "formatList": "Bulleted list",
+      "formatImage": "Insert image",
+      "formatCodeBlock": "Code block",
+      "coverPicker": {
+        "removeCover": "Remove cover image",
+        "coverAlt": "Cover image",
+        "uploadLabel": "Upload a cover image",
+        "dropzoneLabel": "Add a cover image — drag and drop or browse",
+        "uploading": "Uploading…",
+        "dropzonePrompt": "Add a cover image — drag and drop or browse",
+        "chooseFromLibrary": "Choose from library",
+        "dialogLabel": "Choose a cover image",
+        "galleryHeading": "ILLUSTRATIONS FROM THE GUSBLOG LIBRARY",
+        "useCover": "Use cover {name}",
+        "errorInvalidType": "Use a PNG, JPEG or WebP image for the cover.",
+        "errorTooLarge": "That image is too large — keep the cover under 5 MB.",
+        "errorEmpty": "That file looks empty. Try another image.",
+        "errorUploadFailed": "We couldn't upload that image right now. Try again in a moment."
+      },
+      "datePicker": {
+        "label": "PUBLISH DATE",
+        "trigger": "Publish date",
+        "publishNow": "Publish now",
+        "publishesNow": "Publishes now",
+        "scheduledForLater": "Scheduled for later",
+        "setDate": "Set date",
+        "today": "Today",
+        "previousMonth": "Previous month",
+        "nextMonth": "Next month",
+        "time": "TIME",
+        "timeLabel": "Publish time"
+      }
+    }
+  },
+  "errors": {
+    "auth": {
+      "missingCredentials": "Both email and password are required.",
+      "badCredentials": "That email and password don't match our records. Check them and try again.",
+      "missingName": "Tell us what we should call you.",
+      "missingEmail": "An email address is required.",
+      "passwordTooShort": "Your password needs at least 8 characters.",
+      "emailTaken": "That email already has an account — try signing in instead.",
+      "resetEmailRequired": "Enter the email address you signed up with.",
+      "resetRateLimit": "We just sent you an email — give it a minute before asking for another.",
+      "resetFailed": "We couldn't send the email right now. Try again in a moment.",
+      "passwordsDontMatch": "Those passwords don't match — type the same one twice.",
+      "samePassword": "Choose a password different from the last one.",
+      "resetLinkExpired": "Your reset link expired or was already used. Request a new one from the reset page."
+    },
+    "posts": {
+      "draftTitleRequired": "Give your story a title before saving the draft.",
+      "draftSaveFailed": "We couldn't save your draft right now. Try again in a moment.",
+      "draftTagsFailed": "Your draft was saved, but the tags couldn't be updated. Try again.",
+      "publishTitleRequired": "Your story needs a title before publishing.",
+      "publishContentRequired": "Write your story before publishing it.",
+      "publishTagsRequired": "Pick at least one tag so readers can find your story.",
+      "publishFailed": "We couldn't publish your story right now. Try again in a moment.",
+      "publishTagsFailed": "Your story was saved, but the tags couldn't be updated. Try again.",
+      "invalidPublishDate": "That publish date isn't valid. Pick a date and time, or leave it empty to publish now.",
+      "deleteNotOwn": "Only your own drafts can be deleted.",
+      "deleteFailed": "We couldn't delete your draft right now. Try again in a moment.",
+      "archiveNotOwn": "Only your own stories can be archived.",
+      "archiveFailed": "We couldn't update that story right now. Try again in a moment."
+    },
+    "settings": {
+      "usernameTaken": "That username is already taken.",
+      "saveFailed": "We couldn't save your profile right now. Try again in a moment.",
+      "nameEmpty": "Your display name can't be empty.",
+      "usernameEmpty": "Pick a username — it's your public address.",
+      "usernameLength": "Usernames need between 3 and 39 characters.",
+      "usernameFormat": "Usernames can only use lowercase letters, numbers and hyphens.",
+      "passwordTooShort": "Your password needs at least 8 characters.",
+      "passwordsDontMatch": "Those passwords don't match — type the same one twice.",
+      "samePassword": "Choose a password different from the current one.",
+      "passwordFailed": "We couldn't update your password right now. Try again in a moment."
+    },
+    "engagement": {
+      "clapFailed": "We couldn't send your clap right now. Try again in a moment.",
+      "bookmarkFailed": "We couldn't update your bookmark right now. Try again in a moment."
+    },
+    "follow": {
+      "selfFollow": "You can't follow yourself.",
+      "followFailed": "We couldn't follow this author right now. Try again in a moment.",
+      "unfollowFailed": "We couldn't unfollow this author right now. Try again in a moment."
+    }
+  },
+  "states": {
+    "notFound": {
+      "metaTitle": "Page not found — gusblog",
+      "kicker": "ERROR 404",
+      "title": "This page wandered off",
+      "description": "It was here a moment ago. Let's get you back to the stories.",
+      "backHome": "Back home",
+      "searchStories": "Search stories",
+      "searchShort": "Search"
+    },
+    "error": {
+      "title": "Something went sideways",
+      "description": "An unexpected error interrupted the story. Nothing was lost — try again, or head back to the stories.",
+      "tryAgain": "Try again",
+      "backHome": "Back home"
+    },
+    "library": {
+      "empty": "No stories saved yet",
+      "savedCount": "{stories, plural, one {# story saved} other {# stories saved}} · about {minutes, plural, one {# minute} other {# minutes}} of reading",
+      "savedStories": "Saved stories"
+    },
+    "dashboard": {
+      "title": "Your stories",
+      "greeting": "Hello {name} — your words have {claps} and counting.",
+      "writeNewStory": "Write a new story",
+      "yourStats": "Your stats",
+      "storiesPublished": "stories published",
+      "clapsReceived": "claps received",
+      "bookmarksReceived": "bookmarks received",
+      "draftsInProgress": "{count, plural, one {# draft in progress} other {# drafts in progress}}",
+      "acrossStories": "{count, plural, one {across # story} other {across # stories}}",
+      "emptyPublished": "No published stories yet.",
+      "emptyDrafts": "No drafts yet.",
+      "emptyArchived": "No archived stories yet.",
+      "emptyAll": "No stories yet.",
+      "sectionPublished": "Published stories",
+      "sectionDrafts": "Draft stories",
+      "sectionArchived": "Archived stories",
+      "allYourStories": "All your stories"
+    },
+    "search": {
+      "searchLabel": "Search",
+      "noResultsLabel": "No results",
+      "summaryEmpty": "Search stories, authors and topics across gusblog.",
+      "summaryNothing": "Nothing matches “{query}” — yet",
+      "summaryMatch": "{parts} {count, plural, one {matches} other {match}} “{query}”",
+      "fieldLabel": "Search stories, authors and topics",
+      "fieldPlaceholder": "Search stories…",
+      "clearSearch": "Clear search",
+      "emptyTitle": "We looked everywhere",
+      "emptyDescription": "No stories about that yet. Try different words — or be the first to write it.",
+      "try": "TRY",
+      "writeItYourself": "Write it yourself",
+      "browseTopics": "Browse topics",
+      "storiesSection": "STORIES",
+      "authorsSection": "AUTHORS",
+      "topicsSection": "TOPICS",
+      "storiesMatching": "Stories matching your search",
+      "authorsMatching": "Authors matching your search",
+      "topicsMatching": "Topics matching your search"
+    },
+    "loading": {
+      "stories": "Loading stories…",
+      "authors": "Loading authors…",
+      "topics": "Loading topics…",
+      "library": "Loading your library…",
+      "dashboard": "Loading your stories…",
+      "search": "Searching…",
+      "authorProfile": "Loading author profile…",
+      "topic": "Loading topic…",
+      "allAuthors": "All authors",
+      "allTopics": "All topics",
+      "yourStats": "Your stats",
+      "yourStories": "Your stories",
+      "savedStories": "Saved stories"
+    }
+  },
+  "pages": {
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Your corner, your rules.",
+      "profileSection": "Public profile settings",
+      "accountSection": "Account settings",
+      "menuLabel": "Settings sections",
+      "profile": "Profile",
+      "account": "Account",
+      "notifications": "Notifications",
+      "newsletter": "Newsletter",
+      "signOut": "Sign out"
+    },
+    "auth": {
+      "toggleSignIn": "Sign in",
+      "toggleCreateAccount": "Create account",
+      "panelLabel": "Authentication",
+      "or": "or",
+      "googleUnavailable": "Google sign-in is not available yet",
+      "backToSignIn": "Back to sign in",
+      "recoveryExpiredBody": "This reset link has expired or was already used. Request a fresh one and we'll email it right away.",
+      "recoveryRequestNew": "Request a new link",
+      "defaultLegal": "By continuing you agree to gusblog's quiet terms: be kind, write honestly, no noise.",
+      "signin": {
+        "quote": "“Every story begins with someone opening the book.”",
+        "caption": "— The gusblog field guide, page one",
+        "heading": "Welcome back",
+        "subheading": "Sign in to keep reading and writing stories.",
+        "google": "Continue with Google"
+      },
+      "signup": {
+        "quote": "“Blank pages are just stories waiting politely.”",
+        "caption": "— The gusblog field guide, page two",
+        "heading": "Begin your story",
+        "subheading": "It takes a minute. Your first draft can wait.",
+        "google": "Sign up with Google"
+      },
+      "reset": {
+        "quote": "“Even the best stories lose their keys sometimes.”",
+        "caption": "— The gusblog field guide, page three",
+        "heading": "Reset your password",
+        "subheading": "Enter your email and we'll send you a link to choose a new one.",
+        "legal": "No email after a few minutes? Check your spam folder, or write to hello@gusblog.com."
+      },
+      "newPassword": {
+        "quote": "“A fresh key for an old door.”",
+        "caption": "— The gusblog field guide, page four",
+        "heading": "Choose a new password",
+        "subheading": "Almost there — make this one memorable.",
+        "legalSignedIn": "You'll stay signed in on this device after saving.",
+        "legalExpired": "Reset links work once and expire after 24 hours."
+      },
+      "checkEmail": {
+        "quote": "“The mail always arrives, eventually.”",
+        "caption": "— The gusblog field guide, page five",
+        "heading": "Check your inbox",
+        "subheadingWithEmail": "We sent a reset link to {email}. It expires in 24 hours.",
+        "subheadingNoEmail": "We sent a reset link to your email address. It expires in 24 hours.",
+        "legal": "Didn't get it? Check your spam folder, or try another email address."
+      }
+    },
+    "about": {
+      "kicker": "ABOUT GUSBLOG",
+      "title": "A quiet corner of the internet",
+      "intro": "gusblog is a small publishing house disguised as a website. No feeds that never end, no metrics that shout. Just writers who take their time, and readers who appreciate that.",
+      "valuesHeading": "Our quiet terms",
+      "values": [
+        {
+          "title": "Be kind",
+          "description": "Comments are letters, not megaphones. We edit for warmth and read twice before replying."
+        },
+        {
+          "title": "Write honestly",
+          "description": "No growth hacks, no content strategies. Write the thing you would want to find."
+        },
+        {
+          "title": "No noise",
+          "description": "One newsletter a week. No pop-ups, no autoplay, nothing that blinks at you."
+        }
+      ],
+      "numbers": [
+        {
+          "value": "2,400",
+          "label": "writers"
+        },
+        {
+          "value": "18k",
+          "label": "weekly readers"
+        },
+        {
+          "value": "1",
+          "label": "good story every Sunday"
+        }
+      ],
+      "numbersLabel": "gusblog in numbers",
+      "ctaHeading": "Pull up a chair",
+      "startWriting": "Start writing",
+      "readStories": "Read stories"
+    },
+    "help": {
+      "kicker": "HELP",
+      "title": "How gusblog works",
+      "intro": "A short guide to finding your way around gusblog. Most of it works the way you would hope; the rest is explained below.",
+      "faqLabel": "Frequently asked questions",
+      "topics": [
+        {
+          "question": "How do I read a story?",
+          "answer": "Open any piece from the home feed, a topic page or an author. Stories are plain pages built for reading — no pop-ups, no autoplay, nothing that blinks at you."
+        },
+        {
+          "question": "How do I save something for later?",
+          "answer": "Tap the bookmark on any story and it lands in your Library. Your Library is private to you, and a saved story stays there until you remove it."
+        },
+        {
+          "question": "How do I write and publish?",
+          "answer": "Head to Write to start a draft. Drafts save as you go, so you can leave and come back. When a piece is ready, publish it and it appears in the public feed."
+        },
+        {
+          "question": "How do I follow an author?",
+          "answer": "Use the Follow button on any author page or story byline. Following keeps the writers you care about close, without turning reading into a numbers game."
+        },
+        {
+          "question": "How do I change my account settings?",
+          "answer": "Open Settings from your avatar menu to update your name, bio and preferences, including switching between the light and dark themes."
+        }
+      ]
+    },
+    "privacy": {
+      "kicker": "PRIVACY POLICY",
+      "title": "Your data, kept quiet",
+      "intro": "We keep gusblog quiet, and that includes how we treat your data. This page explains what we collect, why, and the choices you have.",
+      "updated": "Last updated: June 2026",
+      "label": "Privacy policy",
+      "sections": [
+        {
+          "heading": "What we collect",
+          "paragraphs": [
+            "When you create an account we store the details you give us — your name, email and anything you add to your profile, such as a bio or avatar. When you write, save or follow, we store those actions so the product can work for you.",
+            "We collect a small amount of technical information needed to run the site, such as your session, so you stay signed in between visits."
+          ]
+        },
+        {
+          "heading": "How we use it",
+          "paragraphs": [
+            "We use your information to show you your Library, your drafts and the authors you follow, and to keep your account secure. We do not sell your data, and we do not build advertising profiles from it."
+          ]
+        },
+        {
+          "heading": "What we share",
+          "paragraphs": [
+            "Anything you publish is public by design — your stories and the name on the byline are visible to readers. Your private data, such as your email, your drafts and your Library, stays private and is never shared with other users.",
+            "We rely on a small number of service providers to host the site and store data. They process information only on our behalf."
+          ]
+        },
+        {
+          "heading": "Your choices",
+          "paragraphs": [
+            "You can edit or remove most of your information from Settings at any time. You can unpublish a story, empty your Library or update your profile whenever you like. If you want your account deleted, get in touch and we will take care of it."
+          ]
+        },
+        {
+          "heading": "Changes to this policy",
+          "paragraphs": [
+            "If we change how we handle your data, we will update this page and adjust the date above. Continued use of gusblog after a change means you accept the updated policy."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "kicker": "TERMS OF SERVICE",
+      "title": "Our quiet terms",
+      "intro": "The short version: be kind, write honestly, and keep what you publish yours. The longer version is below.",
+      "updated": "Last updated: June 2026",
+      "label": "Terms of service",
+      "sections": [
+        {
+          "heading": "Using gusblog",
+          "paragraphs": [
+            "gusblog is a place to read and write. You may use it to publish your own work and to enjoy the work of others. You agree to use it lawfully and not to disrupt the experience for other readers and writers.",
+            "You need an account to write, save and follow. You are responsible for what happens under your account, so keep your sign-in details to yourself."
+          ]
+        },
+        {
+          "heading": "Your content",
+          "paragraphs": [
+            "You keep ownership of everything you write. By publishing on gusblog you grant us the permission needed to host your work and show it to readers on the site.",
+            "You are responsible for what you publish. Only post work that is yours to share, and that does not infringe anyone else’s rights."
+          ]
+        },
+        {
+          "heading": "Being a good neighbour",
+          "paragraphs": [
+            "Comments are letters, not megaphones. We ask that you write with warmth and read twice before replying. Harassment, hate and spam have no place here, and we may remove content or accounts that bring them."
+          ]
+        },
+        {
+          "heading": "What we provide",
+          "paragraphs": [
+            "We work to keep gusblog available and pleasant to use, but we offer it as is. We cannot promise it will never go down or change, and we are not liable for losses that follow from using the site."
+          ]
+        },
+        {
+          "heading": "Changes and contact",
+          "paragraphs": [
+            "We may update these terms as the product grows; when we do, we will revise the date above. If a change matters to how you use gusblog, continued use means you accept it. Questions are welcome — get in touch and we will answer."
+          ]
+        }
+      ]
+    }
+  },
+  "feed": {
+    "title": "gusblog",
+    "description": "Stories to read slowly from the writers on gusblog."
   }
 }

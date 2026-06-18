@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-intl'
 import { ShareButton } from './share-button'
 
 // window.location.origin en jsdom es http://localhost:3000.
@@ -42,14 +43,14 @@ describe('ShareButton', () => {
   })
 
   it('expone un trigger con nombre accesible honesto e icono 20px', () => {
-    const { container } = render(<ShareButton {...POST} />)
-    const button = screen.getByRole('button', { name: 'Share this story' })
+    const { container } = renderWithIntl(<ShareButton {...POST} />)
+    const button = screen.getByRole('button', { name: 'Compartir esta historia' })
     expect(button).toHaveClass('text-text-secondary')
     expect(container.querySelector('svg')).toHaveClass('h-5', 'w-5')
   })
 
   it('acepta un label accesible contextual', () => {
-    render(<ShareButton {...POST} label='Share El río recuerda' />)
+    renderWithIntl(<ShareButton {...POST} label='Share El río recuerda' />)
     expect(screen.getByRole('button', { name: 'Share El río recuerda' })).toBeInTheDocument()
   })
 
@@ -57,9 +58,9 @@ describe('ShareButton', () => {
     it('al hacer click invoca navigator.share con el título y la URL canónica', async () => {
       const user = setupUser()
       defineNavigatorProp('share', shareMock)
-      render(<ShareButton {...POST} />)
+      renderWithIntl(<ShareButton {...POST} />)
 
-      await user.click(screen.getByRole('button', { name: 'Share this story' }))
+      await user.click(screen.getByRole('button', { name: 'Compartir esta historia' }))
 
       expect(shareMock).toHaveBeenCalledWith({ title: POST.title, url: EXPECTED_URL })
       // Con la hoja nativa no hay copia al portapapeles ni confirmación.
@@ -71,7 +72,7 @@ describe('ShareButton', () => {
       shareMock.mockRejectedValueOnce(new DOMException('cancelled', 'AbortError'))
       const user = setupUser()
       defineNavigatorProp('share', shareMock)
-      render(<ShareButton {...POST} />)
+      renderWithIntl(<ShareButton {...POST} />)
 
       await user.click(screen.getByRole('button'))
 
@@ -83,29 +84,29 @@ describe('ShareButton', () => {
       shareMock.mockRejectedValueOnce(new Error('share failed'))
       const user = setupUser()
       defineNavigatorProp('share', shareMock)
-      render(<ShareButton {...POST} />)
+      renderWithIntl(<ShareButton {...POST} />)
 
       await user.click(screen.getByRole('button'))
 
       expect(writeTextMock).toHaveBeenCalledWith(EXPECTED_URL)
-      expect(await screen.findByText('Link copied')).toBeInTheDocument()
+      expect(await screen.findByText('Enlace copiado')).toBeInTheDocument()
     })
   })
 
   describe('sin Web Share API (fallback a portapapeles)', () => {
     it('copia la URL canónica al portapapeles y muestra la confirmación accesible', async () => {
       const user = setupUser() // sin navigator.share definido
-      render(<ShareButton {...POST} />)
+      renderWithIntl(<ShareButton {...POST} />)
 
       // El contenedor del status existe siempre (aria-live polite) y arranca vacío.
       const status = screen.getByRole('status')
       expect(status).toHaveAttribute('aria-live', 'polite')
       expect(status).toHaveTextContent('')
 
-      await user.click(screen.getByRole('button', { name: 'Share this story' }))
+      await user.click(screen.getByRole('button', { name: 'Compartir esta historia' }))
 
       expect(writeTextMock).toHaveBeenCalledWith(EXPECTED_URL)
-      expect(await screen.findByText('Link copied')).toBeInTheDocument()
+      expect(await screen.findByText('Enlace copiado')).toBeInTheDocument()
     })
 
     it('la confirmación se auto-oculta tras ~2s', async () => {
@@ -113,10 +114,10 @@ describe('ShareButton', () => {
       // frágil; el auto-ocultado son 2s, un waitFor real de hasta 2.5s es
       // determinista y simple.
       const user = setupUser()
-      render(<ShareButton {...POST} />)
+      renderWithIntl(<ShareButton {...POST} />)
 
       await user.click(screen.getByRole('button'))
-      expect(screen.getByText('Link copied')).toBeInTheDocument()
+      expect(screen.getByText('Enlace copiado')).toBeInTheDocument()
 
       await waitFor(
         () => expect(screen.getByRole('status')).toHaveTextContent(''),

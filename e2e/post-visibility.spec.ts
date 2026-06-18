@@ -23,20 +23,20 @@ test('publicar como Unlisted → accesible por /post/[slug] pero NO en el feed',
 
   // ── Signin ──
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   // ── /write: título, cuerpo, topic ──
   await page.goto('/es/write')
-  await page.getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('textbox', { name: 'Story' }).fill(body)
-  await page.getByRole('button', { name: 'Add tag' }).click()
+  await page.getByRole('textbox', { name: 'Título' }).fill(title)
+  await page.getByRole('textbox', { name: 'Historia' }).fill(body)
+  await page.getByRole('button', { name: 'Añadir etiqueta' }).click()
   await page.getByRole('menuitem', { name: 'Craft' }).click()
 
   // ── Elegir Unlisted (radio habilitado en f40) ──
-  const unlisted = page.getByRole('radio', { name: /Unlisted/ })
+  const unlisted = page.getByRole('radio', { name: /No listada/ })
   await expect(unlisted).toBeEnabled()
   await unlisted.check()
   await expect(unlisted).toBeChecked()
@@ -44,7 +44,7 @@ test('publicar como Unlisted → accesible por /post/[slug] pero NO en el feed',
   // ── Publish → /post/[slug] responde 200 (legible por link directo) ──
   // El publish es server action + escritura + redirect: bajo la carga de la
   // suite completa puede exceder el timeout por defecto, así que se amplía.
-  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/${slug}$`), { timeout: 15000 })
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
@@ -75,21 +75,21 @@ test('publicar como Public → SÍ aparece en el feed (control de la f40)', asyn
   ].join('\n\n')
 
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/write')
-  await page.getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('textbox', { name: 'Story' }).fill(body)
-  await page.getByRole('button', { name: 'Add tag' }).click()
+  await page.getByRole('textbox', { name: 'Título' }).fill(title)
+  await page.getByRole('textbox', { name: 'Historia' }).fill(body)
+  await page.getByRole('button', { name: 'Añadir etiqueta' }).click()
   await page.getByRole('menuitem', { name: 'Craft' }).click()
 
   // Public es el default: no se toca el radio.
-  await expect(page.getByRole('radio', { name: /Public/ })).toBeChecked()
+  await expect(page.getByRole('radio', { name: /Pública/ })).toBeChecked()
 
-  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-public-harbor-${runId}$`), { timeout: 15000 })
 
   await page.goto('/es')

@@ -3,15 +3,86 @@
     "global": {
       "siteName": "gusblog",
       "siteDescription": "Un rincón tranquilo de internet donde quienes escriben comparten ensayos, apuntes de campo y pequeñas maravillas."
+    },
+    "home": {
+      "title": "Historias para leer despacio",
+      "description": "Ensayos, apuntes de campo y pequeñas maravillas de quienes escriben sin prisa."
+    },
+    "about": {
+      "title": "Acerca de"
+    },
+    "help": {
+      "title": "Ayuda"
+    },
+    "privacy": {
+      "title": "Privacidad"
+    },
+    "terms": {
+      "title": "Términos"
+    },
+    "authors": {
+      "title": "Autores",
+      "description": "Conoce a quienes escriben en gusblog: ensayistas, cronistas y narradores que se toman su tiempo."
+    },
+    "topics": {
+      "title": "Temas",
+      "description": "Explora gusblog por tema: de la naturaleza al oficio de escribir, encuentra historias que te llamen."
+    },
+    "search": {
+      "title": "Buscar",
+      "titleWithQuery": "Buscar: {query}"
+    },
+    "library": {
+      "title": "Tu biblioteca",
+      "description": "Historias que guardaste para leer despacio, más tarde, con un té."
+    },
+    "dashboard": {
+      "title": "Tus historias",
+      "description": "Tus historias publicadas, los borradores en marcha y cómo responden quienes leen."
+    },
+    "settings": {
+      "title": "Ajustes",
+      "description": "Tu perfil público, tu cuenta y tus preferencias."
+    },
+    "write": {
+      "title": "Escribir una historia",
+      "description": "Un editor tranquilo para escribir y publicar tu próxima historia."
+    },
+    "signin": {
+      "title": "Iniciar sesión",
+      "description": "Vuelve a tu biblioteca, tus borradores y los autores que sigues."
+    },
+    "signup": {
+      "title": "Crear cuenta",
+      "description": "Únete a gusblog para leer, escribir y guardar historias."
+    },
+    "resetPassword": {
+      "title": "Restablecer contraseña",
+      "description": "Te enviaremos un enlace para elegir una contraseña nueva."
+    },
+    "newPassword": {
+      "title": "Nueva contraseña",
+      "description": "Elige una contraseña nueva para tu cuenta."
+    },
+    "checkEmail": {
+      "title": "Revisa tu correo",
+      "description": "Te enviamos un enlace para restablecer tu contraseña."
+    },
+    "post": {
+      "titleByAuthor": "{title} · por {author}"
+    },
+    "author": {
+      "title": "{name} (@{username})",
+      "description": "Historias de {name} en gusblog."
+    },
+    "topic": {
+      "title": "{name}",
+      "description": "Historias sobre {name} en gusblog."
     }
   },
   "a11y": {
-    "skipToContent": "Saltar al contenido"
-  },
-  "states": {
-    "notFound": {
-      "metaTitle": "Página no encontrada — gusblog"
-    }
+    "skipToContent": "Saltar al contenido",
+    "toggleTheme": "Cambiar el modo oscuro"
   },
   "nav": {
     "stories": "Historias",
@@ -63,5 +134,635 @@
     "english": "EN",
     "spanishFull": "Español",
     "englishFull": "Inglés"
+  },
+  "cards": {
+    "readingTime": "{count, plural, one {# min de lectura} other {# min de lectura}}",
+    "readingTimeApprox": "{count, plural, one {~# min de lectura} other {~# min de lectura}}",
+    "claps": "{count, plural, one {# aplauso} other {# aplausos}}",
+    "bookmarks": "{count, plural, one {# guardado} other {# guardados}}",
+    "words": "{count, plural, one {# palabra} other {# palabras}}",
+    "readTheStory": "Leer la historia",
+    "featured": "Destacada",
+    "bookmarkStory": "Guardar {title}",
+    "statusPublished": "Publicada",
+    "statusDraft": "Borrador",
+    "relativeToday": "hoy",
+    "relativeYesterday": "ayer",
+    "relativeDaysAgo": "{count, plural, one {hace # día} other {hace # días}}",
+    "relativeLastWeek": "la semana pasada",
+    "savedLabel": "Guardado {when}",
+    "editedLabel": "editado {when}",
+    "metaPublished": "Publicada · {date} · {claps} · {bookmarks}",
+    "metaPublishedNoDate": "Publicada · {claps} · {bookmarks}",
+    "metaDraft": "Borrador · {edited} · {words} · {readingTime}",
+    "stories": "{count, plural, one {# historia} other {# historias}}",
+    "writers": "{count, plural, one {# autor} other {# autores}}",
+    "authors": "{count, plural, one {# autor} other {# autores}}",
+    "followers": "{count, plural, one {# seguidor} other {# seguidores}}",
+    "topics": "{count, plural, one {# tema} other {# temas}}"
+  },
+  "author": {
+    "about": "Acerca de {name}",
+    "aboutLabel": "Acerca de {name}",
+    "joined": "Se unió en {date}",
+    "writesAbout": "ESCRIBE SOBRE",
+    "postcardCaption": "Postal de la excursión de campo de este mes",
+    "noPhoto": "{name}, sin foto de perfil",
+    "wroteStories": "Escribió {count, plural, one {# historia} other {# historias}}",
+    "storiesAndClaps": "{stories} · {claps}",
+    "noStories": "Aún no hay historias.",
+    "showAllStories": "Ver las {count} historias"
+  },
+  "topic": {
+    "kicker": "TEMA",
+    "followTopic": "Seguir tema",
+    "followTopicUnavailable": "Seguir temas aún no está disponible",
+    "share": "Compartir",
+    "shareUnavailable": "Compartir aún no está disponible",
+    "related": "RELACIONADOS",
+    "featuredStory": "Historia destacada",
+    "storiesIn": "Historias en {name}"
+  },
+  "feedGrid": {
+    "showMoreStories": "Ver más historias"
+  },
+  "tabs": {
+    "feedLabel": "Pestañas del feed",
+    "feedLatest": "Recientes",
+    "feedPopular": "Populares",
+    "feedFollowing": "Siguiendo",
+    "dashboardLabel": "Pestañas de tus historias",
+    "dashboardPublished": "Publicadas ({count})",
+    "dashboardDrafts": "Borradores ({count})",
+    "dashboardArchived": "Archivadas ({count})",
+    "topicTrending": "En tendencia",
+    "topicLatest": "Recientes",
+    "topicBestOfMonth": "Lo mejor del mes",
+    "librarySaved": "Historias guardadas",
+    "librarySavedShort": "Guardadas",
+    "libraryHistory": "Historial de lectura",
+    "libraryHistoryShort": "Historial",
+    "libraryHighlights": "Destacados",
+    "profileStories": "Historias",
+    "profileAbout": "Acerca de",
+    "profileSaved": "Guardadas"
+  },
+  "home": {
+    "welcome": "Bienvenida",
+    "newStoriesBadge": "Historias nuevas cada mañana",
+    "heroTitle": "Historias que merecen ir despacio",
+    "heroSubtitle": "Un rincón tranquilo de internet donde quienes escriben comparten ensayos, apuntes de campo y pequeñas maravillas.",
+    "startReading": "Empezar a leer",
+    "becomeWriter": "Hazte autor",
+    "heroStats": "2.400 autores · 18 mil lectores semanales",
+    "featuredStory": "Historia destacada",
+    "stories": "Historias",
+    "followingAnonTitle": "Historias de autores que sigues",
+    "followingAnonDescription": "Inicia sesión para ver las últimas historias de quienes sigues, reunidas en un solo lugar tranquilo.",
+    "signIn": "Iniciar sesión",
+    "followingEmptyTitle": "Aquí todavía no hay nadie",
+    "followingEmptyDescription": "Sigue a algunos autores y sus nuevas historias se reunirán aquí, en silencio.",
+    "findWriters": "Buscar autores"
+  },
+  "avatarPicker": {
+    "changePhoto": "Cambiar foto",
+    "hint": "Elige un retrato ilustrado de la galería de gusblog.",
+    "dialogLabel": "Elige una foto de perfil",
+    "galleryHeading": "ILUSTRACIONES DE LA BIBLIOTECA DE GUSBLOG",
+    "usePortrait": "Usar el retrato {name}"
+  },
+  "newsletter": {
+    "label": "Boletín",
+    "kicker": "LA CARTA DEL DOMINGO",
+    "title": "Una buena historia, cada domingo",
+    "description": "Nuestra redacción elige la pieza más silenciosamente brillante de la semana y la envía con sus notas. Sin ruido, nunca.",
+    "footnote": "Únete a 18.000 lectores · un correo a la semana · cancela cuando quieras",
+    "emailLabel": "Correo electrónico",
+    "emailPlaceholder": "tu@ejemplo.com",
+    "subscribe": "Suscribirme",
+    "unavailable": "Las suscripciones aún no están disponibles"
+  },
+  "authorsDirectory": {
+    "kicker": "LA GENTE",
+    "title": "Autores",
+    "description": "Quienes escriben tras las historias: personas que se fijan en las cosas con calma y las anotan con cuidado.",
+    "allAuthors": "Todos los autores",
+    "becomeWriterSection": "Hazte autor",
+    "ctaTitle": "Escribir te queda bien",
+    "ctaDescription": "Únete a 38 autores que cuentan historias sin prisa a 18.000 lectores.",
+    "becomeWriter": "Hazte autor"
+  },
+  "topicsDirectory": {
+    "kicker": "LOS HILOS",
+    "title": "Temas",
+    "description": "Los hilos que seguimos tirando: los asuntos a los que vuelven quienes escriben, reunidos en un lugar.",
+    "allTopics": "Todos los temas"
+  },
+  "storyMenu": {
+    "actionsFor": "Acciones para {title}",
+    "viewStory": "Ver historia",
+    "editDraft": "Editar borrador",
+    "deleteDraft": "Borrar borrador",
+    "archive": "Archivar",
+    "unarchive": "Desarchivar",
+    "deleteConfirmLabel": "Borrar el borrador {title}",
+    "deleteConfirmQuestion": "¿Borrar este borrador? No se puede deshacer.",
+    "delete": "Borrar",
+    "deleting": "Borrando…",
+    "cancel": "Cancelar"
+  },
+  "reader": {
+    "share": "Compartir esta historia",
+    "linkCopied": "Enlace copiado",
+    "moreOptions": "Más opciones",
+    "copyLink": "Copiar enlace",
+    "shareOnX": "Compartir en X",
+    "shareViaEmail": "Compartir por correo",
+    "bookmarkStory": "Guardar esta historia",
+    "clapAria": "Aplaude esta historia ({total} aplausos, {yours} tuyos)",
+    "follow": "Seguir",
+    "following": "Siguiendo",
+    "followAuthor": "Seguir a {name}",
+    "followingAuthor": "Siguiendo a {name}",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
+    "backLabel": "Volver",
+    "moreStories": "Más historias como esta",
+    "browseAllStories": "Ver todas las historias",
+    "browseAll": "Ver todo en {topic}"
+  },
+  "forms": {
+    "auth": {
+      "emailLabel": "Correo",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "passwordLabel": "Contraseña",
+      "passwordPlaceholder": "Tu contraseña",
+      "nameLabel": "Nombre",
+      "namePlaceholder": "¿Cómo te llamamos?",
+      "createPasswordPlaceholder": "Crea una contraseña",
+      "newPasswordLabel": "Nueva contraseña",
+      "newPasswordPlaceholder": "Nueva contraseña",
+      "repeatPasswordLabel": "Repite la nueva contraseña",
+      "repeatPasswordPlaceholder": "Repite la nueva contraseña",
+      "forgotPassword": "¿Olvidaste tu contraseña?",
+      "signInLabel": "Iniciar sesión",
+      "signInSubmit": "Iniciar sesión",
+      "createAccountLabel": "Crear cuenta",
+      "createAccountSubmit": "Crear cuenta",
+      "resetLabel": "Restablece tu contraseña",
+      "sendResetLink": "Enviar enlace de restablecimiento",
+      "newPasswordFormLabel": "Elige una contraseña nueva",
+      "saveNewPassword": "Guardar nueva contraseña",
+      "passwordHintSignup": "Al menos 8 caracteres — que valga la pena recordarla",
+      "passwordHintNew": "Al menos 8 caracteres, y distinta de la anterior",
+      "resendEmailLabel": "Reenviar correo de restablecimiento",
+      "resendEmail": "Reenviar correo"
+    },
+    "settings": {
+      "profileHeading": "Perfil público",
+      "profileLabel": "Perfil público",
+      "accountHeading": "Cuenta",
+      "accountLabel": "Cuenta",
+      "accountIntro": "Elige una contraseña nueva. Seguirás con la sesión iniciada en este dispositivo.",
+      "nameLabel": "Nombre visible",
+      "namePlaceholder": "Tu nombre",
+      "usernameLabel": "Nombre de usuario",
+      "usernamePlaceholder": "tu-usuario",
+      "usernameHint": "Tu dirección pública: gusblog.dev/author/{username}",
+      "usernamePlaceholderToken": "usuario",
+      "bioLabel": "Biografía",
+      "bioPlaceholder": "Cuenta a quienes leen quién eres",
+      "emailLabel": "Correo",
+      "emailHint": "Cambiar tu correo necesita un mensaje de confirmación, así que aún no se puede editar aquí.",
+      "avatarLabel": "URL del avatar",
+      "avatarPlaceholder": "https://…",
+      "save": "Guardar cambios",
+      "saving": "Guardando…",
+      "savedJustNow": "Guardado ahora mismo",
+      "lastSaved": "Guardado por última vez {when}",
+      "passwordHeading": "Contraseña",
+      "currentPasswordLabel": "Contraseña actual",
+      "newPasswordLabel": "Nueva contraseña",
+      "repeatPasswordLabel": "Repite la nueva contraseña",
+      "confirmPasswordLabel": "Confirma la nueva contraseña",
+      "changePassword": "Cambiar contraseña",
+      "updatePassword": "Actualizar contraseña",
+      "passwordUpdated": "Contraseña actualizada",
+      "passwordUpdatedHint": "Contraseña actualizada: úsala la próxima vez que inicies sesión.",
+      "showPassword": "Mostrar contraseña",
+      "hidePassword": "Ocultar contraseña"
+    },
+    "write": {
+      "formLabel": "Escribir una historia",
+      "closeEditor": "Cerrar editor",
+      "backToDashboard": "Panel",
+      "saveDraft": "Guardar borrador",
+      "publish": "Publicar",
+      "draft": "Borrador",
+      "draftSaved": "Borrador guardado {time}",
+      "modeLabel": "Modo del editor",
+      "modeWrite": "Escribir",
+      "modePreview": "Vista previa",
+      "titleLabel": "Título",
+      "titlePlaceholder": "Dale un título a tu historia",
+      "storyLabel": "Historia",
+      "storyPlaceholder": "Cuenta tu historia…",
+      "previewLabel": "Vista previa de la historia",
+      "untitledStory": "Historia sin título",
+      "settingsLabel": "Ajustes de la historia",
+      "settingsHeading": "Ajustes de la historia",
+      "tagsLabel": "ETIQUETAS",
+      "addTag": "Añadir etiqueta",
+      "availableTags": "Etiquetas disponibles",
+      "removeTag": "Quitar la etiqueta {name}",
+      "visibilityLabel": "VISIBILIDAD",
+      "visibilityPublic": "Pública",
+      "visibilityPublicHint": "Cualquiera puede leer esta historia",
+      "visibilityUnlisted": "No listada",
+      "visibilityUnlistedHint": "Solo quienes tengan el enlace",
+      "words": "{count, plural, one {# palabra} other {# palabras}}",
+      "wordsAndReadingTime": "{words} · {readingTime}",
+      "formatting": "Formato",
+      "formatBold": "Negrita",
+      "formatItalic": "Cursiva",
+      "formatInlineCode": "Código en línea",
+      "formatLink": "Insertar enlace",
+      "formatQuote": "Cita",
+      "formatList": "Lista con viñetas",
+      "formatImage": "Insertar imagen",
+      "formatCodeBlock": "Bloque de código",
+      "coverPicker": {
+        "removeCover": "Quitar imagen de portada",
+        "coverAlt": "Imagen de portada",
+        "uploadLabel": "Subir una imagen de portada",
+        "dropzoneLabel": "Añade una imagen de portada: arrástrala y suéltala o explora",
+        "uploading": "Subiendo…",
+        "dropzonePrompt": "Añade una imagen de portada: arrástrala y suéltala o explora",
+        "chooseFromLibrary": "Elegir de la biblioteca",
+        "dialogLabel": "Elige una imagen de portada",
+        "galleryHeading": "ILUSTRACIONES DE LA BIBLIOTECA DE GUSBLOG",
+        "useCover": "Usar la portada {name}",
+        "errorInvalidType": "Usa una imagen PNG, JPEG o WebP para la portada.",
+        "errorTooLarge": "Esa imagen es demasiado grande: deja la portada por debajo de 5 MB.",
+        "errorEmpty": "Ese archivo parece vacío. Prueba con otra imagen.",
+        "errorUploadFailed": "No pudimos subir esa imagen ahora mismo. Inténtalo en un momento."
+      },
+      "datePicker": {
+        "label": "FECHA DE PUBLICACIÓN",
+        "trigger": "Fecha de publicación",
+        "publishNow": "Publicar ahora",
+        "publishesNow": "Se publica ahora",
+        "scheduledForLater": "Programada para más tarde",
+        "setDate": "Fijar fecha",
+        "today": "Hoy",
+        "previousMonth": "Mes anterior",
+        "nextMonth": "Mes siguiente",
+        "time": "HORA",
+        "timeLabel": "Hora de publicación"
+      }
+    }
+  },
+  "errors": {
+    "auth": {
+      "missingCredentials": "Hacen falta el correo y la contraseña.",
+      "badCredentials": "Ese correo y esa contraseña no coinciden con nuestros registros. Revísalos e inténtalo de nuevo.",
+      "missingName": "Dinos cómo deberíamos llamarte.",
+      "missingEmail": "Hace falta una dirección de correo.",
+      "passwordTooShort": "Tu contraseña necesita al menos 8 caracteres.",
+      "emailTaken": "Ese correo ya tiene una cuenta: prueba a iniciar sesión.",
+      "resetEmailRequired": "Escribe el correo con el que te registraste.",
+      "resetRateLimit": "Acabamos de enviarte un correo: espera un minuto antes de pedir otro.",
+      "resetFailed": "No pudimos enviar el correo ahora mismo. Inténtalo en un momento.",
+      "passwordsDontMatch": "Esas contraseñas no coinciden: escribe la misma dos veces.",
+      "samePassword": "Elige una contraseña distinta de la anterior.",
+      "resetLinkExpired": "Tu enlace de restablecimiento caducó o ya se usó. Pide uno nuevo desde la página de restablecimiento."
+    },
+    "posts": {
+      "draftTitleRequired": "Dale un título a tu historia antes de guardar el borrador.",
+      "draftSaveFailed": "No pudimos guardar tu borrador ahora mismo. Inténtalo en un momento.",
+      "draftTagsFailed": "Se guardó tu borrador, pero no se pudieron actualizar las etiquetas. Inténtalo de nuevo.",
+      "publishTitleRequired": "Tu historia necesita un título antes de publicarse.",
+      "publishContentRequired": "Escribe tu historia antes de publicarla.",
+      "publishTagsRequired": "Elige al menos una etiqueta para que quienes leen encuentren tu historia.",
+      "publishFailed": "No pudimos publicar tu historia ahora mismo. Inténtalo en un momento.",
+      "publishTagsFailed": "Se guardó tu historia, pero no se pudieron actualizar las etiquetas. Inténtalo de nuevo.",
+      "invalidPublishDate": "Esa fecha de publicación no es válida. Elige una fecha y hora, o déjala vacía para publicar ahora.",
+      "deleteNotOwn": "Solo puedes borrar tus propios borradores.",
+      "deleteFailed": "No pudimos borrar tu borrador ahora mismo. Inténtalo en un momento.",
+      "archiveNotOwn": "Solo puedes archivar tus propias historias.",
+      "archiveFailed": "No pudimos actualizar esa historia ahora mismo. Inténtalo en un momento."
+    },
+    "settings": {
+      "usernameTaken": "Ese nombre de usuario ya está en uso.",
+      "saveFailed": "No pudimos guardar tu perfil ahora mismo. Inténtalo en un momento.",
+      "nameEmpty": "Tu nombre visible no puede estar vacío.",
+      "usernameEmpty": "Elige un nombre de usuario: es tu dirección pública.",
+      "usernameLength": "Los nombres de usuario necesitan entre 3 y 39 caracteres.",
+      "usernameFormat": "Los nombres de usuario solo pueden usar minúsculas, números y guiones.",
+      "passwordTooShort": "Tu contraseña necesita al menos 8 caracteres.",
+      "passwordsDontMatch": "Esas contraseñas no coinciden: escribe la misma dos veces.",
+      "samePassword": "Elige una contraseña distinta de la actual.",
+      "passwordFailed": "No pudimos actualizar tu contraseña ahora mismo. Inténtalo en un momento."
+    },
+    "engagement": {
+      "clapFailed": "No pudimos enviar tu aplauso ahora mismo. Inténtalo en un momento.",
+      "bookmarkFailed": "No pudimos actualizar tu guardado ahora mismo. Inténtalo en un momento."
+    },
+    "follow": {
+      "selfFollow": "No puedes seguirte a ti mismo.",
+      "followFailed": "No pudimos seguir a este autor ahora mismo. Inténtalo en un momento.",
+      "unfollowFailed": "No pudimos dejar de seguir a este autor ahora mismo. Inténtalo en un momento."
+    }
+  },
+  "states": {
+    "notFound": {
+      "metaTitle": "Página no encontrada — gusblog",
+      "kicker": "ERROR 404",
+      "title": "Esta página se perdió",
+      "description": "Estaba aquí hace un momento. Volvamos a las historias.",
+      "backHome": "Volver al inicio",
+      "searchStories": "Buscar historias",
+      "searchShort": "Buscar"
+    },
+    "error": {
+      "title": "Algo se torció",
+      "description": "Un error inesperado interrumpió la historia. No se perdió nada: inténtalo de nuevo o vuelve a las historias.",
+      "tryAgain": "Reintentar",
+      "backHome": "Volver al inicio"
+    },
+    "library": {
+      "empty": "Aún no has guardado historias",
+      "savedCount": "{stories, plural, one {# historia guardada} other {# historias guardadas}} · alrededor de {minutes, plural, one {# minuto} other {# minutos}} de lectura",
+      "savedStories": "Historias guardadas"
+    },
+    "dashboard": {
+      "title": "Tus historias",
+      "greeting": "Hola {name} — tus palabras suman {claps} y sumando.",
+      "writeNewStory": "Escribir una historia",
+      "yourStats": "Tus estadísticas",
+      "storiesPublished": "historias publicadas",
+      "clapsReceived": "aplausos recibidos",
+      "bookmarksReceived": "guardados recibidos",
+      "draftsInProgress": "{count, plural, one {# borrador en marcha} other {# borradores en marcha}}",
+      "acrossStories": "{count, plural, one {en # historia} other {en # historias}}",
+      "emptyPublished": "Aún no hay historias publicadas.",
+      "emptyDrafts": "Aún no hay borradores.",
+      "emptyArchived": "Aún no hay historias archivadas.",
+      "emptyAll": "Aún no hay historias.",
+      "sectionPublished": "Historias publicadas",
+      "sectionDrafts": "Borradores",
+      "sectionArchived": "Historias archivadas",
+      "allYourStories": "Todas tus historias"
+    },
+    "search": {
+      "searchLabel": "Buscar",
+      "noResultsLabel": "Sin resultados",
+      "summaryEmpty": "Busca historias, autores y temas en gusblog.",
+      "summaryNothing": "Nada coincide con «{query}» — todavía",
+      "summaryMatch": "{parts} {count, plural, one {coincide} other {coinciden}} con «{query}»",
+      "fieldLabel": "Buscar historias, autores y temas",
+      "fieldPlaceholder": "Buscar historias…",
+      "clearSearch": "Limpiar búsqueda",
+      "emptyTitle": "Buscamos por todas partes",
+      "emptyDescription": "Todavía no hay historias sobre eso. Prueba con otras palabras, o sé la primera persona en escribirla.",
+      "try": "PRUEBA",
+      "writeItYourself": "Escríbela tú",
+      "browseTopics": "Explorar temas",
+      "storiesSection": "HISTORIAS",
+      "authorsSection": "AUTORES",
+      "topicsSection": "TEMAS",
+      "storiesMatching": "Historias que coinciden con tu búsqueda",
+      "authorsMatching": "Autores que coinciden con tu búsqueda",
+      "topicsMatching": "Temas que coinciden con tu búsqueda"
+    },
+    "loading": {
+      "stories": "Cargando historias…",
+      "authors": "Cargando autores…",
+      "topics": "Cargando temas…",
+      "library": "Cargando tu biblioteca…",
+      "dashboard": "Cargando tus historias…",
+      "search": "Buscando…",
+      "authorProfile": "Cargando el perfil del autor…",
+      "topic": "Cargando el tema…",
+      "allAuthors": "Todos los autores",
+      "allTopics": "Todos los temas",
+      "yourStats": "Tus estadísticas",
+      "yourStories": "Tus historias",
+      "savedStories": "Historias guardadas"
+    }
+  },
+  "pages": {
+    "settings": {
+      "title": "Ajustes",
+      "subtitle": "Tu rincón, tus reglas.",
+      "profileSection": "Ajustes del perfil público",
+      "accountSection": "Ajustes de la cuenta",
+      "menuLabel": "Secciones de ajustes",
+      "profile": "Perfil",
+      "account": "Cuenta",
+      "notifications": "Notificaciones",
+      "newsletter": "Boletín",
+      "signOut": "Cerrar sesión"
+    },
+    "auth": {
+      "toggleSignIn": "Iniciar sesión",
+      "toggleCreateAccount": "Crear cuenta",
+      "panelLabel": "Autenticación",
+      "or": "o",
+      "googleUnavailable": "El acceso con Google aún no está disponible",
+      "backToSignIn": "Volver a iniciar sesión",
+      "recoveryExpiredBody": "Este enlace de restablecimiento caducó o ya se usó. Pide uno nuevo y te lo enviamos por correo enseguida.",
+      "recoveryRequestNew": "Pedir un enlace nuevo",
+      "defaultLegal": "Al continuar aceptas las reglas tranquilas de gusblog: sé amable, escribe con honestidad, sin ruido.",
+      "signin": {
+        "quote": "«Toda historia empieza cuando alguien abre el libro.»",
+        "caption": "— La guía de campo de gusblog, página uno",
+        "heading": "Bienvenida de nuevo",
+        "subheading": "Inicia sesión para seguir leyendo y escribiendo historias.",
+        "google": "Continuar con Google"
+      },
+      "signup": {
+        "quote": "«Las páginas en blanco son historias esperando con paciencia.»",
+        "caption": "— La guía de campo de gusblog, página dos",
+        "heading": "Empieza tu historia",
+        "subheading": "Solo te lleva un minuto. Tu primer borrador puede esperar.",
+        "google": "Registrarse con Google"
+      },
+      "reset": {
+        "quote": "«Hasta las mejores historias pierden las llaves a veces.»",
+        "caption": "— La guía de campo de gusblog, página tres",
+        "heading": "Restablece tu contraseña",
+        "subheading": "Escribe tu correo y te enviaremos un enlace para elegir una nueva.",
+        "legal": "¿Sin correo tras unos minutos? Revisa tu carpeta de spam, o escríbenos a hello@gusblog.com."
+      },
+      "newPassword": {
+        "quote": "«Una llave nueva para una puerta vieja.»",
+        "caption": "— La guía de campo de gusblog, página cuatro",
+        "heading": "Elige una contraseña nueva",
+        "subheading": "Casi está — que esta sea fácil de recordar.",
+        "legalSignedIn": "Tras guardar, seguirás con la sesión iniciada en este dispositivo.",
+        "legalExpired": "Los enlaces de restablecimiento funcionan una vez y caducan a las 24 horas."
+      },
+      "checkEmail": {
+        "quote": "«El correo siempre llega, al final.»",
+        "caption": "— La guía de campo de gusblog, página cinco",
+        "heading": "Revisa tu bandeja",
+        "subheadingWithEmail": "Enviamos un enlace de restablecimiento a {email}. Caduca en 24 horas.",
+        "subheadingNoEmail": "Enviamos un enlace de restablecimiento a tu correo. Caduca en 24 horas.",
+        "legal": "¿No te llegó? Revisa tu carpeta de spam, o prueba con otra dirección de correo."
+      }
+    },
+    "about": {
+      "kicker": "ACERCA DE GUSBLOG",
+      "title": "Un rincón tranquilo de internet",
+      "intro": "gusblog es una pequeña editorial disfrazada de página web. Sin feeds infinitos, sin métricas que griten. Solo quienes escriben tomándose su tiempo, y quienes leen y lo agradecen.",
+      "valuesHeading": "Nuestras reglas tranquilas",
+      "values": [
+        {
+          "title": "Sé amable",
+          "description": "Los comentarios son cartas, no megáfonos. Editamos con calidez y leemos dos veces antes de responder."
+        },
+        {
+          "title": "Escribe con honestidad",
+          "description": "Sin trucos de crecimiento, sin estrategias de contenido. Escribe eso que te gustaría encontrar."
+        },
+        {
+          "title": "Sin ruido",
+          "description": "Un boletín a la semana. Sin pop-ups, sin autoplay, sin nada que parpadee."
+        }
+      ],
+      "numbers": [
+        {
+          "value": "2.400",
+          "label": "personas que escriben"
+        },
+        {
+          "value": "18 mil",
+          "label": "lectores semanales"
+        },
+        {
+          "value": "1",
+          "label": "buena historia cada domingo"
+        }
+      ],
+      "numbersLabel": "gusblog en cifras",
+      "ctaHeading": "Acércate una silla",
+      "startWriting": "Empezar a escribir",
+      "readStories": "Leer historias"
+    },
+    "help": {
+      "kicker": "AYUDA",
+      "title": "Cómo funciona gusblog",
+      "intro": "Una guía breve para moverte por gusblog. Casi todo funciona como esperarías; el resto se explica aquí abajo.",
+      "faqLabel": "Preguntas frecuentes",
+      "topics": [
+        {
+          "question": "¿Cómo leo una historia?",
+          "answer": "Abre cualquier pieza desde el feed de inicio, una página de tema o un autor. Las historias son páginas sencillas pensadas para leer: sin pop-ups, sin autoplay, sin nada que parpadee."
+        },
+        {
+          "question": "¿Cómo guardo algo para más tarde?",
+          "answer": "Toca el marcador en cualquier historia y aterriza en tu biblioteca. Tu biblioteca es privada, y una historia guardada se queda ahí hasta que la quites."
+        },
+        {
+          "question": "¿Cómo escribo y publico?",
+          "answer": "Ve a Escribir para empezar un borrador. Los borradores se guardan solos, así que puedes irte y volver. Cuando una pieza esté lista, publícala y aparecerá en el feed público."
+        },
+        {
+          "question": "¿Cómo sigo a un autor?",
+          "answer": "Usa el botón Seguir en cualquier página de autor o en el byline de una historia. Seguir mantiene cerca a quienes te importan, sin convertir la lectura en un juego de cifras."
+        },
+        {
+          "question": "¿Cómo cambio los ajustes de mi cuenta?",
+          "answer": "Abre Ajustes desde el menú de tu avatar para cambiar tu nombre, tu biografía y tus preferencias, incluido el cambio entre el tema claro y el oscuro."
+        }
+      ]
+    },
+    "privacy": {
+      "kicker": "POLÍTICA DE PRIVACIDAD",
+      "title": "Tus datos, en silencio",
+      "intro": "Mantenemos gusblog tranquilo, y eso incluye cómo tratamos tus datos. Esta página explica qué recopilamos, por qué, y las opciones que tienes.",
+      "updated": "Última actualización: junio de 2026",
+      "label": "Política de privacidad",
+      "sections": [
+        {
+          "heading": "Qué recopilamos",
+          "paragraphs": [
+            "Cuando creas una cuenta guardamos los datos que nos das: tu nombre, tu correo y todo lo que añadas a tu perfil, como una biografía o un avatar. Cuando escribes, guardas o sigues, almacenamos esas acciones para que el producto funcione para ti.",
+            "Recopilamos una pequeña cantidad de información técnica necesaria para que el sitio funcione, como tu sesión, para que sigas con sesión iniciada entre visitas."
+          ]
+        },
+        {
+          "heading": "Cómo la usamos",
+          "paragraphs": [
+            "Usamos tu información para mostrarte tu biblioteca, tus borradores y los autores que sigues, y para mantener tu cuenta segura. No vendemos tus datos, y no construimos perfiles publicitarios con ellos."
+          ]
+        },
+        {
+          "heading": "Qué compartimos",
+          "paragraphs": [
+            "Todo lo que publicas es público por diseño: tus historias y el nombre del byline son visibles para quienes leen. Tus datos privados, como tu correo, tus borradores y tu biblioteca, siguen siendo privados y nunca se comparten con otras personas usuarias.",
+            "Dependemos de un pequeño número de proveedores de servicios para alojar el sitio y guardar los datos. Solo procesan información en nuestro nombre."
+          ]
+        },
+        {
+          "heading": "Tus opciones",
+          "paragraphs": [
+            "Puedes editar o eliminar casi toda tu información desde Ajustes en cualquier momento. Puedes despublicar una historia, vaciar tu biblioteca o actualizar tu perfil cuando quieras. Si quieres que borremos tu cuenta, escríbenos y nos encargamos."
+          ]
+        },
+        {
+          "heading": "Cambios en esta política",
+          "paragraphs": [
+            "Si cambiamos cómo tratamos tus datos, actualizaremos esta página y ajustaremos la fecha de arriba. Seguir usando gusblog tras un cambio significa que aceptas la política actualizada."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "kicker": "TÉRMINOS DEL SERVICIO",
+      "title": "Nuestras reglas tranquilas",
+      "intro": "La versión corta: sé amable, escribe con honestidad y conserva lo que publiques como tuyo. La versión larga está más abajo.",
+      "updated": "Última actualización: junio de 2026",
+      "label": "Términos del servicio",
+      "sections": [
+        {
+          "heading": "Usar gusblog",
+          "paragraphs": [
+            "gusblog es un lugar para leer y escribir. Puedes usarlo para publicar tu propio trabajo y disfrutar del de los demás. Aceptas usarlo de forma lícita y no entorpecer la experiencia de quienes leen y escriben.",
+            "Necesitas una cuenta para escribir, guardar y seguir. Eres responsable de lo que pasa bajo tu cuenta, así que guarda tus datos de acceso para ti."
+          ]
+        },
+        {
+          "heading": "Tu contenido",
+          "paragraphs": [
+            "Conservas la propiedad de todo lo que escribes. Al publicar en gusblog nos concedes el permiso necesario para alojar tu trabajo y mostrarlo a quienes leen en el sitio.",
+            "Eres responsable de lo que publicas. Publica solo trabajo que sea tuyo para compartir y que no infrinja los derechos de nadie."
+          ]
+        },
+        {
+          "heading": "Ser buen vecino",
+          "paragraphs": [
+            "Los comentarios son cartas, no megáfonos. Te pedimos que escribas con calidez y leas dos veces antes de responder. El acoso, el odio y el spam no tienen lugar aquí, y podemos retirar contenido o cuentas que los traigan."
+          ]
+        },
+        {
+          "heading": "Qué ofrecemos",
+          "paragraphs": [
+            "Trabajamos para mantener gusblog disponible y agradable de usar, pero lo ofrecemos tal cual. No podemos prometer que nunca se caiga ni cambie, y no nos hacemos responsables de las pérdidas que se deriven del uso del sitio."
+          ]
+        },
+        {
+          "heading": "Cambios y contacto",
+          "paragraphs": [
+            "Podemos actualizar estos términos a medida que el producto crece; cuando lo hagamos, revisaremos la fecha de arriba. Si un cambio importa a cómo usas gusblog, seguir usándolo significa que lo aceptas. Las preguntas son bienvenidas: escríbenos y responderemos."
+          ]
+        }
+      ]
+    }
+  },
+  "feed": {
+    "title": "gusblog",
+    "description": "Historias para leer despacio de quienes escriben en gusblog."
   }
 }

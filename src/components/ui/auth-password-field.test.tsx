@@ -1,11 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { LockKeyhole } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
+import { renderWithIntl } from '@/test/render-intl'
 import { AuthPasswordField } from './auth-password-field'
 
 function renderField (name?: string) {
-  return render(
+  return renderWithIntl(
     <AuthPasswordField
       id='password'
       label='Password'
@@ -30,7 +31,7 @@ describe('AuthPasswordField', () => {
     const user = userEvent.setup()
     renderField()
     const input = screen.getByLabelText('Password')
-    const toggle = screen.getByRole('button', { name: 'Show password' })
+    const toggle = screen.getByRole('button', { name: 'Mostrar contraseña' })
 
     expect(toggle).toHaveAttribute('type', 'button')
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
@@ -39,12 +40,12 @@ describe('AuthPasswordField', () => {
     expect(input).toHaveAttribute('type', 'text')
     expect(toggle).toHaveAttribute('aria-pressed', 'true')
     // El label es dinámico: con la password visible, la acción es ocultarla.
-    expect(screen.getByRole('button', { name: 'Hide password' })).toBe(toggle)
+    expect(screen.getByRole('button', { name: 'Ocultar contraseña' })).toBe(toggle)
 
     await user.click(toggle)
     expect(input).toHaveAttribute('type', 'password')
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'Show password' })).toBe(toggle)
+    expect(screen.getByRole('button', { name: 'Mostrar contraseña' })).toBe(toggle)
   })
 
   it('name por defecto password, sustituible para el signup', () => {
@@ -61,7 +62,7 @@ describe('AuthPasswordField', () => {
     expect(first.container.querySelector('svg.lucide-lock')).not.toBeNull()
     first.unmount()
 
-    const { container } = render(
+    const { container } = renderWithIntl(
       <AuthPasswordField
         id='repeat'
         label='Repeat new password'

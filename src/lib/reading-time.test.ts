@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readingTimeLabel, readingTimeMinutes, wordCount } from './reading-time'
+import { readingTimeMinutes, wordCount } from './reading-time'
 
 function words (count: number): string {
   return Array.from({ length: count }, (_, i) => `palabra${i}`).join(' ')
@@ -39,9 +39,5 @@ describe('readingTimeMinutes', () => {
   })
 })
 
-describe('readingTimeLabel', () => {
-  it('formatea la etiqueta como en el diseño: "<n> min read"', () => {
-    expect(readingTimeLabel(words(440))).toBe('2 min read')
-    expect(readingTimeLabel('breve')).toBe('1 min read')
-  })
-})
+// La etiqueta de lectura ("6 min read") ya no es una util: es un mensaje ICU
+// plural (cards.readingTime) que se prueba vía createTranslator en story-meta.test.ts.

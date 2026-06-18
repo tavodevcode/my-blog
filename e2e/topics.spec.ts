@@ -16,10 +16,10 @@ test('el nav Topics lleva a /topics (no 404) y cada card navega al topic', async
   }
 
   await expect(page).toHaveURL('/es/topics')
-  await expect(page.getByRole('heading', { level: 1, name: 'Topics' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Temas' })).toBeVisible()
 
   // Grid con una card por topic del seed (≥8).
-  const grid = page.getByRole('region', { name: 'All topics' })
+  const grid = page.getByRole('region', { name: 'Todos los temas' })
   expect(await grid.locator('article').count()).toBeGreaterThanOrEqual(8)
 
   // Essays no se borra en otros E2E: card → topic page.

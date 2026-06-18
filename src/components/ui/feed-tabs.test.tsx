@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { renderWithIntl } from '@/test/render-intl'
 import { FeedTabs } from './feed-tabs'
 
 // Mockeamos TransitionLink con un drop-in que reenvía las props relevantes a un
@@ -19,49 +20,49 @@ vi.mock('./transition-link', () => ({
 
 describe('FeedTabs', () => {
   it('renderiza Latest/Popular/Following como enlaces con su ?feed=', () => {
-    render(<FeedTabs active='latest' />)
-    const nav = screen.getByRole('navigation', { name: 'Feed tabs' })
-    expect(within(nav).getByRole('link', { name: 'Latest' })).toHaveAttribute('href', '/')
-    expect(within(nav).getByRole('link', { name: 'Popular' })).toHaveAttribute('href', '/?feed=popular')
-    expect(within(nav).getByRole('link', { name: 'Following' })).toHaveAttribute('href', '/?feed=following')
+    renderWithIntl(<FeedTabs active='latest' />)
+    const nav = screen.getByRole('navigation', { name: 'Pestañas del feed' })
+    expect(within(nav).getByRole('link', { name: 'Recientes' })).toHaveAttribute('href', '/')
+    expect(within(nav).getByRole('link', { name: 'Populares' })).toHaveAttribute('href', '/?feed=popular')
+    expect(within(nav).getByRole('link', { name: 'Siguiendo' })).toHaveAttribute('href', '/?feed=following')
   })
 
   it('NO renderiza la pestaña Audio (no hay modelo de audio)', () => {
-    render(<FeedTabs active='latest' />)
+    renderWithIntl(<FeedTabs active='latest' />)
     expect(screen.queryByRole('link', { name: 'Audio' })).toBeNull()
     expect(screen.queryByText('Audio')).toBeNull()
   })
 
   it('marca el tab activo con aria-current=page y font-semibold según el param', () => {
-    render(<FeedTabs active='popular' />)
-    const nav = screen.getByRole('navigation', { name: 'Feed tabs' })
-    const popular = within(nav).getByRole('link', { name: 'Popular' })
+    renderWithIntl(<FeedTabs active='popular' />)
+    const nav = screen.getByRole('navigation', { name: 'Pestañas del feed' })
+    const popular = within(nav).getByRole('link', { name: 'Populares' })
     expect(popular).toHaveAttribute('aria-current', 'page')
-    expect(within(popular).getByText('Popular')).toHaveClass('font-semibold')
+    expect(within(popular).getByText('Populares')).toHaveClass('font-semibold')
     // Los demás no están activos.
-    const latest = within(nav).getByRole('link', { name: 'Latest' })
+    const latest = within(nav).getByRole('link', { name: 'Recientes' })
     expect(latest).not.toHaveAttribute('aria-current')
-    expect(within(latest).getByText('Latest')).not.toHaveClass('font-semibold')
+    expect(within(latest).getByText('Recientes')).not.toHaveClass('font-semibold')
   })
 
   it('cada valor del param marca su propio tab activo', () => {
-    const { rerender } = render(<FeedTabs active='following' />)
+    const { rerender } = renderWithIntl(<FeedTabs active='following' />)
     expect(
-      within(screen.getByRole('link', { name: 'Following' })).getByText('Following')
+      within(screen.getByRole('link', { name: 'Siguiendo' })).getByText('Siguiendo')
     ).toHaveClass('font-semibold')
 
     rerender(<FeedTabs active='latest' />)
     expect(
-      within(screen.getByRole('link', { name: 'Latest' })).getByText('Latest')
+      within(screen.getByRole('link', { name: 'Recientes' })).getByText('Recientes')
     ).toHaveClass('font-semibold')
   })
 
   // f51: el cambio de pestaña navega a la misma ruta (solo cambia ?feed=). Cada
   // tab debe pasar scroll={false} para que Next NO resetee el scroll al tope.
   it('cada tab pasa scroll={false} para no saltar al inicio al cambiar (f51)', () => {
-    render(<FeedTabs active='latest' />)
-    const nav = screen.getByRole('navigation', { name: 'Feed tabs' })
-    for (const name of ['Latest', 'Popular', 'Following']) {
+    renderWithIntl(<FeedTabs active='latest' />)
+    const nav = screen.getByRole('navigation', { name: 'Pestañas del feed' })
+    for (const name of ['Recientes', 'Populares', 'Siguiendo']) {
       expect(within(nav).getByRole('link', { name })).toHaveAttribute('data-scroll', 'false')
     }
   })

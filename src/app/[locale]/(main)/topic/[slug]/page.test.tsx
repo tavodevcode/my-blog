@@ -41,12 +41,12 @@ describe('Topic Page (/topic/[slug]) — 404 honesto + streaming', () => {
   it('un slug inexistente responde notFound() en el body (sin Suspense por medio)', async () => {
     vi.mocked(getTopicBySlug).mockResolvedValue(null)
     await expect(
-      TopicPage({ params: Promise.resolve({ slug: 'no-existe' }) })
+      TopicPage({ params: Promise.resolve({ slug: 'no-existe', locale: 'es' }) })
     ).rejects.toThrow('NEXT_NOT_FOUND')
   })
 
   it('con topic existente streamea el contenido en Suspense con el skeleton del topic', async () => {
-    const tree = await TopicPage({ params: Promise.resolve({ slug: 'poetry' }) })
+    const tree = await TopicPage({ params: Promise.resolve({ slug: 'poetry', locale: 'es' }) })
     expect(tree.type).toBe(Suspense)
     expect(tree.props.fallback.type).toBe(TopicSkeleton)
     expect(tree.props.children.type).toBe(TopicContent)
@@ -54,16 +54,39 @@ describe('Topic Page (/topic/[slug]) — 404 honesto + streaming', () => {
   })
 
   it('generateMetadata usa el nombre y la descripción del topic (query ligera)', async () => {
-    const meta = await generateMetadata({ params: Promise.resolve({ slug: 'poetry' }) })
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: 'poetry', locale: 'es' }) })
 
     expect(meta.title).toEqual({ absolute: 'Poetry — gusblog' })
     expect(meta.description).toBe('Versos, ritmo y la palabra exacta.')
     expect(meta.openGraph?.title).toBe('Poetry')
-    expect(meta.alternates?.canonical).toContain('/topic/poetry')
 
     vi.mocked(getTopicBySlug).mockResolvedValue(null)
     await expect(
-      generateMetadata({ params: Promise.resolve({ slug: 'no-existe' }) })
+      generateMetadata({ params: Promise.resolve({ slug: 'no-existe', locale: 'es' }) })
     ).resolves.toEqual({ title: { absolute: 'gusblog' } })
+  })
+
+  // Regresión del review f57: el canonical debe llevar prefijo de locale
+  // (/es/topic/...) y emitir hreflang es/en — el test anterior solo afirmaba
+  // que el canonical "contenía" /topic/poetry (matcheaba con y sin prefijo) y
+  // enmascaró el bug (0 hreflang en vivo).
+  it('canonical localizado (/es) + hreflang es/en en el locale por defecto', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: 'poetry', locale: 'es' }) })
+
+    expect(meta.alternates?.canonical).toBe('/es/topic/poetry')
+    expect(meta.alternates?.languages).toEqual({
+      es: '/es/topic/poetry',
+      en: '/en/topic/poetry',
+    })
+  })
+
+  it('canonical localizado (/en) + hreflang es/en cuando el locale es en', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: 'poetry', locale: 'en' }) })
+
+    expect(meta.alternates?.canonical).toBe('/en/topic/poetry')
+    expect(meta.alternates?.languages).toEqual({
+      es: '/es/topic/poetry',
+      en: '/en/topic/poetry',
+    })
   })
 })

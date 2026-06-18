@@ -1,6 +1,7 @@
 'use client'
 
 import { Moon, Sun } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import { normalizeTheme, serializeThemeCookie, THEME_COOKIE, type Theme } from '@/lib/theme/theme'
 
@@ -21,6 +22,7 @@ function readThemeFromCookie (): Theme | null {
 }
 
 export function ThemeToggle () {
+  const t = useTranslations('a11y')
   // SSR-safe: el primer render coincide con el server (no toca document). El
   // estado real se resuelve tras montar leyendo el sistema externo (cookie →
   // matchMedia) y sincronizándolo con React. Es el caso legítimo de
@@ -57,7 +59,7 @@ export function ThemeToggle () {
       type='button'
       role='switch'
       aria-checked={isDark}
-      aria-label='Toggle dark mode'
+      aria-label={t('toggleTheme')}
       onClick={toggle}
       className='relative flex h-[30px] w-[62px] shrink-0 items-center rounded-full border border-border-subtle bg-surface-secondary p-[3px]'
     >

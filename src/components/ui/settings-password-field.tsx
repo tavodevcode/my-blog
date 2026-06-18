@@ -1,6 +1,7 @@
 'use client'
 
 import { Eye, EyeOff } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { SettingsTextField } from '@/components/ui/settings-text-field'
 
@@ -24,6 +25,7 @@ export function SettingsPasswordField ({
   autoComplete,
   error,
 }: SettingsPasswordFieldProps) {
+  const t = useTranslations('forms.settings')
   const [visible, setVisible] = useState(false)
   const ToggleIcon = visible ? EyeOff : Eye
 
@@ -38,7 +40,7 @@ export function SettingsPasswordField ({
       trailing={
         <button
           type='button'
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? t('hidePassword') : t('showPassword')}
           aria-pressed={visible}
           onClick={() => setVisible((value) => !value)}
           className='relative shrink-0 text-text-muted'

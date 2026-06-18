@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getFeaturedPosts } from '@/lib/queries/get-featured-posts'
 import { getFeedPosts } from '@/lib/queries/get-feed-posts'
 import { getFollowingFeedPosts } from '@/lib/queries/get-following-feed-posts'
 import { getPopularPosts } from '@/lib/queries/get-popular-posts'
 import { createClient } from '@/lib/supabase/server'
+import { renderWithIntl } from '@/test/render-intl'
 import type { FeaturedPost } from '@/lib/queries/get-featured-posts'
 import type { FeedPost } from '@/lib/queries/get-feed-posts'
 import HomePage from './page'
@@ -86,7 +87,7 @@ async function renderHome ({ feedCount = 7, feed, userId = null }: RenderHomeOpt
     Array.from({ length: feedCount }, (_, i) => makeFeedPost(i + 1))
   )
   vi.mocked(getFeaturedPosts).mockResolvedValue([FEATURED])
-  render(await HomePage({ searchParams: Promise.resolve(feed === undefined ? {} : { feed }) }))
+  renderWithIntl(await HomePage({ searchParams: Promise.resolve(feed === undefined ? {} : { feed }) }))
 }
 
 describe('Home (/)', () => {
@@ -97,24 +98,24 @@ describe('Home (/)', () => {
   it('renderiza el hero del diseño: kicker, título, sub y CTAs', async () => {
     await renderHome()
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Stories worth slowing down for' })
+      screen.getByRole('heading', { level: 1, name: 'Historias que merecen ir despacio' })
     ).toBeInTheDocument()
-    expect(screen.getByText('New stories every morning')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Start reading' })).toHaveAttribute('href', '#latest')
-    expect(screen.getByRole('link', { name: 'Become a writer' })).toHaveAttribute('href', '/signup')
-    expect(screen.getByText('2,400 writers · 18k weekly readers')).toBeInTheDocument()
+    expect(screen.getByText('Historias nuevas cada mañana')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Empezar a leer' })).toHaveAttribute('href', '#latest')
+    expect(screen.getByRole('link', { name: 'Hazte autor' })).toHaveAttribute('href', '/signup')
+    expect(screen.getByText('2.400 autores · 18 mil lectores semanales')).toBeInTheDocument()
   })
 
   it('renderiza el featured con TagPill destacada y link al post', async () => {
     await renderHome()
-    const featured = screen.getByRole('region', { name: 'Featured story' })
-    expect(within(featured).getByText('Featured')).toHaveClass('bg-accent-primary')
+    const featured = screen.getByRole('region', { name: 'Historia destacada' })
+    expect(within(featured).getByText('Destacada')).toHaveClass('bg-accent-primary')
     expect(
       within(featured).getByRole('heading', {
         name: 'What the lighthouse keeper taught me about attention',
       })
     ).toBeInTheDocument()
-    expect(within(featured).getByRole('link', { name: 'Read the story' })).toHaveAttribute(
+    expect(within(featured).getByRole('link', { name: 'Leer la historia' })).toHaveAttribute(
       'href',
       '/post/lighthouse-keeper'
     )
@@ -123,24 +124,24 @@ describe('Home (/)', () => {
       'href',
       '/topic/essays'
     )
-    expect(within(featured).queryByRole('link', { name: 'Featured' })).toBeNull()
+    expect(within(featured).queryByRole('link', { name: 'Destacada' })).toBeNull()
   })
 
   it('el feed muestra los posts de getFeedPosts (6 iniciales + Show more honesto)', async () => {
     await renderHome({ feedCount: 7 })
-    const feed = screen.getByRole('region', { name: 'Stories' })
+    const feed = screen.getByRole('region', { name: 'Historias' })
     expect(within(feed).getAllByRole('article')).toHaveLength(6)
     expect(within(feed).getByRole('heading', { name: 'Historia 1' })).toBeInTheDocument()
-    expect(within(feed).getByRole('button', { name: 'Show more stories' })).toBeInTheDocument()
+    expect(within(feed).getByRole('button', { name: 'Ver más historias' })).toBeInTheDocument()
     expect(vi.mocked(getFeedPosts)).toHaveBeenCalledTimes(1)
   })
 
   it('renderiza la newsletter visual con input labeled y submit deshabilitado', async () => {
     await renderHome()
-    const newsletter = screen.getByRole('region', { name: 'Newsletter' })
-    expect(within(newsletter).getByText('One good story, every Sunday')).toBeInTheDocument()
-    expect(within(newsletter).getByLabelText('Email address')).toHaveAttribute('type', 'email')
-    expect(within(newsletter).getByRole('button', { name: 'Subscribe' })).toBeDisabled()
+    const newsletter = screen.getByRole('region', { name: 'Boletín' })
+    expect(within(newsletter).getByText('Una buena historia, cada domingo')).toBeInTheDocument()
+    expect(within(newsletter).getByLabelText('Correo electrónico')).toHaveAttribute('type', 'email')
+    expect(within(newsletter).getByRole('button', { name: 'Suscribirme' })).toBeDisabled()
   })
 
   it('excluye del feed el post destacado para no duplicar la story ni el view-transition-name (f25)', async () => {
@@ -154,8 +155,8 @@ describe('Home (/)', () => {
       makeFeedPost(2),
     ])
     vi.mocked(getFeaturedPosts).mockResolvedValue([FEATURED])
-    render(await HomePage({ searchParams: Promise.resolve({}) }))
-    const feed = screen.getByRole('region', { name: 'Stories' })
+    renderWithIntl(await HomePage({ searchParams: Promise.resolve({}) }))
+    const feed = screen.getByRole('region', { name: 'Historias' })
     // El featured sigue en su sección; en el feed no aparece la card repetida.
     expect(within(feed).queryByRole('heading', { name: 'Repetido' })).toBeNull()
     expect(within(feed).getByRole('heading', { name: 'Historia 1' })).toBeInTheDocument()
@@ -165,22 +166,22 @@ describe('Home (/)', () => {
     mockSupabase()
     vi.mocked(getFeedPosts).mockResolvedValue([makeFeedPost(1)])
     vi.mocked(getFeaturedPosts).mockResolvedValue([])
-    render(await HomePage({ searchParams: Promise.resolve({}) }))
-    expect(screen.queryByRole('region', { name: 'Featured story' })).toBeNull()
-    expect(screen.getByRole('region', { name: 'Stories' })).toBeInTheDocument()
+    renderWithIntl(await HomePage({ searchParams: Promise.resolve({}) }))
+    expect(screen.queryByRole('region', { name: 'Historia destacada' })).toBeNull()
+    expect(screen.getByRole('region', { name: 'Historias' })).toBeInTheDocument()
   })
 
   describe('tabs del feed (?feed=, f49)', () => {
     it('las tabs son enlaces con el ?feed= correcto y Latest activo por defecto', async () => {
       await renderHome()
-      const tabs = screen.getByRole('navigation', { name: 'Feed tabs' })
-      const latest = within(tabs).getByRole('link', { name: 'Latest' })
+      const tabs = screen.getByRole('navigation', { name: 'Pestañas del feed' })
+      const latest = within(tabs).getByRole('link', { name: 'Recientes' })
       expect(latest).toHaveAttribute('href', '/')
       expect(latest).toHaveAttribute('aria-current', 'page')
-      expect(within(tabs).getByRole('link', { name: 'Popular' })).toHaveAttribute('href', '/?feed=popular')
-      expect(within(tabs).getByRole('link', { name: 'Following' })).toHaveAttribute('href', '/?feed=following')
+      expect(within(tabs).getByRole('link', { name: 'Populares' })).toHaveAttribute('href', '/?feed=popular')
+      expect(within(tabs).getByRole('link', { name: 'Siguiendo' })).toHaveAttribute('href', '/?feed=following')
       // El tab activo lleva el subrayado accent (font-semibold como el "Latest" de la f6).
-      expect(within(tabs).getByText('Latest')).toHaveClass('font-semibold')
+      expect(within(tabs).getByText('Recientes')).toHaveClass('font-semibold')
     })
 
     it('la pestaña Audio ya NO se renderiza (no hay modelo de audio)', async () => {
@@ -193,12 +194,12 @@ describe('Home (/)', () => {
       mockSupabase()
       vi.mocked(getPopularPosts).mockResolvedValue([makeFeedPost(1), makeFeedPost(2)])
       vi.mocked(getFeaturedPosts).mockResolvedValue([])
-      render(await HomePage({ searchParams: Promise.resolve({ feed: 'popular' }) }))
+      renderWithIntl(await HomePage({ searchParams: Promise.resolve({ feed: 'popular' }) }))
       expect(vi.mocked(getPopularPosts)).toHaveBeenCalledTimes(1)
       expect(vi.mocked(getFeedPosts)).not.toHaveBeenCalled()
-      const tabs = screen.getByRole('navigation', { name: 'Feed tabs' })
-      expect(within(tabs).getByRole('link', { name: 'Popular' })).toHaveAttribute('aria-current', 'page')
-      expect(within(tabs).getByText('Popular')).toHaveClass('font-semibold')
+      const tabs = screen.getByRole('navigation', { name: 'Pestañas del feed' })
+      expect(within(tabs).getByRole('link', { name: 'Populares' })).toHaveAttribute('aria-current', 'page')
+      expect(within(tabs).getByText('Populares')).toHaveClass('font-semibold')
       expect(screen.getByRole('heading', { name: 'Historia 1' })).toBeInTheDocument()
     })
 
@@ -206,31 +207,31 @@ describe('Home (/)', () => {
       mockSupabase('viewer-id')
       vi.mocked(getFollowingFeedPosts).mockResolvedValue([makeFeedPost(1)])
       vi.mocked(getFeaturedPosts).mockResolvedValue([])
-      render(await HomePage({ searchParams: Promise.resolve({ feed: 'following' }) }))
+      renderWithIntl(await HomePage({ searchParams: Promise.resolve({ feed: 'following' }) }))
       expect(vi.mocked(getFollowingFeedPosts)).toHaveBeenCalledWith(expect.anything(), 'viewer-id')
-      const tabs = screen.getByRole('navigation', { name: 'Feed tabs' })
-      expect(within(tabs).getByRole('link', { name: 'Following' })).toHaveAttribute('aria-current', 'page')
+      const tabs = screen.getByRole('navigation', { name: 'Pestañas del feed' })
+      expect(within(tabs).getByRole('link', { name: 'Siguiendo' })).toHaveAttribute('aria-current', 'page')
       expect(screen.getByRole('heading', { name: 'Historia 1' })).toBeInTheDocument()
     })
 
     it('?feed=following anónimo muestra el prompt de sign-in (sin tocar la query)', async () => {
       mockSupabase(null)
       vi.mocked(getFeaturedPosts).mockResolvedValue([])
-      render(await HomePage({ searchParams: Promise.resolve({ feed: 'following' }) }))
+      renderWithIntl(await HomePage({ searchParams: Promise.resolve({ feed: 'following' }) }))
       expect(vi.mocked(getFollowingFeedPosts)).not.toHaveBeenCalled()
       expect(
-        screen.getByRole('heading', { name: 'Stories from authors you follow' })
+        screen.getByRole('heading', { name: 'Historias de autores que sigues' })
       ).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/signin')
+      expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/signin')
     })
 
     it('?feed=following logueado sin seguidos muestra el empty state "Find writers"', async () => {
       mockSupabase('viewer-id')
       vi.mocked(getFollowingFeedPosts).mockResolvedValue([])
       vi.mocked(getFeaturedPosts).mockResolvedValue([])
-      render(await HomePage({ searchParams: Promise.resolve({ feed: 'following' }) }))
-      expect(screen.getByRole('heading', { name: 'Nobody here yet' })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'Find writers' })).toHaveAttribute('href', '/authors')
+      renderWithIntl(await HomePage({ searchParams: Promise.resolve({ feed: 'following' }) }))
+      expect(screen.getByRole('heading', { name: 'Aquí todavía no hay nadie' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: 'Buscar autores' })).toHaveAttribute('href', '/authors')
     })
   })
 })

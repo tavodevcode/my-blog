@@ -24,7 +24,7 @@ test.describe('dark mode (prefers-color-scheme: dark)', () => {
 
     // El hero sigue presente (no hay regresión estructural en dark).
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Stories worth slowing down for' })
+      page.getByRole('heading', { level: 1, name: 'Historias que merecen ir despacio' })
     ).toBeVisible()
     await expect.poll(() => page.getByRole('article').count()).toBeGreaterThanOrEqual(3)
 
@@ -54,7 +54,7 @@ test('light mode (default): el fondo permanece claro (la paleta light queda inta
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/es')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Stories worth slowing down for' })
+    page.getByRole('heading', { level: 1, name: 'Historias que merecen ir despacio' })
   ).toBeVisible()
 
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
@@ -80,7 +80,7 @@ test.describe('theme toggle (feature 30: data-theme + cookie)', () => {
     await page.emulateMedia({ colorScheme: 'light' })
     await page.goto('/es')
 
-    const toggle = page.getByRole('switch', { name: 'Toggle dark mode' }).first()
+    const toggle = page.getByRole('switch', { name: 'Cambiar el modo oscuro' }).first()
     await toggle.click()
 
     // Forzado por atributo + cookie.

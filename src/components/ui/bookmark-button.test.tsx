@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { toggleBookmark } from '@/lib/actions/engagement'
+import { renderWithIntl } from '@/test/render-intl'
 import { BookmarkButton } from './bookmark-button'
 
 // La action se mockea: la persistencia real y la RLS las cubren los tests
@@ -19,8 +20,8 @@ describe('BookmarkButton', () => {
   })
 
   it('sin guardar: aria-pressed=false, text-secondary, icono 20px sin fill (byline)', () => {
-    const { container } = render(<BookmarkButton postId='post-1' bookmarked={false} />)
-    const button = screen.getByRole('button', { name: 'Bookmark this story' })
+    const { container } = renderWithIntl(<BookmarkButton postId='post-1' bookmarked={false} />)
+    const button = screen.getByRole('button', { name: 'Guardar esta historia' })
     expect(button).toHaveAttribute('aria-pressed', 'false')
     expect(button).toHaveClass('text-text-secondary')
     const icon = container.querySelector('svg')
@@ -29,15 +30,15 @@ describe('BookmarkButton', () => {
   })
 
   it('guardado: aria-pressed=true, accent-primary y fill del icono', () => {
-    const { container } = render(<BookmarkButton postId='post-1' bookmarked />)
-    const button = screen.getByRole('button', { name: 'Bookmark this story' })
+    const { container } = renderWithIntl(<BookmarkButton postId='post-1' bookmarked />)
+    const button = screen.getByRole('button', { name: 'Guardar esta historia' })
     expect(button).toHaveAttribute('aria-pressed', 'true')
     expect(button).toHaveClass('text-accent-primary')
     expect(container.querySelector('svg')).toHaveClass('fill-current')
   })
 
   it('size=card usa el icono discreto de 18px y acepta label contextual', () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <BookmarkButton postId='post-1' bookmarked={false} size='card' label='Bookmark Esquinas' />
     )
     expect(screen.getByRole('button', { name: 'Bookmark Esquinas' })).toBeInTheDocument()
@@ -47,12 +48,12 @@ describe('BookmarkButton', () => {
   it('el toggle llama a toggleBookmark y refleja el estado persistido', async () => {
     toggleBookmarkMock.mockResolvedValue({ ok: true, bookmarked: true })
     const user = userEvent.setup()
-    render(<BookmarkButton postId='post-1' bookmarked={false} />)
+    renderWithIntl(<BookmarkButton postId='post-1' bookmarked={false} />)
 
     await user.click(screen.getByRole('button'))
 
     expect(toggleBookmarkMock).toHaveBeenCalledWith('post-1')
-    expect(await screen.findByRole('button', { name: 'Bookmark this story' }))
+    expect(await screen.findByRole('button', { name: 'Guardar esta historia' }))
       .toHaveAttribute('aria-pressed', 'true')
 
     toggleBookmarkMock.mockResolvedValue({ ok: true, bookmarked: false })
@@ -63,7 +64,7 @@ describe('BookmarkButton', () => {
   it('si la action falla muestra el error como alert y mantiene el estado', async () => {
     toggleBookmarkMock.mockResolvedValue({ ok: false, error: 'We couldn\'t update your bookmark right now. Try again in a moment.' })
     const user = userEvent.setup()
-    render(<BookmarkButton postId='post-1' bookmarked={false} />)
+    renderWithIntl(<BookmarkButton postId='post-1' bookmarked={false} />)
 
     await user.click(screen.getByRole('button'))
 

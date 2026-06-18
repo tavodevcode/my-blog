@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useState } from 'react'
 import { Avatar } from '@/components/ui/avatar'
@@ -27,6 +28,7 @@ function portraitLabel (src: string): string {
 }
 
 export function AvatarPicker ({ options, value, onChange, name }: AvatarPickerProps) {
+  const t = useTranslations('avatarPicker')
   const [open, setOpen] = useState(false)
   // A-004/AA-005: foco inicial + trap de Tab + Escape + retorno de foco.
   const dialogRef = useDialogFocusTrap<HTMLDivElement>({ open, onClose: () => setOpen(false) })
@@ -52,10 +54,10 @@ export function AvatarPicker ({ options, value, onChange, name }: AvatarPickerPr
           onClick={() => setOpen((current) => !current)}
           className='h-[42px] w-[145px] px-0'
         >
-          Change photo
+          {t('changePhoto')}
         </Button>
         <p className='font-caption text-xs text-text-muted'>
-          Pick an illustrated portrait from the gusblog gallery.
+          {t('hint')}
         </p>
       </div>
 
@@ -64,18 +66,18 @@ export function AvatarPicker ({ options, value, onChange, name }: AvatarPickerPr
           ref={dialogRef}
           role='dialog'
           aria-modal='true'
-          aria-label='Choose a profile photo'
+          aria-label={t('dialogLabel')}
           className='absolute left-0 top-[calc(100%+8px)] z-10 flex max-h-80 w-[560px] flex-col gap-3 overflow-y-auto rounded-xl border border-border-subtle bg-surface-card p-4 shadow-featured'
         >
           <p className='font-caption text-xs font-medium tracking-[0.5px] text-text-muted'>
-            ILLUSTRATIONS FROM THE GUSBLOG LIBRARY
+            {t('galleryHeading')}
           </p>
           <div className='grid grid-cols-6 gap-3'>
             {options.map((src) => (
               <button
                 key={src}
                 type='button'
-                aria-label={`Use portrait ${portraitLabel(src)}`}
+                aria-label={t('usePortrait', { name: portraitLabel(src) })}
                 aria-pressed={src === value}
                 onClick={() => {
                   onChange(src)

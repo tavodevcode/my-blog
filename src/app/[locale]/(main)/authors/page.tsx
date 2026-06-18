@@ -1,8 +1,10 @@
+import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
 import { AuthorDirectoryCard } from '@/components/ui/author-directory-card'
 import { Button } from '@/components/ui/button'
 import { getAuthorsDirectory } from '@/lib/queries/get-authors-directory'
 import { getFollowingAuthorIds } from '@/lib/queries/get-following'
+import { localizedAlternates } from '@/lib/seo/alternates'
 import { createClient } from '@/lib/supabase/server'
 
 // Authors Directory fiel al frame J27HlC: Authors Header (kicker THE PEOPLE,
@@ -14,21 +16,21 @@ import { createClient } from '@/lib/supabase/server'
 // copy del CTA estático de marketing (precedente trust line f6); orden
 // stories desc con desempate alfabético (lo resuelve la query).
 
-const PAGE_DESCRIPTION =
-  'The writers behind the stories — people who notice things slowly and write them down carefully.'
-
-export function generateMetadata (): Metadata {
+export async function generateMetadata (
+  { params }: { params: Promise<{ locale: string }> }
+): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'metadata.authors' })
   return {
-    title: 'Authors — gusblog',
-    description: PAGE_DESCRIPTION,
+    title: t('title'),
+    description: t('description'),
+    alternates: localizedAlternates(locale, '/authors'),
   }
 }
 
-function countLabel (count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`
-}
-
 export default async function AuthorsPage () {
+  const t = await getTranslations('authorsDirectory')
+  const tCards = await getTranslations('cards')
   const supabase = await createClient()
   // Viewer (para el estado y el "perfil propio" del botón Follow, f52).
   const { data: { user } } = await supabase.auth.getUser()
@@ -54,25 +56,25 @@ export default async function AuthorsPage () {
     <main id='main' tabIndex={-1}>
       <header className='flex flex-col items-center gap-3.5 px-[120px] pb-10 pt-[52px] max-md:gap-2.5 max-md:px-4 max-md:pb-5 max-md:pt-7'>
         <span className='font-caption text-xs font-medium tracking-[1.5px] text-text-muted max-md:text-[11px]'>
-          THE PEOPLE
+          {t('kicker')}
         </span>
 
         <h1 className='font-heading text-[54px] font-bold leading-[1.15] text-text-primary max-md:text-[38px]'>
-          Authors
+          {t('title')}
         </h1>
 
         <p className='w-[520px] text-center font-body text-base leading-[1.6] text-text-secondary max-md:w-[320px] max-md:max-w-full max-md:text-sm max-md:leading-[1.55]'>
-          {PAGE_DESCRIPTION}
+          {t('description')}
         </p>
 
         <p className='flex items-center gap-2.5 font-caption text-[13px] font-medium text-text-primary max-md:hidden'>
-          {countLabel(writers, 'writer', 'writers')}
+          {tCards('writers', { count: writers })}
           <span aria-hidden='true' className='h-[3px] w-[3px] rounded-full bg-text-muted' />
-          {countLabel(stories, 'story', 'stories')}
+          {tCards('stories', { count: stories })}
         </p>
       </header>
 
-      <section aria-label='All authors' className='px-[120px] pb-16 pt-6 max-md:px-4 max-md:pb-7 max-md:pt-3'>
+      <section aria-label={t('allAuthors')} className='px-[120px] pb-16 pt-6 max-md:px-4 max-md:pb-7 max-md:pt-3'>
         <div className='grid grid-cols-3 gap-10 max-md:grid-cols-1 max-md:gap-5'>
           {authors.map((author) => (
             <AuthorDirectoryCard
@@ -85,17 +87,17 @@ export default async function AuthorsPage () {
         </div>
       </section>
 
-      <section aria-label='Become a writer' className='px-[120px] pb-[72px] max-md:px-4 max-md:pb-7'>
+      <section aria-label={t('becomeWriterSection')} className='px-[120px] pb-[72px] max-md:px-4 max-md:pb-7'>
         <div className='flex flex-col items-center gap-3.5 rounded-xl border-[1.5px] border-crayon bg-accent-secondary bg-[url(/images/paper-grain.png)] bg-blend-multiply px-16 py-11 text-center shadow-crayon max-md:gap-2.5 max-md:px-5 max-md:py-6'>
           <h2 className='font-heading text-[30px] font-bold leading-[1.2] text-text-primary max-md:text-[22px]'>
-            Writing looks good on you
+            {t('ctaTitle')}
           </h2>
           <p className='font-body text-[15px] leading-[1.6] text-text-secondary max-md:hidden'>
-            Join 38 writers telling slow stories to 18,000 readers.
+            {t('ctaDescription')}
           </p>
           <div className='pt-2 max-md:pt-0.5'>
             <Button href='/signup' className='h-[42px] w-[166px]'>
-              Become a writer
+              {t('becomeWriter')}
             </Button>
           </div>
         </div>

@@ -52,39 +52,39 @@ test('signin → /write → draft → topic → cover → publish → visible en
 
   // ── Signin con un usuario del seed ──
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   // ── /write: editor con badge Draft y settings ──
   await page.goto('/es/write')
-  await expect(page.getByText('Draft', { exact: true })).toBeVisible()
-  await page.getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('textbox', { name: 'Story' }).fill(body)
+  await expect(page.getByText('Borrador', { exact: true })).toBeVisible()
+  await page.getByRole('textbox', { name: 'Título' }).fill(title)
+  await page.getByRole('textbox', { name: 'Historia' }).fill(body)
 
   // Stats reales del sidebar (el cuerpo tiene 30 palabras).
-  await expect(page.getByText(/\d+ words/)).toBeVisible()
+  await expect(page.getByText(/\d+ palabras/)).toBeVisible()
 
   // ── Draft: el badge refleja el guardado real ──
-  await page.getByRole('button', { name: 'Save draft' }).click()
-  await expect(page.getByText(/Draft saved/)).toBeVisible()
+  await page.getByRole('button', { name: 'Guardar borrador' }).click()
+  await expect(page.getByText(/Borrador guardado/)).toBeVisible()
 
   // ── Topic real del seed (≥1 exigido para publicar). 'Craft' a propósito:
   // ningún int test asume su lista exacta de posts (poetry sí, ver
   // get-topic-with-posts.int.test.ts), así que la suite sigue verde sin reset.
-  await page.getByRole('button', { name: 'Add tag' }).click()
+  await page.getByRole('button', { name: 'Añadir etiqueta' }).click()
   await page.getByRole('menuitem', { name: 'Craft' }).click()
-  await expect(page.getByRole('button', { name: 'Remove tag Craft' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Quitar la etiqueta Craft' })).toBeVisible()
 
   // ── Cover desde las ilustraciones de public/images (galería, f42: ahora tras
   // "Choose from library"; la dropzone principal sube un archivo propio) ──
-  await page.getByRole('button', { name: 'Choose from library' }).click()
-  await page.getByRole('button', { name: /^Use cover generated-/ }).first().click()
-  await expect(page.getByRole('img', { name: 'Cover image' })).toBeVisible()
+  await page.getByRole('button', { name: 'Elegir de la biblioteca' }).click()
+  await page.getByRole('button', { name: /^Usar la portada generated-/ }).first().click()
+  await expect(page.getByRole('img', { name: 'Imagen de portada' })).toBeVisible()
 
   // ── Publish → /post/[slug] con slug derivado del título ──
-  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-night-bus-bakery-${runId}$`))
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
@@ -116,18 +116,18 @@ test('modo Preview (f44): escribir con formato → Preview coincide → publicar
   ].join('\n')
 
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/write')
-  await page.getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('textbox', { name: 'Story' }).fill(body)
+  await page.getByRole('textbox', { name: 'Título' }).fill(title)
+  await page.getByRole('textbox', { name: 'Historia' }).fill(body)
 
   // ── Preview: el cuerpo se ve renderizado, no como markdown crudo ──
-  await page.getByRole('tab', { name: 'Preview' }).click()
-  const preview = page.getByLabel('Story preview')
+  await page.getByRole('tab', { name: 'Vista previa' }).click()
+  const preview = page.getByLabel('Vista previa de la historia')
   await expect(preview.getByRole('heading', { level: 1, name: title })).toBeVisible()
   // La negrita es un <strong> real (no quedan los asteriscos en el texto).
   await expect(preview.locator('strong', { hasText: 'four hours' })).toBeVisible()
@@ -136,11 +136,11 @@ test('modo Preview (f44): escribir con formato → Preview coincide → publicar
   await expect(preview.getByText('**four hours**')).toHaveCount(0)
 
   // ── Topic (≥1 para publicar; sidebar sigue visible en preview en desktop) ──
-  await page.getByRole('button', { name: 'Add tag' }).click()
+  await page.getByRole('button', { name: 'Añadir etiqueta' }).click()
   await page.getByRole('menuitem', { name: 'Craft' }).click()
 
   // ── Publish desde preview → /post/[slug]; el render del artículo coincide ──
-  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-preview-lighthouse-${runId}$`))
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   // El mismo formato que mostró el preview aparece en el artículo publicado.
@@ -151,7 +151,7 @@ test('modo Preview (f44): escribir con formato → Preview coincide → publicar
 test('usuario anónimo en /write es redirigido a /signin', async ({ page }) => {
   await page.goto('/es/write')
   await expect(page).toHaveURL('/es/signin')
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Bienvenida de nuevo' })).toBeVisible()
 })
 
 test('f50: /write no emite el Console Error de <form> anidado al cargar ni al abrir el UserMenu', async ({ page, isMobile }) => {
@@ -163,14 +163,14 @@ test('f50: /write no emite el Console Error de <form> anidado al cargar ni al ab
   const hydrationErrors = collectHydrationErrors(page)
 
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/write')
   // El editor cargó e hidrató: el título es interactivo.
-  await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Título' })).toBeVisible()
 
   // Abrir el UserMenu monta su <form action={signOut}> (la pieza que antes
   // anidaba). Debe quedar fuera del form de publicar, sin error.
@@ -178,12 +178,12 @@ test('f50: /write no emite el Console Error de <form> anidado al cargar ni al ab
   await expect(page.getByRole('menuitem', { name: 'Cerrar sesión' })).toBeVisible()
   // El editor sigue teniendo un único <form> propio (el de publicar) + el del
   // Sign out, NO anidados: el de Sign out no es descendiente del de publicar.
-  const signOutNestedInPublishForm = page.locator('form[aria-label="Write a story"] form')
+  const signOutNestedInPublishForm = page.locator('form[aria-label="Escribir una historia"] form')
   await expect(signOutNestedInPublishForm).toHaveCount(0)
 
   // Alternar a Preview y volver tampoco reintroduce el error (re-render del árbol).
-  await page.getByRole('tab', { name: 'Preview' }).click()
-  await page.getByRole('tab', { name: 'Write' }).click()
+  await page.getByRole('tab', { name: 'Vista previa' }).click()
+  await page.getByRole('tab', { name: 'Escribir' }).click()
 
   // Margen para que cualquier console.error de hidratación tardío se registre.
   await page.waitForTimeout(300)

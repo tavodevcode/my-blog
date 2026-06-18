@@ -91,14 +91,14 @@ describe('/write (page)', () => {
     // El editor monta el UserMenu (useTranslations) → NextIntlClientProvider.
     renderWithIntl(await WritePage(pageProps()))
 
-    expect(screen.getByRole('form', { name: 'Write a story' })).toBeInTheDocument()
+    expect(screen.getByRole('form', { name: 'Escribir una historia' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Maya Linde' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Add tag' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Añadir etiqueta' })).toBeInTheDocument()
 
     // El selector de covers (galería) ofrece solo las generated-*.png (no textura).
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Choose from library' }))
-    expect(screen.getAllByRole('button', { name: /^Use cover generated-/ })).toHaveLength(2)
+    await user.click(screen.getByRole('button', { name: 'Elegir de la biblioteca' }))
+    expect(screen.getAllByRole('button', { name: /^Usar la portada generated-/ })).toHaveLength(2)
     expect(screen.queryByRole('button', { name: /paper-grain/ })).toBeNull()
   })
 
@@ -116,8 +116,8 @@ describe('/write (page)', () => {
 
     renderWithIntl(await WritePage(pageProps({ draft: '00000000-0000-4000-a000-000000000009' })))
 
-    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('Borrador reabierto')
-    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveValue(
+    expect(screen.getByRole('textbox', { name: 'Título' })).toHaveValue('Borrador reabierto')
+    expect(screen.getByRole('textbox', { name: 'Historia' })).toHaveValue(
       'El texto guardado del borrador.'
     )
   })

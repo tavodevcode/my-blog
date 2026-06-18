@@ -72,7 +72,7 @@ test('ancla same-page (#latest en Home): sin TimeoutError y hace scroll al ancla
 
   await page.goto('/es')
 
-  const startReading = page.getByRole('link', { name: 'Start reading' })
+  const startReading = page.getByRole('link', { name: 'Empezar a leer' })
   await expect(startReading).toHaveAttribute('href', '#latest')
   await startReading.click()
 

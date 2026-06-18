@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { PostCardPost } from './post-card'
+import { renderWithIntl } from '@/test/render-intl'
 import { PostCard } from './post-card'
 
 // El BookmarkButton (f11) importa las Server Actions: mock (tiene tests propios).
@@ -32,7 +33,7 @@ function makePost (overrides: Partial<PostCardPost> = {}): PostCardPost {
 
 describe('PostCard', () => {
   it('renderiza el post como article con título, tag y excerpt', () => {
-    render(<PostCard post={makePost()} />)
+    renderWithIntl(<PostCard post={makePost()} />)
     expect(screen.getByRole('article')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { level: 3, name: 'The quiet craft of morning pages' })
@@ -44,7 +45,7 @@ describe('PostCard', () => {
   })
 
   it('enlaza a /post/[slug] con el título como nombre accesible, sin links anidados', () => {
-    render(<PostCard post={makePost()} />)
+    renderWithIntl(<PostCard post={makePost()} />)
     // Dos links hermanos desde la f13: el título (stretched, navega al post)
     // y el TagPill (navega al topic). Nunca uno dentro del otro.
     const links = screen.getAllByRole('link')
@@ -57,27 +58,27 @@ describe('PostCard', () => {
   })
 
   it('el TagPill enlaza a /topic/[slug] elevado con z-10 sobre el stretched link', () => {
-    render(<PostCard post={makePost()} />)
+    renderWithIntl(<PostCard post={makePost()} />)
     const pillLink = screen.getByRole('link', { name: 'Design' })
     expect(pillLink).toHaveAttribute('href', '/topic/design')
     expect(pillLink).toHaveClass('z-10', 'relative', 'bg-accent-secondary')
   })
 
-  it('muestra la meta del diseño: autor + "Jun 4 · 2 min read" con avatar 28', () => {
-    const { container } = render(<PostCard post={makePost()} />)
+  it('muestra la meta del diseño: autor + "4 jun · 2 min de lectura" con avatar 28', () => {
+    const { container } = renderWithIntl(<PostCard post={makePost()} />)
     expect(screen.getByText('June Okafor')).toHaveClass('font-caption')
-    expect(screen.getByText('Jun 4 · 2 min read')).toHaveClass('text-text-muted')
+    expect(screen.getByText('4 jun · 2 min de lectura')).toHaveClass('text-text-muted')
     const avatar = container.querySelector('img[width="28"]')
     expect(avatar).not.toBeNull()
   })
 
   it('el avatar del autor lleva el nombre como alt (retrato no decorativo, A-001)', () => {
-    render(<PostCard post={makePost()} />)
+    renderWithIntl(<PostCard post={makePost()} />)
     expect(screen.getByRole('img', { name: 'June Okafor' })).toHaveAttribute('width', '28')
   })
 
   it('el título usa Playfair 24/700 y el excerpt Inter 14', () => {
-    render(<PostCard post={makePost()} />)
+    renderWithIntl(<PostCard post={makePost()} />)
     const title = screen.getByRole('heading', { level: 3 })
     expect(title).toHaveClass('font-heading', 'text-2xl', 'font-bold')
     expect(
@@ -86,7 +87,7 @@ describe('PostCard', () => {
   })
 
   it('sin cover_image deja el placeholder surface-secondary (sin <img> de cover)', () => {
-    const { container } = render(<PostCard post={makePost({ cover_image: null })} />)
+    const { container } = renderWithIntl(<PostCard post={makePost({ cover_image: null })} />)
     const cover = container.querySelector('.bg-surface-secondary')
     expect(cover).not.toBeNull()
     expect(cover).toHaveClass('rounded-xl', 'h-[220px]')
@@ -94,7 +95,7 @@ describe('PostCard', () => {
   })
 
   it('portada y título llevan el view-transition-name derivado del slug (shared element, f25)', () => {
-    const { container } = render(<PostCard post={makePost({ slug: 'unique-slug-x' })} />)
+    const { container } = renderWithIntl(<PostCard post={makePost({ slug: 'unique-slug-x' })} />)
     const cover = container.querySelector('.bg-surface-secondary')
     expect(cover?.getAttribute('style')).toContain('view-transition-name: post-cover-unique-slug-x')
     const title = screen.getByRole('heading', { level: 3 })
@@ -102,31 +103,31 @@ describe('PostCard', () => {
   })
 
   it('lleva las clases de microinteracción: entrada animada + hover-lift crayon (f26)', () => {
-    render(<PostCard post={makePost()} />)
+    renderWithIntl(<PostCard post={makePost()} />)
     const article = screen.getByRole('article')
     expect(article).toHaveClass('motion-card-rise', 'motion-hover-lift-crayon')
   })
 
   it('marca la portada como motion-cover para la sombra crayon del hover-lift (f26)', () => {
-    const { container } = render(<PostCard post={makePost({ cover_image: null })} />)
+    const { container } = renderWithIntl(<PostCard post={makePost({ cover_image: null })} />)
     expect(container.querySelector('.bg-surface-secondary')).toHaveClass('motion-cover')
   })
 
   it('sin published_at muestra solo el tiempo de lectura', () => {
-    render(<PostCard post={makePost({ published_at: null })} />)
-    expect(screen.getByText('2 min read')).toBeInTheDocument()
+    renderWithIntl(<PostCard post={makePost({ published_at: null })} />)
+    expect(screen.getByText('2 min de lectura')).toBeInTheDocument()
   })
 
   it('la prop meta sustituye "fecha · min read" (cards de Your Library, f17)', () => {
-    render(<PostCard post={makePost()} meta='Saved 2 days ago' />)
+    renderWithIntl(<PostCard post={makePost()} meta='Saved 2 days ago' />)
     expect(screen.getByText('Saved 2 days ago')).toHaveClass('text-text-muted')
-    expect(screen.queryByText('Jun 4 · 2 min read')).toBeNull()
+    expect(screen.queryByText('4 jun · 2 min de lectura')).toBeNull()
   })
 
   it('la fila Meta lleva el bookmark discreto (18px, ml-auto) sin guardar por defecto', () => {
-    const { container } = render(<PostCard post={makePost()} />)
+    const { container } = renderWithIntl(<PostCard post={makePost()} />)
     const bookmark = screen.getByRole('button', {
-      name: 'Bookmark The quiet craft of morning pages',
+      name: 'Guardar The quiet craft of morning pages',
     })
     expect(bookmark).toHaveAttribute('aria-pressed', 'false')
     expect(bookmark.parentElement).toHaveClass('ml-auto', 'relative')
@@ -134,9 +135,9 @@ describe('PostCard', () => {
   })
 
   it('bookmarked=true pinta el bookmark guardado (pressed, accent, fill)', () => {
-    render(<PostCard post={makePost()} bookmarked />)
+    renderWithIntl(<PostCard post={makePost()} bookmarked />)
     const bookmark = screen.getByRole('button', {
-      name: 'Bookmark The quiet craft of morning pages',
+      name: 'Guardar The quiet craft of morning pages',
     })
     expect(bookmark).toHaveAttribute('aria-pressed', 'true')
     expect(bookmark).toHaveClass('text-accent-primary')

@@ -35,7 +35,11 @@ vi.mock('@/i18n/navigation', () => {
       refresh: vi.fn(),
     }),
     redirect: vi.fn(),
-    getPathname: ({ href }: { href: string }) => href,
+    // getPathname real prefija el locale (p. ej. {locale:'es',href:'/post/x'} →
+    // '/es/post/x'); el stub lo replica para que los tests de hreflang/canonical
+    // (generateMetadata, sitemap) afirmen rutas prefijadas como en producción.
+    getPathname: ({ locale, href }: { locale?: string, href: string }) =>
+      locale === undefined ? href : `/${locale}${href}`,
   }
 })
 
@@ -52,17 +56,30 @@ vi.mock('next/font/google', () => {
   }
 })
 
-// getLocale() de next-intl/server resuelve el locale del request; en tests RTL no
-// hay request context, así que lo stubbeamos a 'es' (locale por defecto). El resto
-// de next-intl/server (getTranslations, setRequestLocale) se preserva con
-// importOriginal — ningún test lo invoca en render, solo getLocale (para los
-// redirects de Server Actions/pages). Tests que necesiten otro locale lo
-// sobreescriben con su propio vi.mock.
+// next-intl/server resuelve locale/mensajes del request; en tests RTL no hay
+// request context. Stubbeamos las APIs de servidor que los Server Components
+// (pages, generateMetadata, actions) consumen, respaldándolas con los mensajes
+// REALES de es.json (locale por defecto del sitio) vía createTranslator/
+// createFormatter de next-intl. Así los tests de pages ejercitan los mensajes de
+// verdad en español sin envolver con provider. setRequestLocale se preserva.
+// Tests que necesiten otro locale definen su propio vi.mock (prioridad).
 vi.mock('next-intl/server', async (importOriginal) => {
   const actual = await importOriginal<typeof import('next-intl/server')>()
+  const { createTranslator, createFormatter } = await import('next-intl')
+  const esMessages = (await import('./messages/es.json')).default
   return {
     ...actual,
     getLocale: async () => 'es',
+    getMessages: async () => esMessages,
+    // getTranslations admite getTranslations('ns') y getTranslations({locale, namespace}).
+    getTranslations: async (arg?: string | { locale?: string, namespace?: string }) => {
+      const namespace = typeof arg === 'string' ? arg : arg?.namespace
+      const locale = (typeof arg === 'object' ? arg?.locale : undefined) ?? 'es'
+      const messages = locale === 'es' ? esMessages : esMessages
+      return createTranslator({ locale, messages, namespace: namespace as never })
+    },
+    getFormatter: async (arg?: { locale?: string }) =>
+      createFormatter({ locale: arg?.locale ?? 'es' }),
   }
 })
 

@@ -1,6 +1,6 @@
 'use server'
 
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -12,6 +12,9 @@ import { createClient } from '@/lib/supabase/server'
 // resuelven la sesión (anónimo → /signin, criterio de acceptance), delegan
 // en engagement-core (testeado por integración) y devuelven resultados
 // tipados que los botones muestran sin pantalla rota (patrón f8/f10).
+//
+// i18n (feature 57): el mensaje de error visible sale de `errors.engagement`
+// vía getTranslations (locale del request).
 
 export type ClapResult =
   | { ok: true, totalClaps: number, userClaps: number }
@@ -33,7 +36,8 @@ export async function clapPost (postId: string): Promise<ClapResult> {
     revalidatePath('/', 'layout')
     return { ok: true, ...totals }
   } catch {
-    return { ok: false, error: 'We couldn\'t send your clap right now. Try again in a moment.' }
+    const t = await getTranslations('errors.engagement')
+    return { ok: false, error: t('clapFailed') }
   }
 }
 
@@ -47,6 +51,7 @@ export async function toggleBookmark (postId: string): Promise<BookmarkResult> {
     revalidatePath('/', 'layout')
     return { ok: true, bookmarked }
   } catch {
-    return { ok: false, error: 'We couldn\'t update your bookmark right now. Try again in a moment.' }
+    const t = await getTranslations('errors.engagement')
+    return { ok: false, error: t('bookmarkFailed') }
   }
 }

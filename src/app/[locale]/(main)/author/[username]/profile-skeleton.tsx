@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { PostCardSkeleton } from '@/components/ui/post-card-skeleton'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -9,9 +10,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 // username inexistente pudiera responder un 404 honesto (f20).
 
 export function AuthorProfileSkeleton () {
+  const t = useTranslations('states.loading')
   return (
     <main id='main' tabIndex={-1} aria-busy='true'>
-      <p role='status' className='sr-only'>Loading author profile…</p>
+      <p role='status' className='sr-only'>{t('authorProfile')}</p>
 
       {/* <768px (f22): misma geometría del frame tC60Z — avatar 92, 1 col,
           sin about card; los anchos fijos pasan a max-w-full. */}

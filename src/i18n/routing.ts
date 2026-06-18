@@ -13,3 +13,7 @@ export const routing = defineRouting({
   // el cambio de idioma es siempre vía el selector (router.replace({locale})).
   localeDetection: false,
 })
+
+// Locale soportado ('es' | 'en'). Lo consumen las utils locale-aware (fechas)
+// y los call-sites que pasan el locale resuelto (useLocale()/getLocale()).
+export type Locale = typeof routing.locales[number]

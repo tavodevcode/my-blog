@@ -1,6 +1,7 @@
 'use client'
 
 import { Bookmark } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 import { toggleBookmark } from '@/lib/actions/engagement'
 
@@ -16,7 +17,7 @@ export interface BookmarkButtonProps {
   bookmarked: boolean
   /** byline 20px (b7LwnQ) | card 18px en la fila Meta */
   size?: 'byline' | 'card'
-  /** Nombre accesible; en listados contextualiza: "Bookmark <título>". */
+  /** Nombre accesible; en listados contextualiza: "Guardar <título>". */
   label?: string
   className?: string
 }
@@ -25,9 +26,11 @@ export function BookmarkButton ({
   postId,
   bookmarked,
   size = 'byline',
-  label = 'Bookmark this story',
+  label,
   className = '',
 }: BookmarkButtonProps) {
+  const t = useTranslations('reader')
+  const accessibleLabel = label ?? t('bookmarkStory')
   const [saved, setSaved] = useState(bookmarked)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -53,7 +56,7 @@ export function BookmarkButton ({
         onClick={handleToggle}
         disabled={pending}
         aria-pressed={saved}
-        aria-label={label}
+        aria-label={accessibleLabel}
         className={saved ? 'text-accent-primary' : 'text-text-secondary'}
       >
         <Bookmark

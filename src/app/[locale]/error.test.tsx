@@ -19,21 +19,21 @@ describe('error boundary de [locale]', () => {
   it('muestra la card de error estilizada con título Playfair y texto de ayuda', () => {
     renderWithIntl(<LocaleError error={new Error('boom')} reset={() => {}} />)
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Something went sideways' })
+      screen.getByRole('heading', { level: 1, name: 'Algo se torció' })
     ).toHaveClass('font-heading')
-    expect(screen.getByText(/An unexpected error interrupted the story/)).toBeInTheDocument()
+    expect(screen.getByText(/Un error inesperado interrumpió la historia/)).toBeInTheDocument()
   })
 
-  it('Try again invoca el reset del boundary', async () => {
+  it('Reintentar invoca el reset del boundary', async () => {
     const reset = vi.fn()
     renderWithIntl(<LocaleError error={new Error('boom')} reset={reset} />)
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(reset).toHaveBeenCalledTimes(1)
   })
 
-  it('ofrece la salida Back home hacia /', () => {
+  it('ofrece la salida Volver al inicio hacia /', () => {
     renderWithIntl(<LocaleError error={new Error('boom')} reset={() => {}} />)
-    expect(screen.getByRole('link', { name: 'Back home' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/')
   })
 
   it('nunca enseña el mensaje del error real al lector', () => {

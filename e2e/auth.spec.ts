@@ -15,10 +15,10 @@ test('signup -> signout -> signin: el nav refleja la sesión en cada paso', asyn
 
   // ── Signup ──
   await page.goto('/es/signup')
-  await page.getByLabel('Name', { exact: true }).fill('E2E Tester')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
-  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Nombre', { exact: true }).fill('E2E Tester')
+  await page.getByLabel('Correo', { exact: true }).fill(email)
+  await page.getByLabel('Contraseña', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
 
   // Autoconfirm local: aterriza en / ya con sesión. El chrome está traducido
   // (feature 56): "Escribir" (Write), "Menú de cuenta de…", "Cerrar sesión",
@@ -39,9 +39,9 @@ test('signup -> signout -> signin: el nav refleja la sesión en cada paso', asyn
   // ── Signin con el mismo usuario ──
   await page.getByRole('link', { name: 'Iniciar sesión', exact: true }).click()
   await expect(page).toHaveURL('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(email)
+  await page.getByLabel('Contraseña', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
 
   await expect(page).toHaveURL('/es')
   await expect(accountMenu).toBeVisible()
@@ -58,10 +58,10 @@ test('el menú del avatar navega a Dashboard y Your Library sin escribir la URL'
   const email = `e2e+menu-${Date.now()}@test.local`
 
   await page.goto('/es/signup')
-  await page.getByLabel('Name', { exact: true }).fill('E2E Menu')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
-  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Nombre', { exact: true }).fill('E2E Menu')
+  await page.getByLabel('Correo', { exact: true }).fill(email)
+  await page.getByLabel('Contraseña', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
   await expect(page).toHaveURL('/es')
 
   const accountMenu = page.getByRole('button', { name: 'Menú de cuenta de E2E Menu' })
@@ -70,7 +70,7 @@ test('el menú del avatar navega a Dashboard y Your Library sin escribir la URL'
   await accountMenu.click()
   await page.getByRole('menuitem', { name: 'Panel' }).click()
   await expect(page).toHaveURL('/es/dashboard')
-  await expect(page.getByRole('heading', { level: 1, name: 'Your stories' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Tus historias' })).toBeVisible()
   // El menú se cierra al navegar.
   await expect(page.getByRole('menu', { name: 'Cuenta' })).toHaveCount(0)
 
@@ -78,29 +78,29 @@ test('el menú del avatar navega a Dashboard y Your Library sin escribir la URL'
   await accountMenu.click()
   await page.getByRole('menuitem', { name: 'Tu biblioteca' }).click()
   await expect(page).toHaveURL('/es/library')
-  await expect(page.getByRole('heading', { level: 1, name: 'Your library' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Tu biblioteca' })).toBeVisible()
 })
 
 // Corre en AMBOS projects: /signin es responsive desde la f21 (ksJo2) y el
 // test solo toca elementos de la propia pantalla.
 test('credenciales malas muestran el error inline sin romper la pantalla', async ({ page }) => {
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill('nadie@test.local')
-  await page.getByLabel('Password', { exact: true }).fill('password-incorrecta')
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill('nadie@test.local')
+  await page.getByLabel('Contraseña', { exact: true }).fill('password-incorrecta')
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
 
   // Scoped al form: el route announcer de Next también tiene role=alert.
   await expect(
-    page.getByRole('form', { name: 'Sign in' }).getByRole('alert')
-  ).toContainText(/don't match our records/)
+    page.getByRole('form', { name: 'Iniciar sesión' }).getByRole('alert')
+  ).toContainText(/no coinciden con nuestros registros/)
   await expect(page).toHaveURL('/es/signin')
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Bienvenida de nuevo' })).toBeVisible()
 })
 
 test('una ruta protegida sin sesión redirige a /signin', async ({ page }) => {
   await page.goto('/es/write')
   await expect(page).toHaveURL('/es/signin')
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Bienvenida de nuevo' })).toBeVisible()
 })
 
 // f35: al enfocar el email de /signin (los inputs activan :focus-visible
@@ -109,7 +109,7 @@ test('una ruta protegida sin sesión redirige a /signin', async ({ page }) => {
 // <input> interno. Sin esto se ve un borde doble desalineado.
 test('el foco del campo email pinta el anillo en el contenedor, no en el input', async ({ page }) => {
   await page.goto('/es/signin')
-  const email = page.getByLabel('Email', { exact: true })
+  const email = page.getByLabel('Correo', { exact: true })
   // Click real: los <input> de texto reciben :focus-visible incluso con ratón.
   await email.click()
   await expect(email).toBeFocused()

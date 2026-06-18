@@ -1,6 +1,7 @@
 'use client'
 
 import { Ellipsis } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
 // Menú "..." del byline del Article Reader (b7LwnQ) y de la M Article Bar
@@ -26,6 +27,7 @@ export interface ArticleMoreMenuProps {
 const CONFIRMATION_MS = 2000
 
 export function ArticleMoreMenu ({ slug, title }: ArticleMoreMenuProps) {
+  const t = useTranslations('reader')
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   // SSR-safe: el primer render coincide con el server con el path relativo
@@ -88,7 +90,7 @@ export function ArticleMoreMenu ({ slug, title }: ArticleMoreMenuProps) {
     <div ref={containerRef} className='relative inline-flex'>
       <button
         type='button'
-        aria-label='More options'
+        aria-label={t('moreOptions')}
         aria-haspopup='menu'
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -99,7 +101,7 @@ export function ArticleMoreMenu ({ slug, title }: ArticleMoreMenuProps) {
       {open && (
         <div
           role='menu'
-          aria-label='More options'
+          aria-label={t('moreOptions')}
           className='absolute right-0 top-[calc(100%+8px)] z-10 min-w-44 rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-crayon'
         >
           <button
@@ -108,7 +110,7 @@ export function ArticleMoreMenu ({ slug, title }: ArticleMoreMenuProps) {
             onClick={handleCopyLink}
             className={itemClass}
           >
-            Copy link
+            {t('copyLink')}
           </button>
           <a
             role='menuitem'
@@ -118,7 +120,7 @@ export function ArticleMoreMenu ({ slug, title }: ArticleMoreMenuProps) {
             onClick={() => setOpen(false)}
             className={itemClass}
           >
-            Share on X
+            {t('shareOnX')}
           </a>
           <a
             role='menuitem'
@@ -126,7 +128,7 @@ export function ArticleMoreMenu ({ slug, title }: ArticleMoreMenuProps) {
             onClick={() => setOpen(false)}
             className={itemClass}
           >
-            Share via email
+            {t('shareViaEmail')}
           </a>
         </div>
       )}
@@ -137,7 +139,7 @@ export function ArticleMoreMenu ({ slug, title }: ArticleMoreMenuProps) {
         aria-live='polite'
         className={`pointer-events-none absolute right-0 top-[calc(100%+8px)] z-20 whitespace-nowrap rounded-lg border border-border-subtle bg-surface-card px-2.5 py-1 font-body text-xs text-text-primary shadow-crayon transition-opacity ${copied ? 'opacity-100' : 'opacity-0'}`}
       >
-        {copied ? 'Link copied' : ''}
+        {copied ? t('linkCopied') : ''}
       </span>
     </div>
   )

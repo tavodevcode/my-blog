@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowLeft, Check, X } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useActionState, useLayoutEffect, useRef, useState } from 'react'
 import { UserMenu } from '@/components/layout/user-menu'
@@ -68,22 +69,26 @@ const INITIAL_STATE: EditorFormState = { error: null, draftId: null, savedAt: nu
 // solo-desktop con max-md:hidden).
 type EditorMode = 'write' | 'preview'
 
-const MODE_TABS: ReadonlyArray<{ value: EditorMode, label: string }> = [
-  { value: 'write', label: 'Write' },
-  { value: 'preview', label: 'Preview' },
+// Las pestañas llevan la CLAVE i18n (forms.write.*); el label lo resuelve
+// ModeTabs con su `t`. Mantiene el orden Write|Preview del frame Mkyd0.
+const MODE_TABS: ReadonlyArray<{ value: EditorMode, labelKey: 'modeWrite' | 'modePreview' }> = [
+  { value: 'write', labelKey: 'modeWrite' },
+  { value: 'preview', labelKey: 'modePreview' },
 ]
 
-// Hora local corta para el Draft Badge ("Draft saved 2:35 PM"). Solo se
-// renderiza tras la action (client-side): sin riesgo de hydration mismatch.
-function savedAtLabel (savedAt: string): string {
-  return new Date(savedAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+// Hora local corta para el Draft Badge ("Borrador guardado 14:35"). Locale-aware
+// (f57): el locale activo decide el formato (sin 'en-US'). Solo se renderiza tras
+// la action (client-side): sin riesgo de hydration mismatch.
+function savedAtLabel (savedAt: string, locale: string): string {
+  return new Date(savedAt).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
 }
 
-function DraftBadge ({ savedAt }: { savedAt: string | null }) {
+function DraftBadge ({ savedAt, locale }: { savedAt: string | null, locale: string }) {
+  const t = useTranslations('forms.write')
   return (
     <span className='flex items-center gap-1.5 font-caption text-[13px] text-text-muted'>
       {savedAt !== null && <Check aria-hidden='true' className='h-3.5 w-3.5' />}
-      {savedAt === null ? 'Draft' : `Draft saved ${savedAtLabel(savedAt)}`}
+      {savedAt === null ? t('draft') : t('draftSaved', { time: savedAtLabel(savedAt, locale) })}
     </span>
   )
 }
@@ -101,8 +106,9 @@ function SettingsLabel ({ children }: { children: React.ReactNode }) {
 // activo subrayado 2px accent-primary, inactivo text-muted; rule inferior que
 // rellena el ancho. role=tablist/tab + aria-selected para accesibilidad.
 function ModeTabs ({ mode, onChange }: { mode: EditorMode, onChange: (mode: EditorMode) => void }) {
+  const t = useTranslations('forms.write')
   return (
-    <div role='tablist' aria-label='Editor mode' className='flex items-end'>
+    <div role='tablist' aria-label={t('modeLabel')} className='flex items-end'>
       {MODE_TABS.map((tab) => {
         const active = mode === tab.value
         return (
@@ -116,7 +122,7 @@ function ModeTabs ({ mode, onChange }: { mode: EditorMode, onChange: (mode: Edit
                 active ? 'font-semibold text-text-primary' : 'text-text-muted hover:text-text-secondary'
               }`}
             >
-              {tab.label}
+              {t(tab.labelKey)}
             </button>
             <span
               aria-hidden='true'
@@ -131,6 +137,11 @@ function ModeTabs ({ mode, onChange }: { mode: EditorMode, onChange: (mode: Edit
 }
 
 export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft }: WriteEditorProps) {
+  const t = useTranslations('forms.write')
+  // El "~N min read" del footer reusa el mismo mensaje ICU que las cards
+  // (cards.readingTimeApprox), no se duplica el plural en write-editor.
+  const tCards = useTranslations('cards')
+  const locale = useLocale()
   const [saveState, saveAction, savePending] = useActionState(saveDraft, INITIAL_STATE)
   const [publishState, publishAction, publishPending] = useActionState(publishPost, INITIAL_STATE)
 
@@ -214,7 +225,7 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
         <div className='flex items-center gap-4'>
           <TransitionLink
             href='/dashboard'
-            aria-label='Close editor'
+            aria-label={t('closeEditor')}
             className='hidden text-text-primary max-md:flex'
           >
             <X aria-hidden='true' className='h-[22px] w-[22px]' />
@@ -224,14 +235,14 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
             className='flex items-center gap-1.5 font-caption text-sm text-text-secondary transition-colors hover:text-text-primary max-md:hidden'
           >
             <ArrowLeft aria-hidden='true' className='h-[18px] w-[18px]' />
-            Dashboard
+            {t('backToDashboard')}
           </TransitionLink>
           <TransitionLink href='/' className='font-heading text-[22px] font-bold text-text-primary max-md:hidden'>
             gusblog
           </TransitionLink>
           {/* En mobile el badge va centrado real (absolute), como el logo del MobileNav. */}
           <span className='max-md:absolute max-md:left-1/2 max-md:-translate-x-1/2'>
-            <DraftBadge savedAt={saveState.savedAt} />
+            <DraftBadge savedAt={saveState.savedAt} locale={locale} />
           </span>
         </div>
         {/* Publish y Save draft están FUERA del <form id="write-form"> (viven en
@@ -248,10 +259,10 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
             disabled={pending}
             className='h-[42px] w-[106px] px-0 max-md:hidden'
           >
-            Save draft
+            {t('saveDraft')}
           </Button>
           <Button type='submit' form='write-form' disabled={pending} className='h-[42px] w-[102px] px-0'>
-            Publish
+            {t('publish')}
           </Button>
           <span className='flex max-md:hidden'>
             <UserMenu name={user.name} avatarUrl={user.avatarUrl} />
@@ -262,7 +273,7 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
 
       {/* El <form> de publicar arranca aquí (después de la barra) y envuelve solo
           los inputs: hidden + contenido del editor + sidebar + M Toolbar. */}
-      <form id='write-form' action={publishAction} aria-label='Write a story' className='flex flex-1 flex-col'>
+      <form id='write-form' action={publishAction} aria-label={t('formLabel')} className='flex flex-1 flex-col'>
         <input type='hidden' name='draftId' value={saveState.draftId ?? initialDraft?.id ?? ''} />
         <input type='hidden' name='cover' value={cover ?? ''} />
         {selectedTopics.map((topic) => (
@@ -294,8 +305,8 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
             <div className={`flex flex-col gap-8 max-md:gap-[18px] ${isPreview ? 'hidden' : ''}`}>
               <textarea
                 name='title'
-                aria-label='Title'
-                placeholder='Give your story a title'
+                aria-label={t('titleLabel')}
+                placeholder={t('titlePlaceholder')}
                 rows={1}
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
@@ -305,8 +316,8 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
               <textarea
                 ref={bodyRef}
                 name='body'
-                aria-label='Story'
-                placeholder='Tell your story…'
+                aria-label={t('storyLabel')}
+                placeholder={t('storyPlaceholder')}
                 rows={6}
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
@@ -322,9 +333,9 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
               que /post/[slug] (w-[720px]) para que coincida visualmente. Render
               seguro heredado: un <script> en el body queda como texto, no ejecuta. */}
             {isPreview && (
-              <div aria-label='Story preview' className='flex w-[720px] max-w-full flex-col gap-7 max-md:w-full max-md:gap-5'>
+              <div aria-label={t('previewLabel')} className='flex w-[720px] max-w-full flex-col gap-7 max-md:w-full max-md:gap-5'>
                 <h1 className='font-heading text-5xl font-bold leading-[1.15] text-text-primary max-md:text-[30px] max-md:leading-[1.18]'>
-                  {title.trim() === '' ? 'Untitled story' : title}
+                  {title.trim() === '' ? t('untitledStory') : title}
                 </h1>
                 <MarkdownContent content={body} />
               </div>
@@ -335,13 +346,13 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
             Solo-desktop: el frame P9L6xs no la dibuja (los inputs siguen en
             el DOM y el submit manda visibility=public) ── */}
           <aside
-            aria-label='Story settings'
+            aria-label={t('settingsLabel')}
             className='flex w-80 flex-col gap-6 self-start rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-6 shadow-featured max-md:hidden'
           >
-            <h2 className='font-heading text-xl font-bold text-text-primary'>Story settings</h2>
+            <h2 className='font-heading text-xl font-bold text-text-primary'>{t('settingsHeading')}</h2>
 
             <div className='flex flex-col gap-3'>
-              <SettingsLabel>TAGS</SettingsLabel>
+              <SettingsLabel>{t('tagsLabel')}</SettingsLabel>
               <TopicTagPicker
                 topics={topics}
                 selected={selectedTopics}
@@ -353,7 +364,7 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
 
             <fieldset className='flex flex-col gap-3'>
               <legend className='contents'>
-                <SettingsLabel>VISIBILITY</SettingsLabel>
+                <SettingsLabel>{t('visibilityLabel')}</SettingsLabel>
               </legend>
               <label className='flex items-start gap-2.5'>
                 <input
@@ -365,9 +376,9 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
                   className='mt-0.5 h-4 w-4 accent-accent-primary'
                 />
                 <span className='flex flex-col gap-0.5'>
-                  <span className='font-body text-sm font-semibold text-text-primary'>Public</span>
+                  <span className='font-body text-sm font-semibold text-text-primary'>{t('visibilityPublic')}</span>
                   <span className='font-caption text-xs text-text-muted'>
-                    Anyone can read this story
+                    {t('visibilityPublicHint')}
                   </span>
                 </span>
               </label>
@@ -381,9 +392,9 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
                   className='mt-0.5 h-4 w-4 accent-accent-primary'
                 />
                 <span className='flex flex-col gap-0.5'>
-                  <span className='font-body text-sm font-semibold text-text-primary'>Unlisted</span>
+                  <span className='font-body text-sm font-semibold text-text-primary'>{t('visibilityUnlisted')}</span>
                   <span className='font-caption text-xs text-text-muted'>
-                    Only people with the link
+                    {t('visibilityUnlistedHint')}
                   </span>
                 </span>
               </label>
@@ -400,9 +411,11 @@ export function WriteEditor ({ user, topics, coverOptions, userId, initialDraft 
 
             <div aria-hidden='true' className='h-px w-full bg-border-subtle' />
 
+            {/* Plurales ICU (f57): palabras vía forms.write.words y el "~N min read"
+                vía cards.readingTimeApprox (la variante con ~), correctos en es/en. */}
             <div className='flex items-center justify-between font-caption text-xs text-text-muted'>
-              <span>{wordCount} words</span>
-              <span>~{readingTimeMinutes(body)} min read</span>
+              <span>{t('words', { count: wordCount })}</span>
+              <span>{tCards('readingTimeApprox', { count: readingTimeMinutes(body) })}</span>
             </div>
 
             <div className='relative h-[170px] overflow-hidden rounded-lg border-[1.5px] border-crayon shadow-crayon'>

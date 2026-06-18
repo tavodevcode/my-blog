@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import type { DashboardTab } from '@/lib/writer-stats'
 import { TransitionLink } from '@/components/ui/transition-link'
 
@@ -49,21 +50,22 @@ function TabLink ({ href, label, active }: TabLinkProps) {
 }
 
 export function DashboardTabs ({ active, publishedCount, draftsCount, archivedCount }: DashboardTabsProps) {
+  const t = useTranslations('tabs')
   return (
-    <nav aria-label='Your stories tabs' className='flex items-end'>
+    <nav aria-label={t('dashboardLabel')} className='flex items-end'>
       <TabLink
         href='/dashboard'
-        label={`Published (${publishedCount})`}
+        label={t('dashboardPublished', { count: publishedCount })}
         active={active === 'published'}
       />
       <TabLink
         href='/dashboard?tab=drafts'
-        label={`Drafts (${draftsCount})`}
+        label={t('dashboardDrafts', { count: draftsCount })}
         active={active === 'drafts'}
       />
       <TabLink
         href='/dashboard?tab=archived'
-        label={`Archived (${archivedCount})`}
+        label={t('dashboardArchived', { count: archivedCount })}
         active={active === 'archived'}
       />
       <div className='mb-px flex-1 border-b border-border-subtle' />

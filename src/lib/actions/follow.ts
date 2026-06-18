@@ -1,6 +1,6 @@
 'use server'
 
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -32,7 +32,8 @@ export async function followAuthorAction (
   // No te sigues a ti mismo (el botón no se muestra en el perfil propio, pero la
   // action lo rechaza igualmente; el CHECK follows_no_self es la barrera dura).
   if (user.id === authorId) {
-    return { ok: false, error: 'You can\'t follow yourself.' }
+    const t = await getTranslations('errors.follow')
+    return { ok: false, error: t('selfFollow') }
   }
 
   try {
@@ -40,7 +41,8 @@ export async function followAuthorAction (
     revalidatePath(`/author/${authorUsername}`)
     return { ok: true, following }
   } catch {
-    return { ok: false, error: 'We couldn\'t follow this author right now. Try again in a moment.' }
+    const t = await getTranslations('errors.follow')
+    return { ok: false, error: t('followFailed') }
   }
 }
 
@@ -57,6 +59,7 @@ export async function unfollowAuthorAction (
     revalidatePath(`/author/${authorUsername}`)
     return { ok: true, following }
   } catch {
-    return { ok: false, error: 'We couldn\'t unfollow this author right now. Try again in a moment.' }
+    const t = await getTranslations('errors.follow')
+    return { ok: false, error: t('unfollowFailed') }
   }
 }

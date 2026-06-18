@@ -22,21 +22,20 @@ test('bookmark desde un artículo aparece en /library y al quitarlo vuelve el es
 
   // ── Usuario nuevo por run (signup ya cubierto a fondo por auth.spec) ──
   await page.goto('/es/signup')
-  await page.getByLabel('Name', { exact: true }).fill('E2E Librarian')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
-  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Nombre', { exact: true }).fill('E2E Librarian')
+  await page.getByLabel('Correo', { exact: true }).fill(email)
+  await page.getByLabel('Contraseña', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
   await expect(page).toHaveURL('/es')
 
   // ── /library recién creado: estado vacío del diseño ──
   await page.goto('/es/library')
-  await expect(page.getByRole('heading', { level: 1, name: 'Your library' })).toBeVisible()
-  await expect(page.getByText('No stories saved yet')).toBeVisible()
-  await expect(page.getByText('Tap the bookmark on any story to add it here.')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Tu biblioteca' })).toBeVisible()
+  await expect(page.getByText('Aún no has guardado historias')).toBeVisible()
 
   // ── Bookmark desde el artículo (byline de la f11) ──
   await page.goto(ARTICLE_PATH)
-  const bylineBookmark = page.getByRole('button', { name: 'Bookmark this story' })
+  const bylineBookmark = page.getByRole('button', { name: 'Guardar esta historia' })
   await expect(bylineBookmark).toHaveAttribute('aria-pressed', 'false')
   await bylineBookmark.click()
   await expect(bylineBookmark).toHaveAttribute('aria-pressed', 'true')
@@ -46,21 +45,21 @@ test('bookmark desde un artículo aparece en /library y al quitarlo vuelve el es
   await expect(
     page.getByRole('heading', { level: 3, name: ARTICLE_TITLE })
   ).toBeVisible()
-  // Acotar al contenedor de Saved stories para evitar strict-mode violation con el doble render desktop/mobile.
+  // Acotar al contenedor de Historias guardadas para evitar strict-mode violation con el doble render desktop/mobile.
   await expect(
-    page.getByLabel('Saved stories').getByText(/^1 story saved · about \d+ minutes? of reading$/)
+    page.getByLabel('Historias guardadas').getByText(/^1 historia guardada · alrededor de \d+ minutos? de lectura$/)
   ).toBeVisible()
-  await expect(page.getByText('Saved today')).toBeVisible()
+  await expect(page.getByText('Guardado hoy')).toBeVisible()
 
-  const cardBookmark = page.getByRole('button', { name: `Bookmark ${ARTICLE_TITLE}` })
+  const cardBookmark = page.getByRole('button', { name: `Guardar ${ARTICLE_TITLE}` })
   await expect(cardBookmark).toHaveAttribute('aria-pressed', 'true')
 
   // ── Quitar el bookmark desde la card: el revalidate saca la story ──
   await cardBookmark.click()
-  await expect(page.getByText('No stories saved yet')).toBeVisible()
+  await expect(page.getByText('Aún no has guardado historias')).toBeVisible()
   await expect(page.getByRole('heading', { level: 3, name: ARTICLE_TITLE })).toBeHidden()
 
   // Recarga: el vacío persiste (DB, no estado de cliente).
   await page.reload()
-  await expect(page.getByText('No stories saved yet')).toBeVisible()
+  await expect(page.getByText('Aún no has guardado historias')).toBeVisible()
 })

@@ -1,49 +1,47 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
+import { renderWithIntl } from '@/test/render-intl'
 import { SearchField } from './search-field'
+
+const FIELD_LABEL = 'Buscar historias, autores y temas'
+const CLEAR_LABEL = 'Limpiar búsqueda'
 
 describe('SearchField', () => {
   it('es un form GET a /search con el input llamado q y label accesible', () => {
-    render(<SearchField />)
+    renderWithIntl(<SearchField />)
     const form = screen.getByRole('search')
     expect(form).toHaveAttribute('action', '/search')
     expect(form).toHaveAttribute('method', 'get')
 
-    const input = screen.getByRole('textbox', {
-      name: 'Search stories, authors and topics',
-    })
+    const input = screen.getByRole('textbox', { name: FIELD_LABEL })
     expect(input).toHaveAttribute('name', 'q')
   })
 
   it('precarga la query actual en el input', () => {
-    render(<SearchField initialQuery='lighthouse' />)
-    expect(
-      screen.getByRole('textbox', { name: 'Search stories, authors and topics' })
-    ).toHaveValue('lighthouse')
+    renderWithIntl(<SearchField initialQuery='lighthouse' />)
+    expect(screen.getByRole('textbox', { name: FIELD_LABEL })).toHaveValue('lighthouse')
   })
 
   it('el botón clear vacía el input y le devuelve el foco', async () => {
     const user = userEvent.setup()
-    render(<SearchField initialQuery='mapas' />)
+    renderWithIntl(<SearchField initialQuery='mapas' />)
 
-    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+    await user.click(screen.getByRole('button', { name: CLEAR_LABEL }))
 
-    const input = screen.getByRole('textbox', {
-      name: 'Search stories, authors and topics',
-    })
+    const input = screen.getByRole('textbox', { name: FIELD_LABEL })
     expect(input).toHaveValue('')
     expect(input).toHaveFocus()
   })
 
   it('sin texto no hay botón clear (nada decorativo sin efecto)', () => {
-    render(<SearchField />)
-    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull()
+    renderWithIntl(<SearchField />)
+    expect(screen.queryByRole('button', { name: CLEAR_LABEL })).toBeNull()
   })
 
   it('el contenedor lleva crayon-field para el anillo de foco limpio (f35)', () => {
-    render(<SearchField />)
+    renderWithIntl(<SearchField />)
     expect(screen.getByRole('search')).toHaveClass('crayon-field')
   })
 })

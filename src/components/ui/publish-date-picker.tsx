@@ -1,6 +1,7 @@
 'use client'
 
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Sun } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useId, useRef, useState } from 'react'
 import { CrayonCircle } from '@/components/ui/crayon-circle'
 import { CrayonFieldOutline } from '@/components/ui/crayon-field-outline'
@@ -16,9 +17,11 @@ import { CrayonFieldOutline } from '@/components/ui/crayon-field-outline'
 // Sustituye el <input type="datetime-local"> de la f41 sin romper su contrato:
 // produce el mismo campo del form name="publishAt" con value 'YYYY-MM-DDTHH:mm'
 // en hora LOCAL (lo consume resolvePublishAt en posts-core.ts) vía un hidden, y
-// conserva un aria-label="Publish date" localizable en el trigger. La validación
-// (now/futura/pasada-inválida) sigue VIVIENDO en el server (resolvePublishAt): el
-// control solo emite el string (vacío = "Publish now").
+// conserva un trigger con aria-label localizado (forms.write.datePicker.trigger).
+// La validación (now/futura/pasada-inválida) sigue VIVIENDO en el server
+// (resolvePublishAt): el control solo emite el string (vacío = "Publish now").
+// i18n (f57): labels desde forms.write.datePicker y fechas locale-aware (useLocale,
+// sin 'en-US' hardcodeado).
 //
 // EXTENSIÓN fuera del .pen (el componente Pencil es solo-DÍA): un control de HORA
 // compacto entre el Cal Divider y el Cal Footer, con tokens, para NO regresar la
@@ -66,18 +69,20 @@ function sameDay (a: DayParts | null, b: DayParts | null): boolean {
   return a.year === b.year && a.month === b.month && a.day === b.day
 }
 
-// Fecha legible para el trigger cuando hay programado ("June 16, 2026").
-function formatTriggerLabel (parts: DayParts): string {
-  return new Date(parts.year, parts.month, parts.day).toLocaleDateString('en-US', {
+// Fecha legible para el trigger cuando hay programado ("16 de junio de 2026" /
+// "June 16, 2026"). Locale-aware (f57): el locale activo decide el formato; ya
+// no se hardcodea 'en-US'.
+function formatTriggerLabel (parts: DayParts, locale: string): string {
+  return new Date(parts.year, parts.month, parts.day).toLocaleDateString(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   })
 }
 
-// "June 2026" (Playfair) en la cabecera del calendario.
-function formatMonthTitle (viewYear: number, viewMonth: number): string {
-  return new Date(viewYear, viewMonth, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+// "junio de 2026" / "June 2026" (Playfair) en la cabecera del calendario.
+function formatMonthTitle (viewYear: number, viewMonth: number, locale: string): string {
+  return new Date(viewYear, viewMonth, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' })
 }
 
 // Matriz de semanas (domingo primero). Las celdas null son los huecos antes del
@@ -116,6 +121,8 @@ function NavButton ({ label, onClick, children }: {
 }
 
 export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) {
+  const t = useTranslations('forms.write.datePicker')
+  const locale = useLocale()
   const { day: selectedDay } = parseValue(value)
 
   const [open, setOpen] = useState(false)
@@ -215,7 +222,7 @@ export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) 
   return (
     <div className='flex flex-col gap-2'>
       <span className='font-caption text-xs font-medium tracking-[1px] text-text-muted'>
-        PUBLISH DATE
+        {t('label')}
       </span>
 
       {/* Trigger Field (nA3FM): píldora radius-full surface-input, borde crayon,
@@ -225,7 +232,7 @@ export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) 
         <button
           ref={triggerRef}
           type='button'
-          aria-label='Publish date'
+          aria-label={t('trigger')}
           aria-haspopup='dialog'
           aria-expanded={open}
           onClick={() => (open ? closeAndReturnFocus() : openPopover())}
@@ -234,7 +241,7 @@ export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) 
           <CrayonFieldOutline strokeWidth={1.3} />
           <Calendar aria-hidden='true' className='h-4 w-4 shrink-0 text-accent-primary' />
           <span className='flex-1 truncate font-body text-sm text-text-primary'>
-            {scheduled ? formatTriggerLabel(selectedDay) : 'Publish now'}
+            {scheduled ? formatTriggerLabel(selectedDay, locale) : t('publishNow')}
           </span>
           <ChevronDown aria-hidden='true' className='h-4 w-4 shrink-0 text-text-muted' />
         </button>
@@ -249,13 +256,13 @@ export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) 
           >
             {/* Cal Header (lBwdT): Prev/Next círculos crayon + "Mes Año" Playfair. */}
             <div className='flex items-center justify-between'>
-              <NavButton label='Previous month' onClick={() => goToMonth(-1)}>
+              <NavButton label={t('previousMonth')} onClick={() => goToMonth(-1)}>
                 <ChevronLeft aria-hidden='true' className='relative h-4 w-4' />
               </NavButton>
               <h3 id={monthTitleId} className='font-heading text-[19px] font-bold text-text-primary'>
-                {formatMonthTitle(viewMonth.year, viewMonth.month)}
+                {formatMonthTitle(viewMonth.year, viewMonth.month, locale)}
               </h3>
-              <NavButton label='Next month' onClick={() => goToMonth(1)}>
+              <NavButton label={t('nextMonth')} onClick={() => goToMonth(1)}>
                 <ChevronRight aria-hidden='true' className='relative h-4 w-4' />
               </NavButton>
             </div>
@@ -290,7 +297,7 @@ export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) 
                         <button
                           type='button'
                           onClick={() => selectDay(day)}
-                          aria-label={formatTriggerLabel(cell)}
+                          aria-label={formatTriggerLabel(cell, locale)}
                           aria-pressed={isSelected}
                           className='relative flex h-9 w-9 items-center justify-center rounded-full'
                         >
@@ -321,12 +328,12 @@ export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) 
                 este control compacto conserva la hora de la f41. Pill surface-input
                 con borde crayon, coherente con el trigger. Default 09:00. */}
             <div className='flex items-center justify-between gap-3'>
-              <span className='font-caption text-xs font-medium tracking-[1px] text-text-muted'>TIME</span>
+              <span className='font-caption text-xs font-medium tracking-[1px] text-text-muted'>{t('time')}</span>
               <div className='crayon-field relative flex h-9 items-center rounded-full bg-surface-input px-3.5'>
                 <CrayonFieldOutline strokeWidth={1.2} />
                 <input
                   type='time'
-                  aria-label='Publish time'
+                  aria-label={t('timeLabel')}
                   value={draftTime}
                   onChange={(event) => setDraftTime(event.target.value)}
                   className='relative w-[78px] bg-transparent font-body text-sm text-text-primary outline-none'
@@ -344,14 +351,14 @@ export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) 
                   className='flex items-center gap-1.5 rounded-md px-1 py-2 font-caption text-[13px] font-medium text-text-secondary'
                 >
                   <Sun aria-hidden='true' className='h-3.5 w-3.5 text-accent-primary' />
-                  Today
+                  {t('today')}
                 </button>
                 <button
                   type='button'
                   onClick={publishNow}
                   className='rounded-md px-1 py-2 font-caption text-[13px] font-medium text-text-muted'
                 >
-                  Publish now
+                  {t('publishNow')}
                 </button>
               </div>
               <button
@@ -359,7 +366,7 @@ export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) 
                 onClick={confirm}
                 className='relative rounded-full border border-text-primary bg-accent-primary px-5 py-2 font-body text-sm font-semibold text-text-inverse shadow-crayon'
               >
-                Set date
+                {t('setDate')}
               </button>
             </div>
           </div>
@@ -370,7 +377,7 @@ export function PublishDatePicker ({ value, onChange }: PublishDatePickerProps) 
       <input type='hidden' name='publishAt' value={value} />
 
       <span className='font-caption text-xs text-text-muted'>
-        {value === '' ? 'Publishes now' : 'Scheduled for later'}
+        {value === '' ? t('publishesNow') : t('scheduledForLater')}
       </span>
     </div>
   )

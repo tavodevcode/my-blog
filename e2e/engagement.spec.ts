@@ -11,13 +11,13 @@ const E2E_PASSWORD = 'gusblog-e2e-2026'
 const ARTICLE_PATH = '/post/el-rio-recuerda'
 
 function clapButton (page: Page): Locator {
-  return page.getByRole('button', { name: /^Clap for this story/ })
+  return page.getByRole('button', { name: /^Aplaude esta historia/ })
 }
 
 // El total viaja en el nombre accesible: "Clap for this story (N claps, M yours)".
 async function readClapTotal (button: Locator): Promise<number> {
   const label = await button.getAttribute('aria-label')
-  const total = /\((\d+) claps/.exec(label ?? '')?.[1]
+  const total = /\((\d+) aplausos/.exec(label ?? '')?.[1]
   if (total === undefined) throw new Error(`aria-label sin total de claps: ${label}`)
   return Number(total)
 }
@@ -31,10 +31,10 @@ test('clap incrementa y bookmark persiste para un usuario autenticado', async ({
 
   // ── Usuario nuevo por run (signup ya cubierto a fondo por auth.spec) ──
   await page.goto('/es/signup')
-  await page.getByLabel('Name', { exact: true }).fill('E2E Clapper')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
-  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Nombre', { exact: true }).fill('E2E Clapper')
+  await page.getByLabel('Correo', { exact: true }).fill(email)
+  await page.getByLabel('Contraseña', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
   await expect(page).toHaveURL('/es')
 
   // ── Clap: el contador visible del byline incrementa con el total REAL ──
@@ -47,7 +47,7 @@ test('clap incrementa y bookmark persiste para un usuario autenticado', async ({
 
   await clap.click()
   await expect(clap).toHaveAttribute(
-    'aria-label', `Clap for this story (${initialTotal + 1} claps, 1 yours)`
+    'aria-label', `Aplaude esta historia (${initialTotal + 1} aplausos, 1 tuyos)`
   )
   await expect(clap).toHaveAttribute('aria-pressed', 'true')
   await expect(
@@ -57,11 +57,11 @@ test('clap incrementa y bookmark persiste para un usuario autenticado', async ({
   // Segundo clap del mismo usuario: la fila única incrementa su count.
   await clap.click()
   await expect(clap).toHaveAttribute(
-    'aria-label', `Clap for this story (${initialTotal + 2} claps, 2 yours)`
+    'aria-label', `Aplaude esta historia (${initialTotal + 2} aplausos, 2 tuyos)`
   )
 
   // ── Bookmark del byline: toggle real ──
-  const bookmark = page.getByRole('button', { name: 'Bookmark this story' })
+  const bookmark = page.getByRole('button', { name: 'Guardar esta historia' })
   await expect(bookmark).toHaveAttribute('aria-pressed', 'false')
   await bookmark.click()
   await expect(bookmark).toHaveAttribute('aria-pressed', 'true')
@@ -69,10 +69,10 @@ test('clap incrementa y bookmark persiste para un usuario autenticado', async ({
   // ── Reload: claps y bookmark persisten (DB, no estado de cliente) ──
   await page.reload()
   await expect(clapButton(page)).toHaveAttribute(
-    'aria-label', `Clap for this story (${initialTotal + 2} claps, 2 yours)`
+    'aria-label', `Aplaude esta historia (${initialTotal + 2} aplausos, 2 tuyos)`
   )
   await expect(clapButton(page)).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: 'Bookmark this story' }))
+  await expect(page.getByRole('button', { name: 'Guardar esta historia' }))
     .toHaveAttribute('aria-pressed', 'true')
 
   // ── Signout para el tramo anónimo ──
@@ -86,6 +86,6 @@ test('clap incrementa y bookmark persiste para un usuario autenticado', async ({
   await expect(page).toHaveURL('/es/signin')
 
   await page.goto(ARTICLE_PATH)
-  await page.getByRole('button', { name: 'Bookmark this story' }).click()
+  await page.getByRole('button', { name: 'Guardar esta historia' }).click()
   await expect(page).toHaveURL('/es/signin')
 })

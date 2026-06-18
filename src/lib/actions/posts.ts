@@ -1,6 +1,6 @@
 'use server'
 
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -16,6 +16,11 @@ import type { TypedSupabaseClient } from '@/lib/supabase/server'
 // muestra inline vía useActionState; nunca pantalla rota. RLS (f4)
 // restringe insert/update/delete al dueño: aquí solo se valida forma y se
 // resuelve el slug único.
+//
+// i18n (feature 57): los mensajes de error visibles salen del namespace
+// `errors.posts` vía getTranslations (locale del request). `resolvePublishAt`
+// (posts-core, puro) sigue devolviendo su discriminated result; aquí se
+// traduce a `invalidPublishDate` para no acoplar el núcleo a i18n.
 
 export interface EditorFormState {
   error: string | null
@@ -113,12 +118,13 @@ export async function saveDraft (
   _prevState: EditorFormState,
   formData: FormData
 ): Promise<EditorFormState> {
+  const t = await getTranslations('errors.posts')
   const fields = readFields(formData)
   const failed = (error: string): EditorFormState =>
     ({ error, draftId: fields.draftId, savedAt: null })
 
   if (fields.title === '') {
-    return failed('Give your story a title before saving the draft.')
+    return failed(t('draftTitleRequired'))
   }
 
   const supabase = await createClient()
@@ -150,7 +156,7 @@ export async function saveDraft (
         .single()
     }
     if (inserted.error !== null) {
-      return failed('We couldn\'t save your draft right now. Try again in a moment.')
+      return failed(t('draftSaveFailed'))
     }
     postId = inserted.data.id
   } else {
@@ -163,13 +169,13 @@ export async function saveDraft (
       .select('id')
       .maybeSingle()
     if (error !== null || data === null) {
-      return failed('We couldn\'t save your draft right now. Try again in a moment.')
+      return failed(t('draftSaveFailed'))
     }
   }
 
   const topicsError = await syncPostTopics(supabase, postId, fields.topicIds)
   if (topicsError !== null) {
-    return failed('Your draft was saved, but the tags couldn\'t be updated. Try again.')
+    return failed(t('draftTagsFailed'))
   }
 
   return { error: null, draftId: postId, savedAt: new Date().toISOString() }
@@ -179,25 +185,27 @@ export async function publishPost (
   _prevState: EditorFormState,
   formData: FormData
 ): Promise<EditorFormState> {
+  const t = await getTranslations('errors.posts')
   const fields = readFields(formData)
   const failed = (error: string): EditorFormState =>
     ({ error, draftId: fields.draftId, savedAt: null })
 
   if (fields.title === '') {
-    return failed('Your story needs a title before publishing.')
+    return failed(t('publishTitleRequired'))
   }
   if (fields.content === '') {
-    return failed('Write your story before publishing it.')
+    return failed(t('publishContentRequired'))
   }
   if (fields.topicIds.length === 0) {
-    return failed('Pick at least one tag so readers can find your story.')
+    return failed(t('publishTagsRequired'))
   }
 
   // Publish date (f41): vacío/pasada → now(); futura → post programado. Una
   // fecha presente pero no parseable se rechaza con mensaje claro. Se resuelve
-  // ANTES de tocar la DB para no escribir nada si la fecha es inválida.
+  // ANTES de tocar la DB para no escribir nada si la fecha es inválida. El
+  // núcleo (posts-core) es puro: aquí se traduce su error a `invalidPublishDate`.
   const publishAt = resolvePublishAt(String(formData.get('publishAt') ?? ''))
-  if (!publishAt.ok) return failed(publishAt.error)
+  if (!publishAt.ok) return failed(t('invalidPublishDate'))
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -236,12 +244,12 @@ export async function publishPost (
     written = await writePost(slug)
   }
   if (written.error !== null) {
-    return failed('We couldn\'t publish your story right now. Try again in a moment.')
+    return failed(t('publishFailed'))
   }
 
   const topicsError = await syncPostTopics(supabase, written.data.id, fields.topicIds)
   if (topicsError !== null) {
-    return failed('Your story was saved, but the tags couldn\'t be updated. Try again.')
+    return failed(t('publishTagsFailed'))
   }
 
   // El feed (/) y el reader leen de la DB en cada request, pero revalidamos
@@ -256,6 +264,7 @@ export type DeleteDraftResult = { ok: true } | { ok: false, error: string }
 // status='draft' y la RLS impide tocar posts ajenos: si nada se borró, el
 // error es honesto en vez de un éxito fantasma.
 export async function deleteDraft (postId: string): Promise<DeleteDraftResult> {
+  const t = await getTranslations('errors.posts')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
@@ -263,12 +272,12 @@ export async function deleteDraft (postId: string): Promise<DeleteDraftResult> {
   try {
     const deleted = await deleteDraftRow(supabase, postId)
     if (!deleted) {
-      return { ok: false, error: 'Only your own drafts can be deleted.' }
+      return { ok: false, error: t('deleteNotOwn') }
     }
     revalidatePath('/dashboard')
     return { ok: true }
   } catch {
-    return { ok: false, error: 'We couldn\'t delete your draft right now. Try again in a moment.' }
+    return { ok: false, error: t('deleteFailed') }
   }
 }
 
@@ -282,6 +291,7 @@ export type ArchivePostResult = { ok: true } | { ok: false, error: string }
 // cambia qué hay en los listados públicos, además del dashboard se revalida la
 // home (layout) — el patrón de publishPost.
 async function setArchived (postId: string, archived: boolean): Promise<ArchivePostResult> {
+  const t = await getTranslations('errors.posts')
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (user === null) redirect(localizedPath(await getLocale(), '/signin'))
@@ -289,13 +299,13 @@ async function setArchived (postId: string, archived: boolean): Promise<ArchiveP
   try {
     const updated = await setPostArchived(supabase, postId, archived)
     if (!updated) {
-      return { ok: false, error: 'Only your own stories can be archived.' }
+      return { ok: false, error: t('archiveNotOwn') }
     }
     revalidatePath('/dashboard')
     revalidatePath('/', 'layout')
     return { ok: true }
   } catch {
-    return { ok: false, error: 'We couldn\'t update that story right now. Try again in a moment.' }
+    return { ok: false, error: t('archiveFailed') }
   }
 }
 

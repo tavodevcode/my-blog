@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthFormState } from '@/lib/actions/auth'
+import { renderWithIntl } from '@/test/render-intl'
 import { SignInForm } from './signin-form'
 
 const { signInMock } = vi.hoisted(() => ({
@@ -14,9 +15,9 @@ vi.mock('@/lib/actions/auth', () => ({
 
 async function fillAndSubmit () {
   const user = userEvent.setup()
-  await user.type(screen.getByLabelText('Email'), 'maya@example.com')
-  await user.type(screen.getByLabelText('Password'), 'una-password')
-  await user.click(screen.getByRole('button', { name: 'Sign in' }))
+  await user.type(screen.getByLabelText('Correo'), 'maya@example.com')
+  await user.type(screen.getByLabelText('Contraseña'), 'una-password')
+  await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
   return user
 }
 
@@ -26,17 +27,17 @@ describe('SignInForm', () => {
   })
 
   it('expone email y password con labels accesibles y sin error inicial', () => {
-    render(<SignInForm />)
-    expect(screen.getByLabelText('Email')).toHaveAttribute('name', 'email')
-    expect(screen.getByLabelText('Password')).toHaveAttribute('name', 'password')
+    renderWithIntl(<SignInForm />)
+    expect(screen.getByLabelText('Correo')).toHaveAttribute('name', 'email')
+    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('name', 'password')
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('el eye toggle muestra y oculta la password con aria-pressed', async () => {
     const user = userEvent.setup()
-    render(<SignInForm />)
-    const input = screen.getByLabelText('Password')
-    const toggle = screen.getByRole('button', { name: 'Show password' })
+    renderWithIntl(<SignInForm />)
+    const input = screen.getByLabelText('Contraseña')
+    const toggle = screen.getByRole('button', { name: 'Mostrar contraseña' })
 
     expect(input).toHaveAttribute('type', 'password')
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
@@ -51,19 +52,19 @@ describe('SignInForm', () => {
   })
 
   it('muestra el error de la action inline con role alert', async () => {
-    signInMock.mockResolvedValue({ error: 'That email and password don\'t match our records. Check them and try again.' })
-    render(<SignInForm />)
+    signInMock.mockResolvedValue({ error: 'Ese correo y esa contraseña no coinciden con nuestros registros.' })
+    renderWithIntl(<SignInForm />)
 
     await fillAndSubmit()
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent(/don't match our records/)
+    expect(alert).toHaveTextContent(/no coinciden con nuestros registros/)
     expect(alert).toHaveClass('bg-accent-secondary', 'text-text-primary')
   })
 
   it('envía a la action el email y la password introducidos', async () => {
     signInMock.mockResolvedValue({ error: 'cualquier error para no redirigir' })
-    render(<SignInForm />)
+    renderWithIntl(<SignInForm />)
 
     await fillAndSubmit()
     await screen.findByRole('alert')

@@ -1,4 +1,5 @@
 import { Sparkle } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 
@@ -28,6 +29,7 @@ const SPARKLE_MARKS = [
 ] as const
 
 export function NotFoundContent () {
+  const t = useTranslations('states.notFound')
   return (
     // Desktop: pt-[110px]; mobile (Q2IWC): cuerpo centrado vertical
     // (justify-center), gap 14, padding lateral 16 sin TabBar abajo.
@@ -55,25 +57,25 @@ export function NotFoundContent () {
       </div>
 
       <p className='font-caption text-[13px] font-medium tracking-[2px] text-accent-text max-md:text-xs'>
-        ERROR 404
+        {t('kicker')}
       </p>
 
       {/* Desktop: 48px; mobile (Q2IWC): 28px. */}
       <h1 className='font-heading text-[48px] font-bold leading-[1.15] text-text-primary max-md:text-[28px]'>
-        This page wandered off
+        {t('title')}
       </h1>
 
       {/* Desktop: w-[440px] text-[15px]; mobile (Q2IWC): w-[300px] text-[14px]/1.55. */}
       <p className='w-[440px] text-center font-body text-[15px] leading-[1.6] text-text-secondary max-md:w-[300px] max-md:text-[14px] max-md:leading-[1.55]'>
-        It was here a moment ago. Let&apos;s get you back to the stories.
+        {t('description')}
       </p>
 
       {/* Mobile (Q2IWC): gap 12, padding-top 6; botón secundario label corto. */}
       <div className='flex items-center gap-3.5 pt-1.5 max-md:gap-3 max-md:pt-1.5'>
-        <Button href='/'>Back home</Button>
-        <Button variant='secondary' href='/search' aria-label='Search stories'>
-          <span className='max-md:hidden'>Search stories</span>
-          <span className='hidden max-md:inline'>Search</span>
+        <Button href='/'>{t('backHome')}</Button>
+        <Button variant='secondary' href='/search' aria-label={t('searchStories')}>
+          <span className='max-md:hidden'>{t('searchStories')}</span>
+          <span className='hidden max-md:inline'>{t('searchShort')}</span>
         </Button>
       </div>
     </main>

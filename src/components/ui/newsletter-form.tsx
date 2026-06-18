@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 
 // Form del Newsletter Card uDSdb (frame Home ogQAa): input email 320×43
@@ -33,27 +34,28 @@ function CrayonInputOutline () {
 }
 
 export function NewsletterForm () {
+  const t = useTranslations('newsletter')
   return (
     <form
-      aria-label='Newsletter'
+      aria-label={t('label')}
       className='flex items-center justify-center gap-3 pt-2'
       onSubmit={(event) => event.preventDefault()}
     >
       <label htmlFor='newsletter-email' className='sr-only'>
-        Email address
+        {t('emailLabel')}
       </label>
       <span className='crayon-field relative inline-flex rounded-full'>
         <input
           id='newsletter-email'
           type='email'
-          placeholder='you@example.com'
+          placeholder={t('emailPlaceholder')}
           autoComplete='email'
           className='h-[43px] w-80 rounded-full bg-surface-input px-5 font-body text-sm text-text-primary outline-none placeholder:text-text-muted'
         />
         <CrayonInputOutline />
       </span>
-      <Button type='submit' disabled title='Subscriptions are not available yet'>
-        Subscribe
+      <Button type='submit' disabled title={t('unavailable')}>
+        {t('subscribe')}
       </Button>
     </form>
   )

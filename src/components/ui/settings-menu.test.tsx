@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-intl'
 import { SettingsMenu } from './settings-menu'
 
 vi.mock('@/lib/actions/auth', () => ({
@@ -8,10 +9,10 @@ vi.mock('@/lib/actions/auth', () => ({
 
 describe('SettingsMenu', () => {
   it('Profile y Account son links reales por ?section=, con el activo marcado', () => {
-    render(<SettingsMenu active='profile' />)
+    renderWithIntl(<SettingsMenu active='profile' />)
 
-    const profile = screen.getByRole('link', { name: 'Profile' })
-    const account = screen.getByRole('link', { name: 'Account' })
+    const profile = screen.getByRole('link', { name: 'Perfil' })
+    const account = screen.getByRole('link', { name: 'Cuenta' })
     expect(profile).toHaveAttribute('href', '/settings')
     expect(account).toHaveAttribute('href', '/settings?section=account')
     expect(profile).toHaveAttribute('aria-current', 'page')
@@ -20,25 +21,25 @@ describe('SettingsMenu', () => {
   })
 
   it('con Account activo el estado se mueve de Profile a Account', () => {
-    render(<SettingsMenu active='account' />)
+    renderWithIntl(<SettingsMenu active='account' />)
 
-    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Profile' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Cuenta' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Perfil' })).not.toHaveAttribute('aria-current')
   })
 
   it('Notifications y Newsletter son presentacionales (sin link muerto)', () => {
-    render(<SettingsMenu active='profile' />)
+    renderWithIntl(<SettingsMenu active='profile' />)
 
-    expect(screen.getByText('Notifications')).toBeInTheDocument()
-    expect(screen.getByText('Newsletter')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Notifications' })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Newsletter' })).toBeNull()
+    expect(screen.getByText('Notificaciones')).toBeInTheDocument()
+    expect(screen.getByText('Boletín')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Notificaciones' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Boletín' })).toBeNull()
   })
 
   it('Sign out es un submit real (Server Action de la f8), no un link', () => {
-    render(<SettingsMenu active='profile' />)
+    renderWithIntl(<SettingsMenu active='profile' />)
 
-    const signOutButton = screen.getByRole('button', { name: 'Sign out' })
+    const signOutButton = screen.getByRole('button', { name: 'Cerrar sesión' })
     expect(signOutButton).toHaveAttribute('type', 'submit')
     expect(signOutButton.closest('form')).not.toBeNull()
   })

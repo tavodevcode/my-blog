@@ -15,22 +15,24 @@ describe('validateCoverFile', () => {
     }
   })
 
-  it('rechaza un tipo no soportado con mensaje claro', () => {
+  it('rechaza un tipo no soportado con una CLAVE de error i18n (f57)', () => {
     const result = validateCoverFile({ type: 'image/gif', size: 1024 })
     expect(result.ok).toBe(false)
     if (result.ok) throw new Error('debería rechazar gif')
-    expect(result.error).toMatch(/PNG, JPEG or WebP/)
+    // cover-upload es puro y locale-agnóstico: devuelve la clave que el
+    // CoverImagePicker traduce con forms.write.coverPicker (no un string).
+    expect(result.error).toBe('errorInvalidType')
   })
 
   it('rechaza un PDF (no imagen)', () => {
     expect(validateCoverFile({ type: 'application/pdf', size: 1024 }).ok).toBe(false)
   })
 
-  it('rechaza un archivo por encima del límite de 5 MB', () => {
+  it('rechaza un archivo por encima del límite de 5 MB con la clave errorTooLarge', () => {
     const result = validateCoverFile({ type: 'image/png', size: MAX_COVER_BYTES + 1 })
     expect(result.ok).toBe(false)
     if (result.ok) throw new Error('debería rechazar el archivo grande')
-    expect(result.error).toMatch(/under 5 MB/)
+    expect(result.error).toBe('errorTooLarge')
   })
 
   it('acepta un archivo justo en el límite de 5 MB', () => {

@@ -1,6 +1,7 @@
 'use client'
 
 import { Mail } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useActionState } from 'react'
 import { AuthPasswordField } from '@/components/ui/auth-password-field'
 import { AuthTextField } from '@/components/ui/auth-text-field'
@@ -17,10 +18,11 @@ import { signIn, type AuthFormState } from '@/lib/actions/auth'
 const INITIAL_STATE: AuthFormState = { error: null }
 
 export function SignInForm () {
+  const t = useTranslations('forms.auth')
   const [state, formAction, pending] = useActionState(signIn, INITIAL_STATE)
 
   return (
-    <form action={formAction} aria-label='Sign in' className='flex flex-col items-center gap-3.5 max-md:w-full'>
+    <form action={formAction} aria-label={t('signInLabel')} className='flex flex-col items-center gap-3.5 max-md:w-full'>
       {state.error !== null && (
         <p
           role='alert'
@@ -32,26 +34,26 @@ export function SignInForm () {
       <AuthTextField
         id='signin-email'
         name='email'
-        label='Email'
+        label={t('emailLabel')}
         type='email'
-        placeholder='you@example.com'
+        placeholder={t('emailPlaceholder')}
         icon={Mail}
         autoComplete='email'
         required
       />
       <AuthPasswordField
         id='signin-password'
-        label='Password'
-        placeholder='Your password'
+        label={t('passwordLabel')}
+        placeholder={t('passwordPlaceholder')}
         autoComplete='current-password'
       />
       <div className='flex w-[360px] justify-end max-md:w-full'>
         <TransitionLink href='/reset-password' className='font-caption text-xs text-accent-text'>
-          Forgot your password?
+          {t('forgotPassword')}
         </TransitionLink>
       </div>
       <Button type='submit' disabled={pending} className='h-[42px] w-[360px] max-md:w-full'>
-        Sign in
+        {t('signInSubmit')}
       </Button>
     </form>
   )

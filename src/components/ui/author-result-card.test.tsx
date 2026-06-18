@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { renderWithIntl } from '@/test/render-intl'
 import { AuthorResultCard } from './author-result-card'
 import type { AuthorResultCardProps } from './author-result-card'
 
@@ -22,7 +23,7 @@ const AUTHOR = {
 
 // Render por defecto: viewer anónimo (ve el botón Follow, estado no-seguido).
 function renderCard (props: Partial<AuthorResultCardProps> = {}) {
-  return render(
+  return renderWithIntl(
     <AuthorResultCard
       author={AUTHOR}
       viewerId={null}
@@ -59,19 +60,19 @@ describe('AuthorResultCard', () => {
 
   it('muestra el conteo real de stories con plural correcto', () => {
     renderCard()
-    expect(screen.getByText('Wrote 4 stories')).toBeInTheDocument()
+    expect(screen.getByText('Escribió 4 historias')).toBeInTheDocument()
   })
 
   it('usa singular para un único story', () => {
     renderCard({ author: { ...AUTHOR, stories: 1 } })
-    expect(screen.getByText('Wrote 1 story')).toBeInTheDocument()
+    expect(screen.getByText('Escribió 1 historia')).toBeInTheDocument()
   })
 
   it('cablea el FollowButton real (f52), no un disabled honesto', () => {
     renderCard()
     // Ya no es un <button disabled>: es el FollowButton de la f48 (label
     // "Follow {autor}", habilitado; anónimo → la action redirige a /signin).
-    const follow = screen.getByRole('button', { name: 'Follow Maya Linde' })
+    const follow = screen.getByRole('button', { name: 'Seguir a Maya Linde' })
     expect(follow).toBeEnabled()
     expect(follow).toHaveAttribute('aria-pressed', 'false')
     // Va por encima del stretched link (z-10 en el wrapper) y es solo-desktop.
@@ -82,15 +83,15 @@ describe('AuthorResultCard', () => {
 
   it('refleja el estado Following cuando el viewer ya sigue al autor (f52)', () => {
     renderCard({ viewerId: 'viewer-1', isFollowing: true })
-    const follow = screen.getByRole('button', { name: 'Following Maya Linde' })
-    expect(follow).toHaveTextContent('Following')
+    const follow = screen.getByRole('button', { name: 'Siguiendo a Maya Linde' })
+    expect(follow).toHaveTextContent('Siguiendo')
     expect(follow).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('no muestra el botón Follow en la card del propio viewer (f52)', () => {
     // viewer === autor: no te sigues a ti mismo (mismo criterio que el perfil).
     renderCard({ viewerId: AUTHOR.id })
-    expect(screen.queryByRole('button', { name: /^Follow(ing)? Maya Linde$/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^(Seguir a|Siguiendo a) Maya Linde$/ })).toBeNull()
     expect(screen.getByRole('link', { name: 'Maya Linde' })).toBeInTheDocument()
   })
 
@@ -110,7 +111,7 @@ describe('AuthorResultCard', () => {
   it('en mobile la card es full-width con chevron y sin Follow (frame qadJm, f22)', () => {
     const { container } = renderCard()
     expect(container.querySelector('article')).toHaveClass('max-md:w-full')
-    const wrapper = screen.getByRole('button', { name: 'Follow Maya Linde' }).closest('span.z-10')
+    const wrapper = screen.getByRole('button', { name: 'Seguir a Maya Linde' }).closest('span.z-10')
     expect(wrapper).toHaveClass('max-md:hidden')
     const chevron = container.querySelector('svg.lucide-chevron-right')
     expect(chevron).toHaveAttribute('aria-hidden', 'true')

@@ -1,7 +1,7 @@
 'use client'
 
 import { CircleAlert } from 'lucide-react'
-import { NextIntlClientProvider } from 'next-intl'
+import { NextIntlClientProvider, useTranslations } from 'next-intl'
 import { Geist, Inter, Playfair_Display as PlayfairDisplay } from 'next/font/google'
 import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
@@ -35,6 +35,30 @@ function localeFromPath (): typeof routing.locales[number] {
     : routing.defaultLocale
 }
 
+// El contenido del error vive en su PROPIO componente para poder llamar
+// useTranslations: el provider se monta dentro de GlobalError, así que un hook
+// de traducción solo es válido por debajo de él (no en el componente que lo monta).
+function GlobalErrorContent ({ reset }: { reset: () => void }) {
+  const t = useTranslations('states.error')
+  return (
+    <main id='main' tabIndex={-1} className='flex min-h-dvh items-center justify-center px-16 py-20'>
+      <div className='w-[580px] max-w-full'>
+        <EmptyState
+          icon={CircleAlert}
+          headingLevel='h1'
+          title={t('title')}
+          description={t('description')}
+        >
+          <div className='flex items-center justify-center gap-3.5'>
+            <Button onClick={reset}>{t('tryAgain')}</Button>
+            <Button variant='secondary' href='/'>{t('backHome')}</Button>
+          </div>
+        </EmptyState>
+      </div>
+    </main>
+  )
+}
+
 export default function GlobalError ({
   error,
   reset,
@@ -54,21 +78,7 @@ export default function GlobalError ({
     <html lang={locale} className={`${playfairDisplay.variable} ${inter.variable} ${geist.variable}`}>
       <body>
         <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
-          <main id='main' tabIndex={-1} className='flex min-h-dvh items-center justify-center px-16 py-20'>
-            <div className='w-[580px] max-w-full'>
-              <EmptyState
-                icon={CircleAlert}
-                headingLevel='h1'
-                title='Something went sideways'
-                description='An unexpected error interrupted the story. Nothing was lost — try again, or head back to the stories.'
-              >
-                <div className='flex items-center justify-center gap-3.5'>
-                  <Button onClick={reset}>Try again</Button>
-                  <Button variant='secondary' href='/'>Back home</Button>
-                </div>
-              </EmptyState>
-            </div>
-          </main>
+          <GlobalErrorContent reset={reset} />
         </NextIntlClientProvider>
       </body>
     </html>

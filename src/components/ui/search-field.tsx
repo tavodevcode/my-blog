@@ -1,6 +1,7 @@
 'use client'
 
 import { Search, X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'
 import { CrayonFieldOutline } from '@/components/ui/crayon-field-outline'
 
@@ -19,6 +20,7 @@ export interface SearchFieldProps {
 }
 
 export function SearchField ({ initialQuery = '' }: SearchFieldProps) {
+  const t = useTranslations('states.search')
   const [value, setValue] = useState(initialQuery)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -42,8 +44,8 @@ export function SearchField ({ initialQuery = '' }: SearchFieldProps) {
         name='q'
         value={value}
         onChange={(event) => setValue(event.target.value)}
-        aria-label='Search stories, authors and topics'
-        placeholder='Search stories…'
+        aria-label={t('fieldLabel')}
+        placeholder={t('fieldPlaceholder')}
         autoComplete='off'
         className='min-w-0 flex-1 bg-transparent font-body text-base font-medium text-text-primary outline-none placeholder:text-text-muted'
       />
@@ -51,7 +53,7 @@ export function SearchField ({ initialQuery = '' }: SearchFieldProps) {
         <button
           type='button'
           onClick={clear}
-          aria-label='Clear search'
+          aria-label={t('clearSearch')}
           className='relative z-10 shrink-0 text-text-muted'
         >
           <X aria-hidden='true' className='h-4 w-4' />

@@ -47,15 +47,15 @@ describe('not-found raíz (iDUxR)', () => {
     render(await NotFound())
     expect(screen.getByText('ERROR 404')).toHaveClass('text-accent-text')
     expect(
-      screen.getByRole('heading', { level: 1, name: 'This page wandered off' })
+      screen.getByRole('heading', { level: 1, name: 'Esta página se perdió' })
     ).toHaveClass('font-heading')
-    expect(screen.getByText(/It was here a moment ago/)).toBeInTheDocument()
+    expect(screen.getByText(/Estaba aquí hace un momento/)).toBeInTheDocument()
   })
 
-  it('CTAs del diseño: Back home → / y Search stories → /search', async () => {
+  it('CTAs del diseño: Volver al inicio → / y Buscar historias → /search', async () => {
     render(await NotFound())
-    expect(screen.getByRole('link', { name: 'Back home' })).toHaveAttribute('href', '/')
-    // El 404 monta MobileNav (Q2IWC, f22) que también tiene un link "Search stories";
+    expect(screen.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/')
+    // El 404 monta MobileNav (Q2IWC, f22) que también tiene un link "Buscar historias";
     // el CTA secundario vive en <main>; se aísla con querySelector.
     const main = screen.getByRole('main')
     const searchCta = main.querySelector('a[href="/search"]')

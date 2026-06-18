@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clapPost } from '@/lib/actions/engagement'
+import { renderWithIntl } from '@/test/render-intl'
 import { ClapButton } from './clap-button'
 
 // La action se mockea: el comportamiento real contra la DB (incremento,
@@ -19,16 +20,16 @@ describe('ClapButton', () => {
   })
 
   it('sin clap propio: aria-pressed=false, color text-secondary y contador visible', () => {
-    render(<ClapButton postId='post-1' totalClaps={17} userClaps={0} />)
-    const button = screen.getByRole('button', { name: 'Clap for this story (17 claps, 0 yours)' })
+    renderWithIntl(<ClapButton postId='post-1' totalClaps={17} userClaps={0} />)
+    const button = screen.getByRole('button', { name: 'Aplaude esta historia (17 aplausos, 0 tuyos)' })
     expect(button).toHaveAttribute('aria-pressed', 'false')
     expect(button).toHaveClass('text-text-secondary')
     expect(screen.getByText('17')).toHaveClass('font-caption', 'text-[13px]', 'text-text-muted')
   })
 
   it('con claps propios: aria-pressed=true y accent-text (token accesible, ≥3:1)', () => {
-    render(<ClapButton postId='post-1' totalClaps={20} userClaps={3} />)
-    const button = screen.getByRole('button', { name: 'Clap for this story (20 claps, 3 yours)' })
+    renderWithIntl(<ClapButton postId='post-1' totalClaps={20} userClaps={3} />)
+    const button = screen.getByRole('button', { name: 'Aplaude esta historia (20 aplausos, 3 tuyos)' })
     expect(button).toHaveAttribute('aria-pressed', 'true')
     // El color es el único diferenciador del estado clapped → debe cumplir
     // WCAG 1.4.11 (≥3:1). accent-text pasa; accent-primary (2.20:1) no.
@@ -39,12 +40,12 @@ describe('ClapButton', () => {
   it('al clickar llama a clapPost y refleja los totales reales que devuelve', async () => {
     clapPostMock.mockResolvedValue({ ok: true, totalClaps: 18, userClaps: 1 })
     const user = userEvent.setup()
-    render(<ClapButton postId='post-1' totalClaps={17} userClaps={0} />)
+    renderWithIntl(<ClapButton postId='post-1' totalClaps={17} userClaps={0} />)
 
     await user.click(screen.getByRole('button'))
 
     expect(clapPostMock).toHaveBeenCalledWith('post-1')
-    const button = await screen.findByRole('button', { name: 'Clap for this story (18 claps, 1 yours)' })
+    const button = await screen.findByRole('button', { name: 'Aplaude esta historia (18 aplausos, 1 tuyos)' })
     expect(button).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('18')).toBeInTheDocument()
   })
@@ -52,7 +53,7 @@ describe('ClapButton', () => {
   it('si la action falla muestra el error como alert y no toca el contador', async () => {
     clapPostMock.mockResolvedValue({ ok: false, error: 'We couldn\'t send your clap right now. Try again in a moment.' })
     const user = userEvent.setup()
-    render(<ClapButton postId='post-1' totalClaps={17} userClaps={0} />)
+    renderWithIntl(<ClapButton postId='post-1' totalClaps={17} userClaps={0} />)
 
     await user.click(screen.getByRole('button'))
 

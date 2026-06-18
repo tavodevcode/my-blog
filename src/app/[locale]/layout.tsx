@@ -43,11 +43,12 @@ export async function generateMetadata (
       template: `%s — ${t('siteName')}`,
     },
     description: t('siteDescription'),
-    // Discoverability del feed RSS (feature 55): Next emite el <link rel=alternate>
-    // en el <head>. El feed por locale llega en la f57; por ahora apunta al feed raíz.
+    // Discoverability del feed RSS: Next emite el <link rel=alternate> en el
+    // <head>. Feed por locale (f57): apunta a /{locale}/feed.xml para que cada
+    // documento ofrezca el feed en su idioma (el /feed.xml raíz redirige a /es).
     alternates: {
       types: {
-        'application/rss+xml': '/feed.xml',
+        'application/rss+xml': `/${locale}/feed.xml`,
       },
     },
   }

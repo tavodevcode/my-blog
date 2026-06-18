@@ -1,56 +1,34 @@
 import { Bird, Feather, HeartHandshake } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { getTranslations } from 'next-intl/server'
+import { useTranslations } from 'next-intl'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
+import { localizedAlternates } from '@/lib/seo/alternates'
 
 // About fiel al frame m30S7a: hero (kicker + título + intro + About Plate),
-// Values (3 cards con Value Mark), Numbers row y CTA. Página 100% ESTÁTICA:
-// todo el copy (incluidos los números de marketing, precedente trust line f6)
-// sale del diseño tal cual. El Nav (About activo por la ruta /about) y el
+// Values (3 cards con Value Mark), Numbers row y CTA. El COPY sale de los
+// mensajes (pages.about): título, intro, valores y números (de marketing,
+// precedente trust line f6). El Nav (About activo por la ruta /about) y el
 // Footer los pone el layout del grupo (main) (f3). Estructura exacta en
-// progress/explore_about_page.md.
+// progress/explore_about_page.md. i18n (f57): copy y metadata localizados.
 
-const PAGE_INTRO =
-  'gusblog is a small publishing house disguised as a website. No feeds that never end, no metrics that shout. Just writers who take their time, and readers who appreciate that.'
+// Los iconos de los valores se emparejan por posición con `pages.about.values`.
+const VALUE_ICONS: readonly LucideIcon[] = [HeartHandshake, Feather, Bird]
 
-interface ValueCardContent {
-  icon: LucideIcon
-  title: string
-  description: string
-}
+interface ValueContent { title: string, description: string }
+interface NumberContent { value: string, label: string }
 
-const VALUES: readonly ValueCardContent[] = [
-  {
-    icon: HeartHandshake,
-    title: 'Be kind',
-    description:
-      'Comments are letters, not megaphones. We edit for warmth and read twice before replying.',
-  },
-  {
-    icon: Feather,
-    title: 'Write honestly',
-    description:
-      'No growth hacks, no content strategies. Write the thing you would want to find.',
-  },
-  {
-    icon: Bird,
-    title: 'No noise',
-    description:
-      'One newsletter a week. No pop-ups, no autoplay, nothing that blinks at you.',
-  },
-]
-
-const NUMBERS: ReadonlyArray<{ value: string, label: string }> = [
-  { value: '2,400', label: 'writers' },
-  { value: '18k', label: 'weekly readers' },
-  { value: '1', label: 'good story every Sunday' },
-]
-
-export function generateMetadata (): Metadata {
+export async function generateMetadata (
+  { params }: { params: Promise<{ locale: string }> }
+): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'pages.about' })
   return {
-    title: 'About — gusblog',
-    description: PAGE_INTRO,
+    title: t('title'),
+    description: t('intro'),
+    alternates: localizedAlternates(locale, '/about'),
   }
 }
 
@@ -79,7 +57,7 @@ function ValueMark ({ icon: Icon }: { icon: LucideIcon }) {
 
 // <768px (M Values de E4IT27, f22): la card pasa a fila full-width — mark a
 // la izquierda y título+texto alineados a la izquierda (padding 16, gap 14).
-function ValueCard ({ icon, title, description }: ValueCardContent) {
+function ValueCard ({ icon, title, description }: ValueContent & { icon: LucideIcon }) {
   return (
     <article className='flex flex-1 flex-col items-center gap-3 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-7 text-center shadow-featured max-md:flex-row max-md:items-center max-md:gap-3.5 max-md:p-4 max-md:text-left'>
       <ValueMark icon={icon} />
@@ -96,19 +74,22 @@ function ValueCard ({ icon, title, description }: ValueCardContent) {
 // 1 col, numbers 3 col compactos (padding [0,32,28,32]) y CTA solo con
 // Start writing (el frame recorta Read stories).
 export default function AboutPage () {
+  const t = useTranslations('pages.about')
+  const values = t.raw('values') as ValueContent[]
+  const numbers = t.raw('numbers') as NumberContent[]
   return (
     <main id='main' tabIndex={-1}>
       <header className='flex flex-col items-center gap-[18px] px-[120px] pb-12 pt-14 max-md:gap-3.5 max-md:px-4 max-md:pb-6 max-md:pt-7'>
         <span className='font-caption text-xs font-medium tracking-[1.5px] text-text-muted max-md:text-[11px]'>
-          ABOUT GUSBLOG
+          {t('kicker')}
         </span>
 
         <h1 className='w-[720px] text-center font-heading text-[50px] font-bold leading-[1.15] text-text-primary max-md:w-full max-md:text-[32px] max-md:leading-[1.18]'>
-          A quiet corner of the internet
+          {t('title')}
         </h1>
 
         <p className='w-[580px] text-center font-body text-[17px] leading-[1.7] text-text-secondary max-md:w-[330px] max-md:max-w-full max-md:text-sm max-md:leading-[1.6]'>
-          {PAGE_INTRO}
+          {t('intro')}
         </p>
 
         {/* About Plate 860×380 (full-width 200h rotado −1.5° en mobile):
@@ -129,24 +110,24 @@ export default function AboutPage () {
       </header>
 
       <section
-        aria-label='Our quiet terms'
+        aria-label={t('valuesHeading')}
         className='flex flex-col items-center gap-8 px-[120px] pb-14 pt-6 max-md:items-stretch max-md:gap-4 max-md:px-4 max-md:pb-6 max-md:pt-2'
       >
         <h2 className='font-heading text-[30px] font-bold leading-[1.2] text-text-primary max-md:text-[22px]'>
-          Our quiet terms
+          {t('valuesHeading')}
         </h2>
         <div className='flex w-full items-stretch gap-10 max-md:flex-col max-md:gap-4'>
-          {VALUES.map((value) => (
-            <ValueCard key={value.title} {...value} />
+          {values.map((value, index) => (
+            <ValueCard key={value.title} icon={VALUE_ICONS[index] ?? Feather} title={value.title} description={value.description} />
           ))}
         </div>
       </section>
 
       <section
-        aria-label='gusblog in numbers'
+        aria-label={t('numbersLabel')}
         className='flex items-start justify-between px-[220px] pb-14 pt-4 max-md:px-8 max-md:pb-7 max-md:pt-0'
       >
-        {NUMBERS.map(({ value, label }) => (
+        {numbers.map(({ value, label }) => (
           <div key={label} className='flex flex-col items-center gap-1 max-md:gap-0.5'>
             <p className='font-heading text-[44px] font-bold leading-[1.1] text-accent-text max-md:text-[30px]'>
               {value}
@@ -157,18 +138,18 @@ export default function AboutPage () {
       </section>
 
       <section
-        aria-label='Pull up a chair'
+        aria-label={t('ctaHeading')}
         className='flex flex-col items-center gap-4 px-[120px] pb-[72px] max-md:gap-3 max-md:px-4 max-md:pb-7'
       >
         <h2 className='font-heading text-[30px] font-bold leading-[1.2] text-text-primary max-md:text-[22px]'>
-          Pull up a chair
+          {t('ctaHeading')}
         </h2>
         <div className='flex items-center gap-3.5'>
           <Button href='/write' className='h-[42px] w-[138px]'>
-            Start writing
+            {t('startWriting')}
           </Button>
           <Button variant='secondary' href='/' className='h-[42px] w-[131px] max-md:hidden'>
-            Read stories
+            {t('readStories')}
           </Button>
         </div>
       </section>

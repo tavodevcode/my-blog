@@ -13,7 +13,7 @@ test('un notFound() dentro de (main) muestra UN solo TopNav y UN solo Footer', a
 
   // El contenido del 404 está presente (no es un error genérico de Next).
   await expect(
-    page.getByRole('heading', { level: 1, name: 'This page wandered off' })
+    page.getByRole('heading', { level: 1, name: 'Esta página se perdió' })
   ).toBeVisible()
 
   if (isMobile) {
@@ -32,9 +32,9 @@ test('una URL raíz sin match sigue mostrando el 404 con su chrome propio', asyn
   expect(response?.status()).toBe(404)
 
   await expect(
-    page.getByRole('heading', { level: 1, name: 'This page wandered off' })
+    page.getByRole('heading', { level: 1, name: 'Esta página se perdió' })
   ).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Back home' })).toHaveAttribute('href', '/es')
+  await expect(page.getByRole('link', { name: 'Volver al inicio' })).toHaveAttribute('href', '/es')
 
   if (isMobile) {
     await expect(page.getByRole('navigation', { name: 'Móvil', exact: true })).toHaveCount(1)

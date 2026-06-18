@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getSettingsProfile } from '@/lib/queries/get-settings-profile'
 import type { SettingsProfile } from '@/lib/queries/get-settings-profile'
-import SettingsPage, { metadata } from './page'
+import { renderWithIntl } from '@/test/render-intl'
+import SettingsPage, { generateMetadata } from './page'
 
 // Server Component: se mockea la capa de datos (patrón del test de /write)
 // más el listado de ilustraciones del filesystem y el redirect de Next.
@@ -70,42 +71,44 @@ describe('/settings (page)', () => {
   })
 
   it('por defecto renderiza header, menú con Profile activo y el form Public profile', async () => {
-    render(await SettingsPage(pageProps()))
+    renderWithIntl(await SettingsPage(pageProps()))
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
-    expect(screen.getByText('Your corner, your rules.')).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Settings sections' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('form', { name: 'Public profile' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Display name')).toHaveValue('June Okafor')
-    expect(screen.getByLabelText('Email')).toBeDisabled()
-    expect(screen.queryByRole('form', { name: 'Account' })).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeInTheDocument()
+    expect(screen.getByText('Tu rincón, tus reglas.')).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Secciones de ajustes' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Perfil' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('form', { name: 'Perfil público' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Nombre visible')).toHaveValue('June Okafor')
+    expect(screen.getByLabelText('Correo')).toBeDisabled()
+    expect(screen.queryByRole('form', { name: 'Cuenta' })).toBeNull()
   })
 
   it('?section=account renderiza el form de password con Account activo', async () => {
-    render(await SettingsPage(pageProps({ section: 'account' })))
+    renderWithIntl(await SettingsPage(pageProps({ section: 'account' })))
 
-    expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('form', { name: 'Account' })).toBeInTheDocument()
-    expect(screen.getByLabelText('New password')).toBeInTheDocument()
-    expect(screen.queryByRole('form', { name: 'Public profile' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Cuenta' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('form', { name: 'Cuenta' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Nueva contraseña')).toBeInTheDocument()
+    expect(screen.queryByRole('form', { name: 'Perfil público' })).toBeNull()
   })
 
   it('el selector de avatar ofrece solo las ilustraciones generated-*', async () => {
     const user = userEvent.setup()
-    render(await SettingsPage(pageProps()))
+    renderWithIntl(await SettingsPage(pageProps()))
 
-    await user.click(screen.getByRole('button', { name: 'Change photo' }))
-    expect(screen.getAllByRole('button', { name: /^Use portrait generated-/ })).toHaveLength(2)
+    await user.click(screen.getByRole('button', { name: 'Cambiar foto' }))
+    expect(screen.getAllByRole('button', { name: /^Usar el retrato generated-/ })).toHaveLength(2)
     expect(screen.queryByRole('button', { name: /paper-grain/ })).toBeNull()
   })
 
   it('una sección desconocida cae en Profile (sin secciones fantasma)', async () => {
-    render(await SettingsPage(pageProps({ section: 'notifications' })))
-    expect(screen.getByRole('form', { name: 'Public profile' })).toBeInTheDocument()
+    renderWithIntl(await SettingsPage(pageProps({ section: 'notifications' })))
+    expect(screen.getByRole('form', { name: 'Perfil público' })).toBeInTheDocument()
   })
 
-  it('expone el metadata del documento', () => {
-    expect(metadata.title).toBe('Settings — gusblog')
+  it('generateMetadata localiza el título del documento + hreflang/canonical', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ locale: 'es' }) })
+    expect(meta.title).toBe('Ajustes')
+    expect(meta.alternates?.languages).toEqual({ es: '/es/settings', en: '/en/settings' })
   })
 })

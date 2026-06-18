@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-intl'
 import NewPasswordPage from './page'
 
 vi.mock('@/lib/actions/auth', () => ({
@@ -29,7 +30,7 @@ function mockSession (hasUser: boolean) {
 }
 
 async function renderPage (params: { code?: string } = {}) {
-  render(await NewPasswordPage({ searchParams: Promise.resolve(params) }))
+  renderWithIntl(await NewPasswordPage({ searchParams: Promise.resolve(params) }))
 }
 
 describe('NewPasswordPage (/new-password, frame r4RbTx)', () => {
@@ -41,31 +42,31 @@ describe('NewPasswordPage (/new-password, frame r4RbTx)', () => {
   it('con sesión de recovery muestra heading, subtítulo y el formulario del diseño', async () => {
     mockSession(true)
     await renderPage()
-    expect(screen.getByRole('heading', { level: 1, name: 'Choose a new password' }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Elige una contraseña nueva' }))
       .toHaveClass('font-heading', 'font-bold')
-    expect(screen.getByText('Almost there — make this one memorable.')).toBeInTheDocument()
-    expect(screen.getByLabelText('New password')).toHaveAttribute('type', 'password')
-    expect(screen.getByLabelText('Repeat new password')).toHaveAttribute('type', 'password')
-    expect(screen.getByRole('button', { name: 'Save new password' })).toBeInTheDocument()
-    expect(screen.getByText(/You'll stay signed in on this device/))
+    expect(screen.getByText('Casi está — que esta sea fácil de recordar.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Nueva contraseña')).toHaveAttribute('type', 'password')
+    expect(screen.getByLabelText('Repite la nueva contraseña')).toHaveAttribute('type', 'password')
+    expect(screen.getByRole('button', { name: 'Guardar nueva contraseña' })).toBeInTheDocument()
+    expect(screen.getByText(/Tras guardar, seguirás con la sesión iniciada en este dispositivo/))
       .toHaveClass('font-caption', 'text-text-muted')
   })
 
   it('muestra la cita y el caption de la página cuatro de la guía de campo', async () => {
     mockSession(true)
     await renderPage()
-    expect(screen.getByText('“A fresh key for an old door.”')).toBeInTheDocument()
-    expect(screen.getByText('— The gusblog field guide, page four')).toBeInTheDocument()
+    expect(screen.getByText('«Una llave nueva para una puerta vieja.»')).toBeInTheDocument()
+    expect(screen.getByText('— La guía de campo de gusblog, página cuatro')).toBeInTheDocument()
   })
 
   it('sin sesión de recovery muestra el estado honesto con CTA a /reset-password', async () => {
     mockSession(false)
     await renderPage()
-    expect(screen.getByText(/This reset link has expired or was already used/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Request a new link' }))
+    expect(screen.getByText(/Este enlace de restablecimiento caducó o ya se usó/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Pedir un enlace nuevo' }))
       .toHaveAttribute('href', '/reset-password')
-    expect(screen.queryByLabelText('New password')).toBeNull()
-    expect(screen.queryByText(/You'll stay signed in/)).toBeNull()
+    expect(screen.queryByLabelText('Nueva contraseña')).toBeNull()
+    expect(screen.queryByText(/seguirás con la sesión iniciada/)).toBeNull()
   })
 
   it('con ?code= delega en /auth/recovery, que sí puede escribir las cookies del exchange', async () => {
@@ -79,7 +80,7 @@ describe('NewPasswordPage (/new-password, frame r4RbTx)', () => {
   it('no renderiza toggle ni Google (nodos enabled:false del frame)', async () => {
     mockSession(true)
     await renderPage()
-    expect(screen.queryByRole('navigation', { name: 'Authentication' })).toBeNull()
+    expect(screen.queryByRole('navigation', { name: 'Autenticación' })).toBeNull()
     expect(screen.queryByRole('button', { name: /Google/ })).toBeNull()
   })
 })

@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { renderWithIntl } from '@/test/render-intl'
 import { TopicHeader } from './topic-header'
 
 const TOPIC = {
@@ -14,7 +15,7 @@ const RELATED = [
 ]
 
 function renderHeader (overrides: Partial<Parameters<typeof TopicHeader>[0]> = {}) {
-  return render(
+  return renderWithIntl(
     <TopicHeader
       topic={TOPIC}
       stats={{ stories: 142, writers: 38 }}
@@ -28,7 +29,7 @@ function renderHeader (overrides: Partial<Parameters<typeof TopicHeader>[0]> = {
 describe('TopicHeader', () => {
   it('renderiza kicker TOPIC, nombre como h1 Playfair 54 y descripción centrada', () => {
     renderHeader()
-    expect(screen.getByText('TOPIC')).toHaveClass('font-caption', 'text-text-muted')
+    expect(screen.getByText('TEMA')).toHaveClass('font-caption', 'text-text-muted')
     const title = screen.getByRole('heading', { level: 1, name: 'Essays' })
     expect(title).toHaveClass('font-heading', 'text-[54px]', 'font-bold')
     expect(screen.getByText(TOPIC.description)).toHaveClass(
@@ -47,31 +48,31 @@ describe('TopicHeader', () => {
 
   it('muestra stats reales "N stories · N writers" en Geist 13', () => {
     renderHeader()
-    const stats = screen.getByText(/142 stories/)
+    const stats = screen.getByText(/142 historias/)
     expect(stats).toHaveClass('font-caption', 'text-[13px]')
-    expect(stats).toHaveTextContent('38 writers')
+    expect(stats).toHaveTextContent('38 autores')
   })
 
   it('singulariza las stats cuando hay 1 story / 1 writer', () => {
     renderHeader({ stats: { stories: 1, writers: 1 } })
-    const stats = screen.getByText(/1 story/)
-    expect(stats).toHaveTextContent('1 writer')
-    expect(stats).not.toHaveTextContent('writers')
+    const stats = screen.getByText(/1 historia/)
+    expect(stats).toHaveTextContent('1 autor')
+    expect(stats).not.toHaveTextContent('autores')
   })
 
   it('Follow topic y Share están deshabilitados honestos con title', () => {
     renderHeader()
-    const follow = screen.getByRole('button', { name: 'Follow topic' })
+    const follow = screen.getByRole('button', { name: 'Seguir tema' })
     expect(follow).toBeDisabled()
-    expect(follow).toHaveAttribute('title', 'Following topics is not available yet')
-    const share = screen.getByRole('button', { name: 'Share' })
+    expect(follow).toHaveAttribute('title', 'Seguir temas aún no está disponible')
+    const share = screen.getByRole('button', { name: 'Compartir' })
     expect(share).toBeDisabled()
-    expect(share).toHaveAttribute('title', 'Sharing is not available yet')
+    expect(share).toHaveAttribute('title', 'Compartir aún no está disponible')
   })
 
   it('RELATED enlaza cada topic relacionado a su /topic/[slug]', () => {
     renderHeader()
-    expect(screen.getByText('RELATED')).toBeInTheDocument()
+    expect(screen.getByText('RELACIONADOS')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Slow living' })).toHaveAttribute(
       'href', '/topic/slow-living'
     )
@@ -93,7 +94,7 @@ describe('TopicHeader', () => {
       related: [],
       topic: { slug: 'essays', name: 'Essays', description: null },
     })
-    expect(screen.queryByText('RELATED')).toBeNull()
+    expect(screen.queryByText('RELACIONADOS')).toBeNull()
     expect(screen.queryByText(TOPIC.description)).toBeNull()
   })
 })

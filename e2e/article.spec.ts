@@ -24,17 +24,17 @@ test('el artículo del seed muestra byline con año, cuerpo y More stories', asy
   await expect(
     page.getByRole('heading', { level: 1, name: 'El río recuerda' })
   ).toBeVisible()
-  // El byline es el único meta con año ("Jun 8, 2026 · 12 min read"); las
+  // El byline es el único meta con año ("8 jun 2026 · 12 min de lectura"); las
   // cards de More stories muestran la fecha corta sin año.
-  await expect(page.getByText(/, \d{4} · \d+ min read/)).toBeVisible()
+  await expect(page.getByText(/\d{4} · \d+ min de lectura/)).toBeVisible()
   await expect(
-    page.getByRole('heading', { level: 2, name: 'More stories like this' })
+    page.getByRole('heading', { level: 2, name: 'Más historias como esta' })
   ).toBeVisible()
   // "Browse all {topic}" navega al topic real del post desde la f13
   // (el-rio-recuerda pertenece a nature y essays; el orden del embed de
   // PostgREST no está garantizado, de ahí la alternancia).
   await expect(
-    page.getByRole('link', { name: /Browse all (nature|essays)/ })
+    page.getByRole('link', { name: /Ver todo en (Nature|Essays)/ })
   ).toHaveAttribute('href', /\/topic\/(nature|essays)$/)
 })
 

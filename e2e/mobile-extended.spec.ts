@@ -65,22 +65,22 @@ test('sin sesión: ruta 404 no produce scroll horizontal a 390px y muestra Mobil
   await expect(page.getByRole('navigation', { name: 'Móvil', exact: true })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Pestañas móviles' })).toHaveCount(0)
   // Elementos estructurales del frame Q2IWC. El contenido del 404 (NotFoundContent)
-  // sigue en inglés en A1+A2 (se traduce en la f57); solo el chrome está en español.
-  await expect(page.getByRole('heading', { name: 'This page wandered off' })).toBeVisible()
+  // ya está traducido (f57): tanto el chrome como la pantalla van en español.
+  await expect(page.getByRole('heading', { name: 'Esta página se perdió' })).toBeVisible()
   await expect(page.getByText('ERROR 404')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Back home' })).toBeVisible()
-  // Acotar al main: el CTA "Search stories" del 404 (pantalla, inglés), no el icono
-  // de búsqueda del MobileNav (chrome, "Buscar historias") con nombre distinto.
-  await expect(page.locator('main').getByRole('link', { name: 'Search stories' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Volver al inicio' })).toBeVisible()
+  // Acotar al main: el CTA "Buscar historias" del 404 (pantalla) comparte texto con
+  // el icono de búsqueda del MobileNav (chrome); ambos en español tras la f57.
+  await expect(page.locator('main').getByRole('link', { name: 'Buscar historias' })).toBeVisible()
   await expectNoHorizontalScroll(page, route)
 })
 
 test('con sesión: rutas protegidas no producen scroll horizontal a 390px', async ({ page }) => {
   // Login con usuario del seed.
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   const privateRoutes = [
@@ -99,18 +99,18 @@ test('con sesión: rutas protegidas no producen scroll horizontal a 390px', asyn
 test('/library móvil: header izq, tabs cortos Saved/History/Highlights, TabBar bookmark activo', async ({ page }) => {
   // Login con usuario del seed (puede tener bookmarks).
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/library')
-  await expect(page.getByRole('heading', { level: 1, name: 'Your library' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Tu biblioteca' })).toBeVisible()
 
-  // Tabs cortos en mobile (XUkWY): Saved / History / Highlights.
-  await expect(page.getByText('Saved', { exact: true })).toBeVisible()
-  await expect(page.getByText('History', { exact: true })).toBeVisible()
-  await expect(page.getByText('Highlights', { exact: true })).toBeVisible()
+  // Tabs cortos en mobile (XUkWY): Guardadas / Historial / Destacados.
+  await expect(page.getByText('Guardadas', { exact: true })).toBeVisible()
+  await expect(page.getByText('Historial', { exact: true })).toBeVisible()
+  await expect(page.getByText('Destacados', { exact: true })).toBeVisible()
 
   // TabBar visible con bookmark activo.
   const tabBar = page.getByRole('navigation', { name: 'Pestañas móviles' })
@@ -125,16 +125,16 @@ test('/library móvil: header izq, tabs cortos Saved/History/Highlights, TabBar 
 
 test('/dashboard móvil: header, 3 stat cards en fila, lista stories, CTA centrado, TabBar home activo', async ({ page }) => {
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/dashboard')
-  await expect(page.getByRole('heading', { level: 1, name: 'Your stories' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Tus historias' })).toBeVisible()
 
   // 3 stat cards en fila (fXa3U): la región los contiene.
-  const statsRegion = page.getByRole('region', { name: 'Your stats' })
+  const statsRegion = page.getByRole('region', { name: 'Tus estadísticas' })
   await expect(statsRegion).toBeVisible()
   const cards = statsRegion.locator('article')
   await expect(cards).toHaveCount(3)
@@ -152,7 +152,7 @@ test('/dashboard móvil: header, 3 stat cards en fila, lista stories, CTA centra
   }
 
   // CTA centrado al final (fXa3U).
-  await expect(page.getByRole('link', { name: 'Write a new story' })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Escribir una historia' })).toBeVisible()
 
   // MobileNav visible, sin tabs de desktop visibles.
   await expect(page.getByRole('navigation', { name: 'Móvil', exact: true })).toBeVisible()
@@ -162,24 +162,24 @@ test('/dashboard móvil: header, 3 stat cards en fila, lista stories, CTA centra
 
 test('/settings móvil: header, card de perfil encima del menú, 4 filas con chevron, TabBar user activo', async ({ page }) => {
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/settings')
-  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
-  await expect(page.getByText('Your corner, your rules.')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeVisible()
+  await expect(page.getByText('Tu rincón, tus reglas.')).toBeVisible()
 
   // Card de perfil: formulario con campos.
-  await expect(page.getByLabel('Display name')).toBeVisible()
-  await expect(page.getByLabel('Bio')).toBeVisible()
+  await expect(page.getByLabel('Nombre visible')).toBeVisible()
+  await expect(page.getByLabel('Biografía')).toBeVisible()
 
   // Menú inferior: 4 filas (Profile oculta en mobile, pero Account/Notifications/Newsletter/Sign out visibles).
-  await expect(page.getByRole('link', { name: 'Account' })).toBeVisible()
-  await expect(page.getByText('Notifications')).toBeVisible()
-  await expect(page.getByText('Newsletter')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Cuenta' })).toBeVisible()
+  await expect(page.getByText('Notificaciones')).toBeVisible()
+  await expect(page.getByText('Boletín')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toBeVisible()
 
   // TabBar con user-round activo.
   const tabBar = page.getByRole('navigation', { name: 'Pestañas móviles' })

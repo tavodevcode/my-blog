@@ -29,17 +29,17 @@ test('subir un cover propio a Storage → cover en el editor → publish → cov
 
   // ── Signin con un usuario del seed ──
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   // ── /write: subir el cover propio vía el input file (browse) ──
   await page.goto('/es/write')
-  await page.getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('textbox', { name: 'Story' }).fill(body)
+  await page.getByRole('textbox', { name: 'Título' }).fill(title)
+  await page.getByRole('textbox', { name: 'Historia' }).fill(body)
 
-  await page.getByLabel('Upload a cover image').setInputFiles({
+  await page.getByLabel('Subir una imagen de portada').setInputFiles({
     name: 'my-cover.png',
     mimeType: 'image/png',
     buffer: PNG_1X1,
@@ -47,7 +47,7 @@ test('subir un cover propio a Storage → cover en el editor → publish → cov
 
   // El upload termina y el cover elegido aparece como imagen, servido desde la
   // URL pública de Storage (no de /images/…).
-  const cover = page.getByRole('img', { name: 'Cover image' })
+  const cover = page.getByRole('img', { name: 'Imagen de portada' })
   await expect(cover).toBeVisible({ timeout: 15000 })
   const coverSrc = await cover.getAttribute('src')
   // next/image reescribe el src a /_next/image?url=…; la URL original va dentro.
@@ -57,9 +57,9 @@ test('subir un cover propio a Storage → cover en el editor → publish → cov
   expect(objectPath).toBeTruthy()
 
   // ── Topic real del seed (≥1 exigido para publicar) ──
-  await page.getByRole('button', { name: 'Add tag' }).click()
+  await page.getByRole('button', { name: 'Añadir etiqueta' }).click()
   await page.getByRole('menuitem', { name: 'Craft' }).click()
-  await expect(page.getByRole('button', { name: 'Remove tag Craft' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Quitar la etiqueta Craft' })).toBeVisible()
 
   // ── Feature 43: el cover debe CARGAR de verdad, no solo estar en el DOM.
   // Antes (con dangerouslyAllowLocalIP=false) next/image devolvía 400 '"url"
@@ -78,7 +78,7 @@ test('subir un cover propio a Storage → cover en el editor → publish → cov
   )
 
   // ── Publish → /post/[slug] ──
-  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-storage-cover-${runId}$`))
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
@@ -100,9 +100,9 @@ test('arrastrar un archivo no soportado (gif) muestra error y no sube nada', asy
   test.skip(isMobile, 'el flujo de la dropzone se prueba en desktop')
 
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/write')
@@ -111,7 +111,7 @@ test('arrastrar un archivo no soportado (gif) muestra error y no sube nada', asy
   // saltaría y la validación pura lo rechaza con un mensaje claro. Lo probamos
   // directamente con el helper de validación a través del input forzando el gif
   // por setInputFiles (browse) y comprobando el error inline.
-  await page.getByLabel('Upload a cover image').setInputFiles({
+  await page.getByLabel('Subir una imagen de portada').setInputFiles({
     name: 'animation.gif',
     mimeType: 'image/gif',
     buffer: Buffer.from('GIF89a', 'ascii'),
@@ -119,6 +119,6 @@ test('arrastrar un archivo no soportado (gif) muestra error y no sube nada', asy
 
   // Scoped al alert del picker (Next monta otro role=alert vacío, el route
   // announcer): se localiza por el texto del mensaje de validación.
-  await expect(page.getByText(/Use a PNG, JPEG or WebP image/)).toBeVisible()
-  await expect(page.getByRole('img', { name: 'Cover image' })).toHaveCount(0)
+  await expect(page.getByText(/Usa una imagen PNG, JPEG o WebP/)).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Imagen de portada' })).toHaveCount(0)
 })

@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthFormState } from '@/lib/actions/auth'
+import { renderWithIntl } from '@/test/render-intl'
 import { NewPasswordForm } from './new-password-form'
 
 const { updatePasswordMock } = vi.hoisted(() => ({
@@ -14,9 +15,9 @@ vi.mock('@/lib/actions/auth', () => ({
 
 async function fillAndSubmit (password: string, repeat: string) {
   const user = userEvent.setup()
-  await user.type(screen.getByLabelText('New password'), password)
-  await user.type(screen.getByLabelText('Repeat new password'), repeat)
-  await user.click(screen.getByRole('button', { name: 'Save new password' }))
+  await user.type(screen.getByLabelText('Nueva contraseña'), password)
+  await user.type(screen.getByLabelText('Repite la nueva contraseña'), repeat)
+  await user.click(screen.getByRole('button', { name: 'Guardar nueva contraseña' }))
   return user
 }
 
@@ -26,9 +27,9 @@ describe('NewPasswordForm', () => {
   })
 
   it('expone los campos New password y Repeat new password con names password/repeat', () => {
-    render(<NewPasswordForm />)
-    const password = screen.getByLabelText('New password')
-    const repeat = screen.getByLabelText('Repeat new password')
+    renderWithIntl(<NewPasswordForm />)
+    const password = screen.getByLabelText('Nueva contraseña')
+    const repeat = screen.getByLabelText('Repite la nueva contraseña')
     expect(password).toHaveAttribute('type', 'password')
     expect(password).toHaveAttribute('name', 'password')
     expect(repeat).toHaveAttribute('type', 'password')
@@ -37,22 +38,22 @@ describe('NewPasswordForm', () => {
   })
 
   it('muestra la hint row del diseño: At least 8 characters…', () => {
-    render(<NewPasswordForm />)
+    renderWithIntl(<NewPasswordForm />)
     expect(
-      screen.getByText('At least 8 characters, and different from the last one')
+      screen.getByText('Al menos 8 caracteres, y distinta de la anterior')
     ).toHaveClass('font-caption', 'text-text-muted')
   })
 
   it('el campo Repeat usa el icono lock-keyhole (r4RbTx) en vez de lock', () => {
-    render(<NewPasswordForm />)
-    const repeat = screen.getByLabelText('Repeat new password')
+    renderWithIntl(<NewPasswordForm />)
+    const repeat = screen.getByLabelText('Repite la nueva contraseña')
     const field = repeat.closest('div')
     expect(field?.querySelector('svg.lucide-lock-keyhole')).not.toBeNull()
   })
 
   it('envía a la action la password y su repetición', async () => {
     updatePasswordMock.mockResolvedValue({ error: 'cualquier error para no redirigir' })
-    render(<NewPasswordForm />)
+    renderWithIntl(<NewPasswordForm />)
 
     await fillAndSubmit('nueva-password-9', 'nueva-password-9')
     await screen.findByRole('alert')
@@ -63,13 +64,13 @@ describe('NewPasswordForm', () => {
   })
 
   it('muestra el error de la action (p. ej. passwords distintas) con role alert', async () => {
-    updatePasswordMock.mockResolvedValue({ error: 'Those passwords don\'t match — type the same one twice.' })
-    render(<NewPasswordForm />)
+    updatePasswordMock.mockResolvedValue({ error: 'Esas contraseñas no coinciden: escribe la misma dos veces.' })
+    renderWithIntl(<NewPasswordForm />)
 
     await fillAndSubmit('nueva-password-9', 'otra-distinta')
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent(/don't match/)
+    expect(alert).toHaveTextContent(/no coinciden/)
     expect(alert).toHaveClass('bg-accent-secondary', 'text-text-primary')
   })
 })

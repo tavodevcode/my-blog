@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useActionState } from 'react'
 import { Button } from '@/components/ui/button'
 import { requestPasswordReset, type AuthFormState } from '@/lib/actions/auth'
@@ -17,10 +18,11 @@ export interface ResendEmailFormProps {
 }
 
 export function ResendEmailForm ({ email }: ResendEmailFormProps) {
+  const t = useTranslations('forms.auth')
   const [state, formAction, pending] = useActionState(requestPasswordReset, INITIAL_STATE)
 
   return (
-    <form action={formAction} aria-label='Resend reset email' className='flex flex-col items-center gap-5 max-md:w-full'>
+    <form action={formAction} aria-label={t('resendEmailLabel')} className='flex flex-col items-center gap-5 max-md:w-full'>
       {state.error !== null && (
         <p
           role='alert'
@@ -31,7 +33,7 @@ export function ResendEmailForm ({ email }: ResendEmailFormProps) {
       )}
       <input type='hidden' name='email' value={email} />
       <Button type='submit' disabled={pending} className='h-[42px] w-[145px]'>
-        Resend email
+        {t('resendEmail')}
       </Button>
     </form>
   )

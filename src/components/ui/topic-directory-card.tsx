@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { TagPill } from '@/components/ui/tag-pill'
 import { TransitionLink } from '@/components/ui/transition-link'
 
@@ -22,17 +23,14 @@ export interface TopicDirectoryCardProps {
   }
 }
 
-function countLabel (count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`
-}
-
 export function TopicDirectoryCard ({ topic }: TopicDirectoryCardProps) {
+  const t = useTranslations('cards')
   return (
     <article className='motion-card-rise motion-hover-lift relative flex flex-col gap-3 rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-7 py-7 shadow-featured max-md:gap-2.5 max-md:p-[18px]'>
       <div className='flex items-center justify-between gap-3'>
         {/* TagPill como badge (sin href): el link real es el stretched link del
             nombre, así que el pill no anida un segundo enlace. */}
-        <TagPill className='z-10'>{countLabel(topic.stories, 'story', 'stories')}</TagPill>
+        <TagPill className='z-10'>{t('stories', { count: topic.stories })}</TagPill>
         <ChevronRight aria-hidden='true' className='h-[18px] w-[18px] shrink-0 text-text-muted' />
       </div>
 

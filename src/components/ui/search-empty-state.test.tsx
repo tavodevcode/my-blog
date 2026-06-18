@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { renderWithIntl } from '@/test/render-intl'
 import { SearchEmptyState } from './search-empty-state'
 
 const SUGGESTIONS = [
@@ -10,19 +11,19 @@ const SUGGESTIONS = [
 ]
 
 describe('SearchEmptyState', () => {
-  it('muestra el título del diseño "We looked everywhere" y el texto de ayuda', () => {
-    render(<SearchEmptyState suggestions={SUGGESTIONS} />)
+  it('muestra el título del diseño "Buscamos por todas partes" y el texto de ayuda', () => {
+    renderWithIntl(<SearchEmptyState suggestions={SUGGESTIONS} />)
     expect(
-      screen.getByRole('heading', { name: 'We looked everywhere' })
+      screen.getByRole('heading', { name: 'Buscamos por todas partes' })
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/No stories about that yet\. Try different words/)
+      screen.getByText(/Todavía no hay historias sobre eso\. Prueba con otras palabras/)
     ).toBeInTheDocument()
   })
 
-  it('TRY enlaza las sugerencias a sus topic pages reales', () => {
-    render(<SearchEmptyState suggestions={SUGGESTIONS} />)
-    expect(screen.getByText('TRY')).toBeInTheDocument()
+  it('PRUEBA enlaza las sugerencias a sus topic pages reales', () => {
+    renderWithIntl(<SearchEmptyState suggestions={SUGGESTIONS} />)
+    expect(screen.getByText('PRUEBA')).toBeInTheDocument()
     for (const topic of SUGGESTIONS) {
       expect(screen.getByRole('link', { name: topic.name })).toHaveAttribute(
         'href', `/topic/${topic.slug}`
@@ -31,25 +32,25 @@ describe('SearchEmptyState', () => {
   })
 
   it('las acciones llevan a /write y /topics', () => {
-    render(<SearchEmptyState suggestions={SUGGESTIONS} />)
-    expect(screen.getByRole('link', { name: 'Write it yourself' })).toHaveAttribute(
+    renderWithIntl(<SearchEmptyState suggestions={SUGGESTIONS} />)
+    expect(screen.getByRole('link', { name: 'Escríbela tú' })).toHaveAttribute(
       'href', '/write'
     )
-    expect(screen.getByRole('link', { name: 'Browse topics' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Explorar temas' })).toHaveAttribute(
       'href', '/topics'
     )
   })
 
   it('la ilustración es decorativa (aria-hidden, sin alt útil)', () => {
-    render(<SearchEmptyState suggestions={SUGGESTIONS} />)
+    renderWithIntl(<SearchEmptyState suggestions={SUGGESTIONS} />)
     expect(screen.queryByRole('img')).toBeNull()
   })
 
   it('sin sugerencias omite la fila TRY sin romper', () => {
-    render(<SearchEmptyState suggestions={[]} />)
-    expect(screen.queryByText('TRY')).toBeNull()
+    renderWithIntl(<SearchEmptyState suggestions={[]} />)
+    expect(screen.queryByText('PRUEBA')).toBeNull()
     expect(
-      screen.getByRole('heading', { name: 'We looked everywhere' })
+      screen.getByRole('heading', { name: 'Buscamos por todas partes' })
     ).toBeInTheDocument()
   })
 })

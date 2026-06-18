@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Skeleton } from '@/components/ui/skeleton'
 
 // Loading de /authors (LOADING — SKELETON de R13FeO). El directorio NO es una
@@ -25,9 +26,10 @@ function AuthorCardSkeleton () {
 }
 
 export default function AuthorsLoading () {
+  const t = useTranslations('states.loading')
   return (
     <main id='main' tabIndex={-1} aria-busy='true'>
-      <p role='status' className='sr-only'>Loading authors…</p>
+      <p role='status' className='sr-only'>{t('authors')}</p>
 
       <header className='flex flex-col items-center gap-3.5 px-[120px] pb-10 pt-[52px] max-md:gap-2.5 max-md:px-4 max-md:pb-5 max-md:pt-7'>
         <Skeleton className='h-3.5 w-[80px] rounded-md' />
@@ -35,7 +37,7 @@ export default function AuthorsLoading () {
         <Skeleton className='h-4 w-[520px] max-w-full rounded-md' />
       </header>
 
-      <section aria-label='All authors' className='px-[120px] pb-16 pt-6 max-md:px-4 max-md:pb-7 max-md:pt-3'>
+      <section aria-label={t('allAuthors')} className='px-[120px] pb-16 pt-6 max-md:px-4 max-md:pb-7 max-md:pt-3'>
         <div className='grid grid-cols-3 gap-10 max-md:grid-cols-1 max-md:gap-5'>
           {Array.from({ length: 6 }, (_, i) => (
             <AuthorCardSkeleton key={i} />

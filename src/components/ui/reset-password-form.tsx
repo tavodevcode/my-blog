@@ -1,6 +1,7 @@
 'use client'
 
 import { Mail } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useActionState } from 'react'
 import { AuthTextField } from '@/components/ui/auth-text-field'
 import { Button } from '@/components/ui/button'
@@ -13,10 +14,11 @@ import { requestPasswordReset, type AuthFormState } from '@/lib/actions/auth'
 const INITIAL_STATE: AuthFormState = { error: null }
 
 export function ResetPasswordForm () {
+  const t = useTranslations('forms.auth')
   const [state, formAction, pending] = useActionState(requestPasswordReset, INITIAL_STATE)
 
   return (
-    <form action={formAction} aria-label='Reset your password' className='flex flex-col items-center gap-5 max-md:w-full'>
+    <form action={formAction} aria-label={t('resetLabel')} className='flex flex-col items-center gap-5 max-md:w-full'>
       {state.error !== null && (
         <p
           role='alert'
@@ -28,15 +30,15 @@ export function ResetPasswordForm () {
       <AuthTextField
         id='reset-email'
         name='email'
-        label='Email'
+        label={t('emailLabel')}
         type='email'
-        placeholder='you@example.com'
+        placeholder={t('emailPlaceholder')}
         icon={Mail}
         autoComplete='email'
         required
       />
       <Button type='submit' disabled={pending} className='h-[42px] w-[360px] max-md:w-full'>
-        Send reset link
+        {t('sendResetLink')}
       </Button>
     </form>
   )

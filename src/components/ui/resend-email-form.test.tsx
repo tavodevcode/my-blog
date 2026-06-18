@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AuthFormState } from '@/lib/actions/auth'
+import { renderWithIntl } from '@/test/render-intl'
 import { ResendEmailForm } from './resend-email-form'
 
 const { requestPasswordResetMock } = vi.hoisted(() => ({
@@ -18,8 +19,8 @@ describe('ResendEmailForm', () => {
   })
 
   it('renderiza el botón Resend email de 145×42 sin error inicial', () => {
-    render(<ResendEmailForm email='june@example.com' />)
-    const button = screen.getByRole('button', { name: 'Resend email' })
+    renderWithIntl(<ResendEmailForm email='june@example.com' />)
+    const button = screen.getByRole('button', { name: 'Reenviar correo' })
     expect(button).toHaveClass('h-[42px]', 'w-[145px]')
     expect(screen.queryByRole('alert')).toBeNull()
   })
@@ -27,9 +28,9 @@ describe('ResendEmailForm', () => {
   it('reenvía con el email del solicitante vía hidden input (acción real, no decorativa)', async () => {
     requestPasswordResetMock.mockResolvedValue({ error: 'cualquier error para no redirigir' })
     const user = userEvent.setup()
-    render(<ResendEmailForm email='june@example.com' />)
+    renderWithIntl(<ResendEmailForm email='june@example.com' />)
 
-    await user.click(screen.getByRole('button', { name: 'Resend email' }))
+    await user.click(screen.getByRole('button', { name: 'Reenviar correo' }))
     await screen.findByRole('alert')
 
     const formData = requestPasswordResetMock.mock.calls[0]?.[1]
@@ -37,14 +38,14 @@ describe('ResendEmailForm', () => {
   })
 
   it('muestra el error de la action (p. ej. rate limit de envío) con role alert', async () => {
-    requestPasswordResetMock.mockResolvedValue({ error: 'We just sent you an email — give it a minute before asking for another.' })
+    requestPasswordResetMock.mockResolvedValue({ error: 'Acabamos de enviarte un correo: espera un minuto antes de pedir otro.' })
     const user = userEvent.setup()
-    render(<ResendEmailForm email='june@example.com' />)
+    renderWithIntl(<ResendEmailForm email='june@example.com' />)
 
-    await user.click(screen.getByRole('button', { name: 'Resend email' }))
+    await user.click(screen.getByRole('button', { name: 'Reenviar correo' }))
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent(/give it a minute/)
+    expect(alert).toHaveTextContent(/espera un minuto/)
     expect(alert).toHaveClass('bg-accent-secondary', 'text-text-primary')
   })
 })

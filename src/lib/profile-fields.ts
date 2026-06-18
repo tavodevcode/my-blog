@@ -9,9 +9,18 @@ export interface ProfileFieldValues {
   avatar: string | null
 }
 
+// Códigos de error de campo (feature 57): el núcleo es puro y NO conoce i18n,
+// así que devuelve un código estable por error; la Server Action (settings.ts)
+// lo traduce vía el namespace `errors.settings`. Cada código mapea 1:1 a una key.
+export type ProfileFieldErrorCode =
+  | 'nameEmpty'
+  | 'usernameEmpty'
+  | 'usernameLength'
+  | 'usernameFormat'
+
 export interface ProfileFieldErrors {
-  name?: string
-  username?: string
+  name?: ProfileFieldErrorCode
+  username?: ProfileFieldErrorCode
 }
 
 // Mismos límites que el CHECK de la DB (char_length between 3 and 39).
@@ -44,18 +53,18 @@ export function validateProfileFields (fields: ProfileFieldValues): ProfileField
   const errors: ProfileFieldErrors = {}
 
   if (fields.name === '') {
-    errors.name = 'Your display name can\'t be empty.'
+    errors.name = 'nameEmpty'
   }
 
   if (fields.username === '') {
-    errors.username = 'Pick a username — it\'s your public address.'
+    errors.username = 'usernameEmpty'
   } else if (
     fields.username.length < USERNAME_MIN_LENGTH ||
     fields.username.length > USERNAME_MAX_LENGTH
   ) {
-    errors.username = 'Usernames need between 3 and 39 characters.'
+    errors.username = 'usernameLength'
   } else if (!USERNAME_PATTERN.test(fields.username)) {
-    errors.username = 'Usernames can only use lowercase letters, numbers and hyphens.'
+    errors.username = 'usernameFormat'
   }
 
   return errors

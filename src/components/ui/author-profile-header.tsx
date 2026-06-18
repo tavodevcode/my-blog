@@ -1,4 +1,5 @@
 import { Sparkle } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { Avatar } from '@/components/ui/avatar'
 import { FollowButton } from '@/components/ui/follow-button'
 import { sharedElementStyle, viewTransitionName } from '@/lib/motion/view-transition-name'
@@ -44,19 +45,13 @@ const SPARKLE_MARKS = [
   'left-[470px] top-[210px] h-3 w-3 rotate-[25deg]',
 ] as const
 
-// Pluraliza "story"→"stories" (y→ies) y palabras regulares ("follower"→
-// "followers") por sufijo simple.
-function countLabel (count: number, singular: string): string {
-  if (count === 1) return `${count} ${singular}`
-  const plural = singular.endsWith('y') ? `${singular.slice(0, -1)}ies` : `${singular}s`
-  return `${count} ${plural}`
-}
-
 // <768px (M Profile Header de tC60Z, f22): padding [28,16,24,16], gap 12,
 // avatar 92, nombre 30, tagline 14/1.55 a 300w, acciones gap 12. Los
 // sparkles decorativos son solo-desktop: sus posiciones absolutas (420/990px)
 // caen fuera del viewport 390 y generarían scroll horizontal.
 export function AuthorProfileHeader ({ author, stats, viewerId, viewerFollowing }: AuthorProfileHeaderProps) {
+  const t = useTranslations('cards')
+  const tAuthor = useTranslations('author')
   const isOwnProfile = viewerId !== null && viewerId === author.id
   return (
     <header className='relative flex flex-col items-center gap-[18px] px-[120px] pb-10 pt-14 max-md:gap-3 max-md:px-4 max-md:pb-6 max-md:pt-7'>
@@ -90,7 +85,7 @@ export function AuthorProfileHeader ({ author, stats, viewerId, viewerFollowing 
           // 10.14 dark (AA ✓).
           <span
             role='img'
-            aria-label={`${author.name}, sin foto de perfil`}
+            aria-label={tAuthor('noPhoto', { name: author.name })}
             style={sharedElementStyle('authorAvatar', author.username)}
             className='flex h-[116px] w-[116px] items-center justify-center rounded-full border-2 border-crayon bg-surface-secondary font-heading text-5xl font-bold text-text-primary shadow-crayon max-md:h-[92px] max-md:w-[92px] max-md:text-4xl'
           >
@@ -109,9 +104,9 @@ export function AuthorProfileHeader ({ author, stats, viewerId, viewerFollowing 
       )}
 
       <p className='flex items-center gap-2.5 font-caption text-[13px] font-medium text-text-primary max-md:gap-2'>
-        {countLabel(stats.stories, 'story')}
+        {t('stories', { count: stats.stories })}
         <span aria-hidden='true' className='h-[3px] w-[3px] rounded-full bg-text-muted' />
-        {countLabel(stats.followers, 'follower')}
+        {t('followers', { count: stats.followers })}
       </p>
 
       {/* Follow real (f48): client island con estado Follow/Following persistido

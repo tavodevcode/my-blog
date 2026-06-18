@@ -55,16 +55,16 @@ function renderEditor () {
 // y confirma con "Set date". Devuelve el value 'YYYY-MM-DD15T09:00' resultante
 // (hora por defecto 09:00). `scope` es la sidebar Story settings.
 async function scheduleFutureDate (user: ReturnType<typeof userEvent.setup>, scope: HTMLElement): Promise<string> {
-  await user.click(within(scope).getByRole('button', { name: 'Publish date' }))
+  await user.click(within(scope).getByRole('button', { name: 'Fecha de publicación' }))
   for (let i = 0; i < 12; i++) {
-    await user.click(screen.getByRole('button', { name: 'Next month' }))
+    await user.click(screen.getByRole('button', { name: 'Mes siguiente' }))
   }
   // El día 15 del mes visible (el grid expone cada día como botón con su fecha
-  // legible; el 15 siempre existe). Se localiza por el número, no por la fecha
-  // legible completa, para no recomputar el mes en el test.
+  // legible; el 15 siempre existe). Se localiza por el número al INICIO del
+  // aria-label ("15 de junio de 2026"), sin recomputar el mes en el test.
   const grid = screen.getByRole('grid')
-  await user.click(within(grid).getByRole('button', { name: /\b15,/ }))
-  await user.click(screen.getByRole('button', { name: 'Set date' }))
+  await user.click(within(grid).getByRole('button', { name: /^15 / }))
+  await user.click(screen.getByRole('button', { name: 'Fijar fecha' }))
   return scope.querySelector('input[name="publishAt"]')?.getAttribute('value') ?? ''
 }
 
@@ -77,9 +77,9 @@ describe('WriteEditor', () => {
   it('renderiza el Editor Bar de Mkyd0: logo a /, badge Draft, Save draft, Publish y avatar', () => {
     renderEditor()
     expect(screen.getByRole('link', { name: 'gusblog' })).toHaveAttribute('href', '/')
-    expect(screen.getByText('Draft')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save draft' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Publish' })).toBeInTheDocument()
+    expect(screen.getByText('Borrador')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Publicar' })).toBeInTheDocument()
     // El avatar es ahora el botón del UserMenu (f47); la imagen sigue presente.
     expect(screen.getByRole('img', { name: 'Maya Linde' })).toBeInTheDocument()
   })
@@ -87,7 +87,7 @@ describe('WriteEditor', () => {
   // ── Chrome del editor (f47): volver al dashboard + UserMenu ──
   it('tiene un back link a /dashboard en el Editor Bar (desktop, fiel a Mkyd0)', () => {
     renderEditor()
-    const back = screen.getByRole('link', { name: 'Dashboard' })
+    const back = screen.getByRole('link', { name: 'Panel' })
     expect(back).toHaveAttribute('href', '/dashboard')
     // Solo-desktop: en mobile la salida al dashboard la cubre la X (abajo).
     expect(back).toHaveClass('max-md:hidden')
@@ -122,17 +122,17 @@ describe('WriteEditor', () => {
 
   it('en mobile (P9L6xs): X cierra a /dashboard, logo/Save draft/avatar solo-desktop y badge centrado', () => {
     renderEditor()
-    const close = screen.getByRole('link', { name: 'Close editor' })
+    const close = screen.getByRole('link', { name: 'Cerrar editor' })
     expect(close).toHaveAttribute('href', '/dashboard')
     expect(close).toHaveClass('hidden', 'max-md:flex')
     expect(screen.getByRole('link', { name: 'gusblog' })).toHaveClass('max-md:hidden')
-    expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveClass('max-md:hidden')
-    expect(screen.getByRole('button', { name: 'Save draft' })).toHaveClass('max-md:hidden')
+    expect(screen.getByRole('link', { name: 'Panel' })).toHaveClass('max-md:hidden')
+    expect(screen.getByRole('button', { name: 'Guardar borrador' })).toHaveClass('max-md:hidden')
     // El UserMenu del editor es solo-desktop (su contenedor max-md:hidden); en
     // mobile el acceso al dashboard lo cubre la X.
     expect(screen.getByRole('button', { name: 'Menú de cuenta de Maya Linde' }).closest('span'))
       .toHaveClass('max-md:hidden')
-    expect(screen.getByText('Draft').parentElement)
+    expect(screen.getByText('Borrador').parentElement)
       .toHaveClass('max-md:absolute', 'max-md:left-1/2')
   })
 
@@ -146,18 +146,18 @@ describe('WriteEditor', () => {
 
   it('la sidebar Story settings es solo-desktop pero sus inputs siguen en el form (visibility=public)', () => {
     renderEditor()
-    const aside = screen.getByRole('complementary', { name: 'Story settings' })
+    const aside = screen.getByRole('complementary', { name: 'Ajustes de la historia' })
     expect(aside).toHaveClass('max-md:hidden')
-    expect(within(aside).getByRole('radio', { name: /Public/ })).toBeChecked()
+    expect(within(aside).getByRole('radio', { name: /Pública/ })).toBeChecked()
   })
 
   it('el radio Unlisted está habilitado (f40) y arranca sin marcar; Public es el default', () => {
     renderEditor()
-    const aside = screen.getByRole('complementary', { name: 'Story settings' })
-    const unlisted = within(aside).getByRole('radio', { name: /Unlisted/ })
+    const aside = screen.getByRole('complementary', { name: 'Ajustes de la historia' })
+    const unlisted = within(aside).getByRole('radio', { name: /No listada/ })
     expect(unlisted).toBeEnabled()
     expect(unlisted).not.toBeChecked()
-    expect(within(aside).getByRole('radio', { name: /Public/ })).toBeChecked()
+    expect(within(aside).getByRole('radio', { name: /Pública/ })).toBeChecked()
   })
 
   it('al elegir Unlisted, Publish envía visibility=unlisted a la action', async () => {
@@ -169,12 +169,12 @@ describe('WriteEditor', () => {
     const user = userEvent.setup()
     renderEditor()
 
-    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.click(screen.getByRole('textbox', { name: 'Título' }))
     await user.paste('La panadería')
-    await user.click(screen.getByRole('radio', { name: /Unlisted/ }))
-    expect(screen.getByRole('radio', { name: /Unlisted/ })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: /No listada/ }))
+    expect(screen.getByRole('radio', { name: /No listada/ })).toBeChecked()
 
-    await user.click(screen.getByRole('button', { name: 'Publish' }))
+    await user.click(screen.getByRole('button', { name: 'Publicar' }))
     await screen.findByRole('alert')
 
     const formData = publishPostMock.mock.calls[0]?.[1]
@@ -183,20 +183,20 @@ describe('WriteEditor', () => {
 
   it('expone título y cuerpo como campos accesibles dentro del form', () => {
     renderEditor()
-    const form = screen.getByRole('form', { name: 'Write a story' })
-    expect(within(form).getByRole('textbox', { name: 'Title' })).toHaveAttribute('name', 'title')
-    expect(within(form).getByRole('textbox', { name: 'Story' })).toHaveAttribute('name', 'body')
+    const form = screen.getByRole('form', { name: 'Escribir una historia' })
+    expect(within(form).getByRole('textbox', { name: 'Título' })).toHaveAttribute('name', 'title')
+    expect(within(form).getByRole('textbox', { name: 'Historia' })).toHaveAttribute('name', 'body')
   })
 
   // ── f50: estructura sin <form> anidado ──
   it('Publish y Save draft están FUERA del form de publicar y se asocian con form="write-form"', async () => {
     const user = userEvent.setup()
     renderEditor()
-    const form = screen.getByRole('form', { name: 'Write a story' })
+    const form = screen.getByRole('form', { name: 'Escribir una historia' })
     expect(form).toHaveAttribute('id', 'write-form')
 
-    const publish = screen.getByRole('button', { name: 'Publish' })
-    const saveDraft = screen.getByRole('button', { name: 'Save draft' })
+    const publish = screen.getByRole('button', { name: 'Publicar' })
+    const saveDraft = screen.getByRole('button', { name: 'Guardar borrador' })
     // Viven en la barra (header), no dentro del <form>...
     expect(form).not.toContainElement(publish)
     expect(form).not.toContainElement(saveDraft)
@@ -215,7 +215,7 @@ describe('WriteEditor', () => {
   it('el <form> del Sign out (UserMenu) NO queda anidado dentro del form de publicar (f50)', async () => {
     const user = userEvent.setup()
     const { container } = renderEditor()
-    const publishForm = screen.getByRole('form', { name: 'Write a story' })
+    const publishForm = screen.getByRole('form', { name: 'Escribir una historia' })
 
     // El editor declara exactamente UN form propio (el de publicar) en reposo;
     // el del UserMenu solo se monta al abrir el menú.
@@ -232,30 +232,30 @@ describe('WriteEditor', () => {
 
   it('el sidebar muestra Story settings con ambas visibilidades y el date picker (f41/f45)', () => {
     renderEditor()
-    const aside = screen.getByRole('complementary', { name: 'Story settings' })
-    expect(within(aside).getByRole('heading', { name: 'Story settings' })).toBeInTheDocument()
-    expect(within(aside).getByRole('radio', { name: /Public/ })).toBeChecked()
-    expect(within(aside).getByRole('radio', { name: /Unlisted/ })).toBeEnabled()
+    const aside = screen.getByRole('complementary', { name: 'Ajustes de la historia' })
+    expect(within(aside).getByRole('heading', { name: 'Ajustes de la historia' })).toBeInTheDocument()
+    expect(within(aside).getByRole('radio', { name: /Pública/ })).toBeChecked()
+    expect(within(aside).getByRole('radio', { name: /No listada/ })).toBeEnabled()
 
     // Publish date (f45): el control es ahora el date picker custom — un trigger
     // píldora localizable por aria-label="Publish date" que arranca en "Publish
     // now", con el campo hidden name="publishAt" vacío y la ayuda "Publishes now".
-    const trigger = within(aside).getByRole('button', { name: 'Publish date' })
-    expect(trigger).toHaveTextContent('Publish now')
+    const trigger = within(aside).getByRole('button', { name: 'Fecha de publicación' })
+    expect(trigger).toHaveTextContent('Publicar ahora')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(aside.querySelector('input[name="publishAt"]')).toHaveValue('')
-    expect(within(aside).getByText('Publishes now')).toBeInTheDocument()
+    expect(within(aside).getByText('Se publica ahora')).toBeInTheDocument()
   })
 
   it('al programar una fecha futura con el picker la ayuda pasa a "Scheduled for later" (f41/f45)', async () => {
     const user = userEvent.setup()
     renderEditor()
-    const aside = screen.getByRole('complementary', { name: 'Story settings' })
+    const aside = screen.getByRole('complementary', { name: 'Ajustes de la historia' })
 
     await scheduleFutureDate(user, aside)
 
-    expect(within(aside).getByText('Scheduled for later')).toBeInTheDocument()
-    expect(within(aside).queryByText('Publishes now')).toBeNull()
+    expect(within(aside).getByText('Programada para más tarde')).toBeInTheDocument()
+    expect(within(aside).queryByText('Se publica ahora')).toBeNull()
     // El campo del form lleva un valor futuro 'YYYY-MM-DDTHH:mm' (año siguiente).
     const value = aside.querySelector('input[name="publishAt"]')?.getAttribute('value') ?? ''
     expect(value).toMatch(/^\d{4}-\d{2}-15T09:00$/)
@@ -266,11 +266,11 @@ describe('WriteEditor', () => {
     publishPostMock.mockResolvedValue({ error: 'forced', draftId: null, savedAt: null })
     const user = userEvent.setup()
     renderEditor()
-    const aside = screen.getByRole('complementary', { name: 'Story settings' })
+    const aside = screen.getByRole('complementary', { name: 'Ajustes de la historia' })
 
     const scheduled = await scheduleFutureDate(user, aside)
 
-    await user.click(screen.getByRole('button', { name: 'Publish' }))
+    await user.click(screen.getByRole('button', { name: 'Publicar' }))
     await screen.findByRole('alert')
 
     const formData = publishPostMock.mock.calls[0]?.[1]
@@ -280,11 +280,11 @@ describe('WriteEditor', () => {
   it('las stats son reales: cuenta palabras del cuerpo y estima el min read', async () => {
     const user = userEvent.setup()
     renderEditor()
-    expect(screen.getByText('0 words')).toBeInTheDocument()
+    expect(screen.getByText('0 palabras')).toBeInTheDocument()
 
-    await user.type(screen.getByRole('textbox', { name: 'Story' }), 'uno dos tres cuatro cinco')
-    expect(screen.getByText('5 words')).toBeInTheDocument()
-    expect(screen.getByText('~1 min read')).toBeInTheDocument()
+    await user.type(screen.getByRole('textbox', { name: 'Historia' }), 'uno dos tres cuatro cinco')
+    expect(screen.getByText('5 palabras')).toBeInTheDocument()
+    expect(screen.getByText('~1 min de lectura')).toBeInTheDocument()
   }, 15000)
 
   it('Save draft envía título, cuerpo, cover y topics a la action y el badge refleja el guardado', async () => {
@@ -298,18 +298,18 @@ describe('WriteEditor', () => {
 
     // Pegado en vez de tecleo carácter a carácter: pasa por onChange igual
     // (los campos son controlados) pero no se aborta a mitad bajo carga alta.
-    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.click(screen.getByRole('textbox', { name: 'Título' }))
     await user.paste('La panadería')
-    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.click(screen.getByRole('textbox', { name: 'Historia' }))
     await user.paste('El N47 termina en una rotonda.')
-    await user.click(screen.getByRole('button', { name: 'Add tag' }))
+    await user.click(screen.getByRole('button', { name: 'Añadir etiqueta' }))
     await user.click(screen.getByRole('menuitem', { name: 'Food' }))
-    await user.click(screen.getByRole('button', { name: 'Choose from library' }))
-    await user.click(screen.getByRole('button', { name: 'Use cover generated-2.png' }))
+    await user.click(screen.getByRole('button', { name: 'Elegir de la biblioteca' }))
+    await user.click(screen.getByRole('button', { name: 'Usar la portada generated-2.png' }))
 
-    await user.click(screen.getByRole('button', { name: 'Save draft' }))
+    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }))
 
-    expect(await screen.findByText(/Draft saved/)).toBeInTheDocument()
+    expect(await screen.findByText(/Borrador guardado/)).toBeInTheDocument()
     const formData = saveDraftMock.mock.calls[0]?.[1]
     expect(formData?.get('title')).toBe('La panadería')
     expect(formData?.get('body')).toBe('El N47 termina en una rotonda.')
@@ -333,16 +333,16 @@ describe('WriteEditor', () => {
     const user = userEvent.setup()
     renderEditor()
 
-    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.click(screen.getByRole('textbox', { name: 'Título' }))
     await user.paste('La panadería')
-    await user.click(screen.getByRole('button', { name: 'Save draft' }))
-    await screen.findByText(/Draft saved/)
+    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }))
+    await screen.findByText(/Borrador guardado/)
 
     // El contenido es controlado: sobrevive al reset de campos que React
     // aplica al completar una form action (regresión cazada por el E2E).
-    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('La panadería')
+    expect(screen.getByRole('textbox', { name: 'Título' })).toHaveValue('La panadería')
 
-    await user.click(screen.getByRole('button', { name: 'Publish' }))
+    await user.click(screen.getByRole('button', { name: 'Publicar' }))
     await screen.findByRole('alert')
 
     const formData = publishPostMock.mock.calls[0]?.[1]
@@ -373,16 +373,16 @@ describe('WriteEditor', () => {
       />
     )
 
-    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('La panadería del búho')
-    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveValue(
+    expect(screen.getByRole('textbox', { name: 'Título' })).toHaveValue('La panadería del búho')
+    expect(screen.getByRole('textbox', { name: 'Historia' })).toHaveValue(
       'El primer horneado es para los conductores.'
     )
-    expect(screen.getByRole('img', { name: 'Cover image' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove tag Food' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Imagen de portada' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Quitar la etiqueta Food' })).toBeInTheDocument()
 
     // Guardar SIN tocar nada actualiza el draft existente, no crea otro.
-    await user.click(screen.getByRole('button', { name: 'Save draft' }))
-    await screen.findByText(/Draft saved/)
+    await user.click(screen.getByRole('button', { name: 'Guardar borrador' }))
+    await screen.findByText(/Borrador guardado/)
     const formData = saveDraftMock.mock.calls[0]?.[1]
     expect(formData?.get('draftId')).toBe('draft-9')
     expect(formData?.get('title')).toBe('La panadería del búho')
@@ -407,41 +407,41 @@ describe('WriteEditor', () => {
       />
     )
 
-    expect(screen.getByRole('radio', { name: /Unlisted/ })).toBeChecked()
-    expect(screen.getByRole('radio', { name: /Public/ })).not.toBeChecked()
+    expect(screen.getByRole('radio', { name: /No listada/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Pública/ })).not.toBeChecked()
   })
 
   it('sin initialDraft el editor arranca vacío (flujo f10 intacto)', () => {
     renderEditor()
-    expect(screen.getByRole('textbox', { name: 'Title' })).toHaveValue('')
-    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveValue('')
+    expect(screen.getByRole('textbox', { name: 'Título' })).toHaveValue('')
+    expect(screen.getByRole('textbox', { name: 'Historia' })).toHaveValue('')
   })
 
   // ── Modo Write | Preview (f44) ──
   it('arranca en modo Write: tabs Write|Preview con Write activo y el textarea Story visible', () => {
     renderEditor()
-    const tablist = screen.getByRole('tablist', { name: 'Editor mode' })
-    expect(within(tablist).getByRole('tab', { name: 'Write' })).toHaveAttribute('aria-selected', 'true')
-    expect(within(tablist).getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'false')
+    const tablist = screen.getByRole('tablist', { name: 'Modo del editor' })
+    expect(within(tablist).getByRole('tab', { name: 'Escribir' })).toHaveAttribute('aria-selected', 'true')
+    expect(within(tablist).getByRole('tab', { name: 'Vista previa' })).toHaveAttribute('aria-selected', 'false')
     // El textarea del cuerpo es accesible en write (varios tests lo usan).
-    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveAttribute('name', 'body')
+    expect(screen.getByRole('textbox', { name: 'Historia' })).toHaveAttribute('name', 'body')
     // En write no se monta el preview del artículo.
-    expect(screen.queryByLabelText('Story preview')).toBeNull()
+    expect(screen.queryByLabelText('Vista previa de la historia')).toBeNull()
   })
 
   it('al pulsar Preview renderiza el cuerpo markdown con la tipografía del artículo y oculta la toolbar', async () => {
     const user = userEvent.setup()
     renderEditor()
 
-    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.click(screen.getByRole('textbox', { name: 'Título' }))
     await user.paste('La panadería nocturna')
-    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.click(screen.getByRole('textbox', { name: 'Historia' }))
     await user.paste('Pan **caliente** a las cuatro.\n\n> Para los conductores.')
 
-    await user.click(screen.getByRole('tab', { name: 'Preview' }))
-    expect(screen.getByRole('tab', { name: 'Preview' })).toHaveAttribute('aria-selected', 'true')
+    await user.click(screen.getByRole('tab', { name: 'Vista previa' }))
+    expect(screen.getByRole('tab', { name: 'Vista previa' })).toHaveAttribute('aria-selected', 'true')
 
-    const preview = screen.getByLabelText('Story preview')
+    const preview = screen.getByLabelText('Vista previa de la historia')
     // Título con la tipografía del Article Header (Playfair = font-heading).
     const heading = within(preview).getByRole('heading', { name: 'La panadería nocturna' })
     expect(heading).toHaveClass('font-heading')
@@ -449,18 +449,18 @@ describe('WriteEditor', () => {
     expect(within(preview).getByText('caliente').tagName).toBe('STRONG')
     expect(within(preview).getByText('Para los conductores.').closest('blockquote')).not.toBeNull()
     // La toolbar de formato deja de mostrarse en preview.
-    expect(screen.getByRole('toolbar', { name: 'Formatting' })).toHaveClass('hidden')
+    expect(screen.getByRole('toolbar', { name: 'Formato' })).toHaveClass('hidden')
   }, 15000)
 
   it('el preview usa el render SEGURO del artículo (f39): un <script> en el cuerpo NO crea un nodo script', async () => {
     const user = userEvent.setup()
     const { container } = renderEditor()
 
-    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.click(screen.getByRole('textbox', { name: 'Historia' }))
     await user.paste('Hola<script>window.__pwned = true</script>')
-    await user.click(screen.getByRole('tab', { name: 'Preview' }))
+    await user.click(screen.getByRole('tab', { name: 'Vista previa' }))
 
-    const preview = screen.getByLabelText('Story preview')
+    const preview = screen.getByLabelText('Vista previa de la historia')
     expect(preview).toBeInTheDocument()
     // El HTML crudo queda como TEXTO, nunca como <script> ejecutable.
     expect(container.querySelector('script')).toBeNull()
@@ -471,20 +471,20 @@ describe('WriteEditor', () => {
     const user = userEvent.setup()
     renderEditor()
 
-    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.click(screen.getByRole('textbox', { name: 'Historia' }))
     await user.paste('Texto que debe sobrevivir al cambio de modo.')
 
-    await user.click(screen.getByRole('tab', { name: 'Preview' }))
+    await user.click(screen.getByRole('tab', { name: 'Vista previa' }))
     // El textarea name='body' NO se desmonta en preview (sigue en el form para
     // que formData.get('body') llegue en el submit).
-    const form = screen.getByRole('form', { name: 'Write a story' })
+    const form = screen.getByRole('form', { name: 'Escribir una historia' })
     const bodyField = form.querySelector('textarea[name="body"]')
     expect(bodyField).not.toBeNull()
     expect(bodyField).toHaveValue('Texto que debe sobrevivir al cambio de modo.')
 
     // Volver a Write conserva el contenido (estado controlado).
-    await user.click(screen.getByRole('tab', { name: 'Write' }))
-    expect(screen.getByRole('textbox', { name: 'Story' })).toHaveValue(
+    await user.click(screen.getByRole('tab', { name: 'Escribir' }))
+    expect(screen.getByRole('textbox', { name: 'Historia' })).toHaveValue(
       'Texto que debe sobrevivir al cambio de modo.'
     )
   }, 15000)
@@ -494,13 +494,13 @@ describe('WriteEditor', () => {
     const user = userEvent.setup()
     renderEditor()
 
-    await user.click(screen.getByRole('textbox', { name: 'Title' }))
+    await user.click(screen.getByRole('textbox', { name: 'Título' }))
     await user.paste('Una historia')
-    await user.click(screen.getByRole('textbox', { name: 'Story' }))
+    await user.click(screen.getByRole('textbox', { name: 'Historia' }))
     await user.paste('Cuerpo en **markdown**.')
-    await user.click(screen.getByRole('tab', { name: 'Preview' }))
+    await user.click(screen.getByRole('tab', { name: 'Vista previa' }))
 
-    await user.click(screen.getByRole('button', { name: 'Publish' }))
+    await user.click(screen.getByRole('button', { name: 'Publicar' }))
     await screen.findByRole('alert')
 
     const formData = publishPostMock.mock.calls[0]?.[1]
@@ -517,10 +517,10 @@ describe('WriteEditor', () => {
     const user = userEvent.setup()
     renderEditor()
 
-    await user.click(screen.getByRole('button', { name: 'Publish' }))
+    await user.click(screen.getByRole('button', { name: 'Publicar' }))
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Your story needs a title before publishing.')
-    expect(screen.getByRole('textbox', { name: 'Title' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Título' })).toBeInTheDocument()
   })
 })

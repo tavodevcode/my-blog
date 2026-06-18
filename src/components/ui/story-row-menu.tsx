@@ -1,6 +1,7 @@
 'use client'
 
 import { Ellipsis } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { archivePost, deleteDraft, unarchivePost } from '@/lib/actions/posts'
 import { TransitionLink } from '@/components/ui/transition-link'
@@ -31,6 +32,7 @@ const MENU_ITEM_CLASSES =
   'w-full rounded-lg px-3 py-2 text-left font-body text-sm text-text-primary hover:bg-surface-primary'
 
 export function StoryRowMenu ({ story }: StoryRowMenuProps) {
+  const t = useTranslations('storyMenu')
   const [open, setOpen] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -99,7 +101,7 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
     <div ref={containerRef} className='relative flex'>
       <button
         type='button'
-        aria-label={`Actions for ${story.title}`}
+        aria-label={t('actionsFor', { title: story.title })}
         aria-haspopup='menu'
         aria-expanded={open}
         onClick={() => {
@@ -114,19 +116,19 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
       {open && !confirming && (
         <div
           role='menu'
-          aria-label={`Actions for ${story.title}`}
+          aria-label={t('actionsFor', { title: story.title })}
           className='absolute right-0 top-[calc(100%+8px)] z-10 min-w-40 rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-crayon'
         >
           {story.status === 'published'
             ? (
               <TransitionLink role='menuitem' href={`/post/${story.slug}`} className={`block ${MENU_ITEM_CLASSES}`}>
-                View story
+                {t('viewStory')}
               </TransitionLink>
               )
             : (
               <>
                 <TransitionLink role='menuitem' href={`/write?draft=${story.id}`} className={`block ${MENU_ITEM_CLASSES}`}>
-                  Edit draft
+                  {t('editDraft')}
                 </TransitionLink>
                 <button
                   type='button'
@@ -134,7 +136,7 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
                   onClick={() => setConfirming(true)}
                   className={MENU_ITEM_CLASSES}
                 >
-                  Delete draft
+                  {t('deleteDraft')}
                 </button>
               </>
               )}
@@ -145,7 +147,7 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
             disabled={pending}
             className={MENU_ITEM_CLASSES}
           >
-            {isArchived ? 'Unarchive' : 'Archive'}
+            {isArchived ? t('unarchive') : t('archive')}
           </button>
           {error !== null && (
             <p role='alert' className='px-3 py-1 font-caption text-xs text-text-secondary'>{error}</p>
@@ -156,12 +158,12 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
       {open && confirming && (
         <div
           role='alertdialog'
-          aria-label={`Delete draft ${story.title}`}
+          aria-label={t('deleteConfirmLabel', { title: story.title })}
           aria-describedby={`delete-draft-${story.id}`}
           className='absolute right-0 top-[calc(100%+8px)] z-10 flex w-56 flex-col gap-3 rounded-xl border border-border-subtle bg-surface-card p-4 shadow-crayon'
         >
           <p id={`delete-draft-${story.id}`} className='font-body text-sm text-text-primary'>
-            Delete this draft? This can&apos;t be undone.
+            {t('deleteConfirmQuestion')}
           </p>
           {error !== null && (
             <p role='alert' className='font-caption text-xs text-text-secondary'>{error}</p>
@@ -173,7 +175,7 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
               disabled={pending}
               className='rounded-full bg-accent-primary px-4 py-1.5 font-body text-sm font-semibold text-text-inverse'
             >
-              {pending ? 'Deleting…' : 'Delete'}
+              {pending ? t('deleting') : t('delete')}
             </button>
             <button
               type='button'
@@ -186,7 +188,7 @@ export function StoryRowMenu ({ story }: StoryRowMenuProps) {
               disabled={pending}
               className='rounded-full px-4 py-1.5 font-body text-sm text-text-primary hover:bg-surface-primary'
             >
-              Cancel
+              {t('cancel')}
             </button>
           </div>
         </div>

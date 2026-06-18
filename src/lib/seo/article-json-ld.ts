@@ -10,6 +10,8 @@ export interface ArticleJsonLdInput {
   coverImage: string | null
   publishedAt: string | null
   author: { name: string, username: string }
+  /** Locale activo del documento (feature 57): emite schema.org inLanguage. */
+  locale: string
 }
 
 // Subconjunto tipado de schema.org/Article que renderizamos en el post. No
@@ -20,6 +22,7 @@ export interface ArticleJsonLd {
   '@context': 'https://schema.org'
   '@type': 'Article'
   headline: string
+  inLanguage: string
   description?: string
   image?: string
   datePublished?: string
@@ -45,6 +48,7 @@ export function buildArticleJsonLd (input: ArticleJsonLdInput): ArticleJsonLd {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: input.title,
+    inLanguage: input.locale,
     author: {
       '@type': 'Person',
       name: input.author.name,

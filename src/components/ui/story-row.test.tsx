@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { WriterStory } from '@/lib/queries/get-writer-stories'
 
+import { renderWithIntl } from '@/test/render-intl'
 import { StoryRow } from './story-row'
 
 // El menú (client island) importa la server action: se aísla.
@@ -27,23 +28,23 @@ function makeStory (overrides: Partial<WriterStory>): WriterStory {
 
 describe('StoryRow', () => {
   it('lleva la clase de hover sutil de fila (microinteracción f26)', () => {
-    render(<ul><StoryRow story={makeStory({})} /></ul>)
+    renderWithIntl(<ul><StoryRow story={makeStory({})} /></ul>)
     expect(screen.getByRole('listitem')).toHaveClass('motion-row')
   })
 
   it('published: título Playfair 19, meta real y pill Published accent-secondary', () => {
-    render(<ul><StoryRow story={makeStory({})} /></ul>)
+    renderWithIntl(<ul><StoryRow story={makeStory({})} /></ul>)
     expect(
       screen.getByRole('heading', { level: 3, name: 'On writing second drafts' })
     ).toHaveClass('font-heading', 'text-[19px]', 'font-bold')
-    expect(screen.getByText('Published · Jun 6 · 12 claps · 3 bookmarks')).toHaveClass(
+    expect(screen.getByText('Publicada · 6 jun · 12 aplausos · 3 guardados')).toHaveClass(
       'font-caption', 'text-xs', 'text-text-muted'
     )
-    expect(screen.getByText('Published')).toHaveClass('bg-accent-secondary')
+    expect(screen.getByText('Publicada')).toHaveClass('bg-accent-secondary')
   })
 
   it('draft: meta "Draft · edited … · words · min read" y pill Draft surface-secondary', () => {
-    render(
+    renderWithIntl(
       <ul>
         <StoryRow
           story={makeStory({
@@ -58,15 +59,15 @@ describe('StoryRow', () => {
       </ul>
     )
     expect(
-      screen.getByText('Draft · edited today · 412 words · ~2 min read')
+      screen.getByText('Borrador · editado hoy · 412 palabras · ~2 min de lectura')
     ).toBeInTheDocument()
-    expect(screen.getByText('Draft')).toHaveClass('bg-surface-secondary')
+    expect(screen.getByText('Borrador')).toHaveClass('bg-surface-secondary')
   })
 
   it('incluye el menú ellipsis de la fila (Row More del frame)', () => {
-    render(<ul><StoryRow story={makeStory({})} /></ul>)
+    renderWithIntl(<ul><StoryRow story={makeStory({})} /></ul>)
     expect(
-      screen.getByRole('button', { name: 'Actions for On writing second drafts' })
+      screen.getByRole('button', { name: 'Acciones para On writing second drafts' })
     ).toHaveAttribute('aria-haspopup', 'menu')
   })
 })

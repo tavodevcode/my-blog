@@ -1,6 +1,6 @@
 'use server'
 
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -9,19 +9,24 @@ import { updateProfileRow } from '@/lib/actions/settings-core'
 import {
   readProfileFields,
   validateProfileFields,
-  type ProfileFieldErrors,
 } from '@/lib/profile-fields'
 import { createClient } from '@/lib/supabase/server'
 
 // Server Actions de /settings (feature 19). Mismo patrón que auth (f8) y
 // editor (f10): errores tipados que el formulario muestra inline vía
 // useActionState; nunca pantalla rota ni error crudo de Postgres.
+//
+// i18n (feature 57): los mensajes visibles salen de `errors.settings` vía
+// getTranslations (locale del request). El núcleo `validateProfileFields`
+// (profile-fields, puro) devuelve CÓDIGOS de error; aquí se traducen a las
+// keys homónimas antes de poblar `fieldErrors` (strings ya localizadas que el
+// form pinta inline).
 
 export interface ProfileFormState {
   /** Error general (DB caída, RLS…), mostrado como pill sobre el form. */
   error: string | null
-  /** Errores por campo, mostrados inline bajo cada uno. */
-  fieldErrors: ProfileFieldErrors
+  /** Errores por campo (ya traducidos), mostrados inline bajo cada uno. */
+  fieldErrors: { name?: string, username?: string }
   /** ISO del último guardado OK: alimenta el caption "Last saved …" real. */
   savedAt: string | null
 }
@@ -30,9 +35,13 @@ export async function updateProfile (
   _prevState: ProfileFormState,
   formData: FormData
 ): Promise<ProfileFormState> {
+  const t = await getTranslations('errors.settings')
   const fields = readProfileFields(formData)
-  const fieldErrors = validateProfileFields(fields)
-  if (Object.keys(fieldErrors).length > 0) {
+  const codes = validateProfileFields(fields)
+  if (Object.keys(codes).length > 0) {
+    const fieldErrors: ProfileFormState['fieldErrors'] = {}
+    if (codes.name !== undefined) fieldErrors.name = t(codes.name)
+    if (codes.username !== undefined) fieldErrors.username = t(codes.username)
     return { error: null, fieldErrors, savedAt: null }
   }
 
@@ -45,12 +54,12 @@ export async function updateProfile (
     if (result.reason === 'duplicate_username') {
       return {
         error: null,
-        fieldErrors: { username: 'That username is already taken.' },
+        fieldErrors: { username: t('usernameTaken') },
         savedAt: null,
       }
     }
     return {
-      error: 'We couldn\'t save your profile right now. Try again in a moment.',
+      error: t('saveFailed'),
       fieldErrors: {},
       savedAt: null,
     }
@@ -79,14 +88,15 @@ export async function changePassword (
   _prevState: PasswordFormState,
   formData: FormData
 ): Promise<PasswordFormState> {
+  const t = await getTranslations('errors.settings')
   const password = String(formData.get('password') ?? '')
   const repeat = String(formData.get('repeat') ?? '')
 
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return { error: 'Your password needs at least 8 characters.', updatedAt: null }
+    return { error: t('passwordTooShort'), updatedAt: null }
   }
   if (password !== repeat) {
-    return { error: 'Those passwords don\'t match — type the same one twice.', updatedAt: null }
+    return { error: t('passwordsDontMatch'), updatedAt: null }
   }
 
   const supabase = await createClient()
@@ -96,9 +106,9 @@ export async function changePassword (
   const { error } = await supabase.auth.updateUser({ password })
   if (error !== null) {
     if (error.code === 'same_password') {
-      return { error: 'Choose a password different from the current one.', updatedAt: null }
+      return { error: t('samePassword'), updatedAt: null }
     }
-    return { error: 'We couldn\'t update your password right now. Try again in a moment.', updatedAt: null }
+    return { error: t('passwordFailed'), updatedAt: null }
   }
 
   return { error: null, updatedAt: new Date().toISOString() }

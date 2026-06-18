@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-intl'
 import { ArticleMoreMenu } from './article-more-menu'
 
 const POST = { slug: 'el-rio-recuerda', title: 'El río recuerda' }
@@ -33,8 +34,8 @@ describe('ArticleMoreMenu', () => {
   })
 
   it('en reposo es un trigger Ellipsis con el menú cerrado', () => {
-    const { container } = render(<ArticleMoreMenu {...POST} />)
-    const button = screen.getByRole('button', { name: 'More options' })
+    const { container } = renderWithIntl(<ArticleMoreMenu {...POST} />)
+    const button = screen.getByRole('button', { name: 'Más opciones' })
     expect(button).toHaveAttribute('aria-haspopup', 'menu')
     expect(button).toHaveAttribute('aria-expanded', 'false')
     expect(button).toHaveClass('text-text-secondary')
@@ -44,28 +45,28 @@ describe('ArticleMoreMenu', () => {
 
   it('al abrirlo expone Copy link, Share on X y Share via email en ese orden', async () => {
     const user = setupUser()
-    render(<ArticleMoreMenu {...POST} />)
+    renderWithIntl(<ArticleMoreMenu {...POST} />)
 
-    await user.click(screen.getByRole('button', { name: 'More options' }))
+    await user.click(screen.getByRole('button', { name: 'Más opciones' }))
 
-    expect(screen.getByRole('button', { name: 'More options' }))
+    expect(screen.getByRole('button', { name: 'Más opciones' }))
       .toHaveAttribute('aria-expanded', 'true')
-    const menu = screen.getByRole('menu', { name: 'More options' })
+    const menu = screen.getByRole('menu', { name: 'Más opciones' })
     const items = screen.getAllByRole('menuitem')
     expect(items).toHaveLength(3)
-    expect(items[0]).toHaveTextContent('Copy link')
-    expect(items[1]).toHaveTextContent('Share on X')
-    expect(items[2]).toHaveTextContent('Share via email')
+    expect(items[0]).toHaveTextContent('Copiar enlace')
+    expect(items[1]).toHaveTextContent('Compartir en X')
+    expect(items[2]).toHaveTextContent('Compartir por correo')
     for (const item of items) expect(menu).toContainElement(item)
   })
 
   it('el href de "Share on X" es la intent URL con título y enlace codificados, en pestaña nueva y rel seguro', async () => {
     const user = setupUser()
-    render(<ArticleMoreMenu {...POST} />)
+    renderWithIntl(<ArticleMoreMenu {...POST} />)
 
-    await user.click(screen.getByRole('button', { name: 'More options' }))
+    await user.click(screen.getByRole('button', { name: 'Más opciones' }))
 
-    const x = screen.getByRole('menuitem', { name: 'Share on X' })
+    const x = screen.getByRole('menuitem', { name: 'Compartir en X' })
     expect(x).toHaveAttribute(
       'href',
       `https://twitter.com/intent/tweet?text=${ENCODED_TITLE}&url=${ENCODED_URL}`
@@ -76,11 +77,11 @@ describe('ArticleMoreMenu', () => {
 
   it('el href de "Share via email" es un mailto con subject (título) y body (enlace) codificados', async () => {
     const user = setupUser()
-    render(<ArticleMoreMenu {...POST} />)
+    renderWithIntl(<ArticleMoreMenu {...POST} />)
 
-    await user.click(screen.getByRole('button', { name: 'More options' }))
+    await user.click(screen.getByRole('button', { name: 'Más opciones' }))
 
-    expect(screen.getByRole('menuitem', { name: 'Share via email' })).toHaveAttribute(
+    expect(screen.getByRole('menuitem', { name: 'Compartir por correo' })).toHaveAttribute(
       'href',
       `mailto:?subject=${ENCODED_TITLE}&body=${ENCODED_URL}`
     )
@@ -88,21 +89,21 @@ describe('ArticleMoreMenu', () => {
 
   it('"Copy link" copia la URL canónica, muestra la confirmación y cierra el menú', async () => {
     const user = setupUser()
-    render(<ArticleMoreMenu {...POST} />)
+    renderWithIntl(<ArticleMoreMenu {...POST} />)
 
-    await user.click(screen.getByRole('button', { name: 'More options' }))
-    await user.click(screen.getByRole('menuitem', { name: 'Copy link' }))
+    await user.click(screen.getByRole('button', { name: 'Más opciones' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Copiar enlace' }))
 
     expect(writeText).toHaveBeenCalledWith(EXPECTED_URL)
-    expect(await screen.findByText('Link copied')).toBeInTheDocument()
+    expect(await screen.findByText('Enlace copiado')).toBeInTheDocument()
     expect(screen.queryByRole('menu')).toBeNull()
   })
 
   it('Escape cierra el menú', async () => {
     const user = setupUser()
-    render(<ArticleMoreMenu {...POST} />)
+    renderWithIntl(<ArticleMoreMenu {...POST} />)
 
-    await user.click(screen.getByRole('button', { name: 'More options' }))
+    await user.click(screen.getByRole('button', { name: 'Más opciones' }))
     expect(screen.getByRole('menu')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')
@@ -111,14 +112,14 @@ describe('ArticleMoreMenu', () => {
 
   it('un click fuera cierra el menú', async () => {
     const user = setupUser()
-    render(
+    renderWithIntl(
       <div>
         <p>fuera</p>
         <ArticleMoreMenu {...POST} />
       </div>
     )
 
-    await user.click(screen.getByRole('button', { name: 'More options' }))
+    await user.click(screen.getByRole('button', { name: 'Más opciones' }))
     expect(screen.getByRole('menu')).toBeInTheDocument()
 
     await user.click(screen.getByText('fuera'))

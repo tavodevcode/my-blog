@@ -1,10 +1,12 @@
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { TagPill } from '@/components/ui/tag-pill'
 import { formatPostDate } from '@/lib/format-date'
 import { sharedElementStyle } from '@/lib/motion/view-transition-name'
-import { readingTimeLabel } from '@/lib/reading-time'
+import { readingTimeMinutes } from '@/lib/reading-time'
+import type { Locale } from '@/i18n/routing'
 import type { PostCardPost } from '@/components/ui/post-card'
 
 // Featured Card compartido por Home (frame ogQAa, card OCTnb) y Topic Page
@@ -28,11 +30,13 @@ export interface FeaturedStoryCardProps {
 }
 
 export function FeaturedStoryCard ({ post, priority = false }: FeaturedStoryCardProps) {
+  const t = useTranslations('cards')
+  const locale = useLocale() as Locale
   const topic = post.topics[0]
-  const reading = readingTimeLabel(post.content)
+  const reading = t('readingTime', { count: readingTimeMinutes(post.content) })
   const meta = post.published_at === null
     ? reading
-    : `${formatPostDate(post.published_at)} · ${reading}`
+    : `${formatPostDate(post.published_at, locale)} · ${reading}`
 
   return (
     <article className='motion-card-rise motion-hover-lift flex overflow-hidden rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply shadow-featured max-md:flex-col'>
@@ -56,7 +60,7 @@ export function FeaturedStoryCard ({ post, priority = false }: FeaturedStoryCard
 
       <div className='flex flex-1 flex-col justify-center gap-4 px-12 py-10 max-md:gap-3 max-md:px-5 max-md:py-6'>
         <div className='flex items-center gap-2.5'>
-          <TagPill tone='featured'>Featured</TagPill>
+          <TagPill tone='featured'>{t('featured')}</TagPill>
           {topic !== undefined && (
             <TagPill href={`/topic/${topic.slug}`}>{topic.name}</TagPill>
           )}
@@ -87,7 +91,7 @@ export function FeaturedStoryCard ({ post, priority = false }: FeaturedStoryCard
         </div>
 
         <div className='pt-2 max-md:hidden'>
-          <Button variant='secondary' href={`/post/${post.slug}`}>Read the story</Button>
+          <Button variant='secondary' href={`/post/${post.slug}`}>{t('readTheStory')}</Button>
         </div>
       </div>
     </article>

@@ -51,7 +51,7 @@ test('home → artículo → signin: chrome mobile y layouts de los frames a 390
   await expect(page).toHaveURL(/\/post\/[a-z0-9-]+$/)
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   // M Article Bar: back + bookmark; el MobileNav no existe en /post/*.
-  await expect(page.getByRole('button', { name: 'Go back' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Volver' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Móvil', exact: true })).toHaveCount(0)
   await expect(tabBar).toBeVisible()
   await expectNoHorizontalScroll(page)
@@ -62,16 +62,16 @@ test('home → artículo → signin: chrome mobile y layouts de los frames a 390
 
   // ── Sign In mobile (ksJo2): heading, toggle, campos y submit fluidos ──
   // El toggle de auth (Sign in / Create account) es PANTALLA, sigue en inglés (f57).
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible()
-  const toggle = page.getByRole('navigation', { name: 'Authentication' })
-  await expect(toggle.getByRole('link', { name: 'Sign in' })).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByLabel('Email', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('Password', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Forgot your password?' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Bienvenida de nuevo' })).toBeVisible()
+  const toggle = page.getByRole('navigation', { name: 'Autenticación' })
+  await expect(toggle.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByLabel('Correo', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('Contraseña', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: '¿Olvidaste tu contraseña?' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible()
 
   // Los campos llenan el ancho del frame (358 = 390 − 16×2 de padding).
-  const emailBox = await page.getByLabel('Email', { exact: true }).boundingBox()
+  const emailBox = await page.getByLabel('Correo', { exact: true }).boundingBox()
   expect(emailBox?.width ?? 0).toBeGreaterThan(280)
   await expectNoHorizontalScroll(page)
 })

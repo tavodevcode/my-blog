@@ -1,6 +1,7 @@
 'use client'
 
 import { Share } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 
 // Share del byline del Article Reader (b7LwnQ) y de la M Article Bar mobile
@@ -16,14 +17,16 @@ export interface ShareButtonProps {
   slug: string
   /** Título del post: texto a compartir (Web Share / intent / mailto). */
   title: string
-  /** Nombre accesible honesto del trigger. */
+  /** Nombre accesible honesto del trigger. Por defecto, "Compartir esta historia". */
   label?: string
 }
 
 // Tiempo que la confirmación "Link copied" permanece visible antes de ocultarse.
 const CONFIRMATION_MS = 2000
 
-export function ShareButton ({ slug, title, label = 'Share this story' }: ShareButtonProps) {
+export function ShareButton ({ slug, title, label }: ShareButtonProps) {
+  const t = useTranslations('reader')
+  const accessibleLabel = label ?? t('share')
   const [copied, setCopied] = useState(false)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -65,7 +68,7 @@ export function ShareButton ({ slug, title, label = 'Share this story' }: ShareB
       <button
         type='button'
         onClick={handleShare}
-        aria-label={label}
+        aria-label={accessibleLabel}
         className='text-text-secondary'
       >
         <Share aria-hidden='true' className='h-5 w-5' />
@@ -78,7 +81,7 @@ export function ShareButton ({ slug, title, label = 'Share this story' }: ShareB
         aria-live='polite'
         className={`pointer-events-none absolute right-0 top-[calc(100%+8px)] z-10 whitespace-nowrap rounded-lg border border-border-subtle bg-surface-card px-2.5 py-1 font-body text-xs text-text-primary shadow-crayon transition-opacity ${copied ? 'opacity-100' : 'opacity-0'}`}
       >
-        {copied ? 'Link copied' : ''}
+        {copied ? t('linkCopied') : ''}
       </span>
     </span>
   )

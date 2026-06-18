@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Skeleton } from '@/components/ui/skeleton'
 
 // Loading de /dashboard (LOADING — SKELETON de R13FeO). El dashboard NO es una
@@ -30,9 +31,10 @@ function StoryRowSkeleton () {
 }
 
 export default function DashboardLoading () {
+  const t = useTranslations('states.loading')
   return (
     <main id='main' tabIndex={-1} aria-busy='true'>
-      <p role='status' className='sr-only'>Loading your stories…</p>
+      <p role='status' className='sr-only'>{t('dashboard')}</p>
 
       <header className='flex items-center justify-between px-[120px] pb-8 pt-[52px] max-md:px-4 max-md:pb-4 max-md:pt-6'>
         <div className='flex flex-col gap-2 max-md:gap-2.5'>
@@ -42,7 +44,7 @@ export default function DashboardLoading () {
         <Skeleton className='h-[42px] w-[186px] rounded-full max-md:hidden' />
       </header>
 
-      <section aria-label='Your stats' className='flex gap-8 px-[120px] pb-8 pt-2 max-md:gap-3 max-md:px-4 max-md:pb-5 max-md:pt-0'>
+      <section aria-label={t('yourStats')} className='flex gap-8 px-[120px] pb-8 pt-2 max-md:gap-3 max-md:px-4 max-md:pb-5 max-md:pt-0'>
         {Array.from({ length: 3 }, (_, i) => (
           <StatCardSkeleton key={i} />
         ))}
@@ -54,7 +56,7 @@ export default function DashboardLoading () {
         <Skeleton className='h-7 w-[110px] rounded-full' />
       </div>
 
-      <section aria-label='Your stories' className='px-[120px] pb-[72px] pt-8 max-md:px-4 max-md:pb-7 max-md:pt-4'>
+      <section aria-label={t('yourStories')} className='px-[120px] pb-[72px] pt-8 max-md:px-4 max-md:pb-7 max-md:pt-4'>
         <div className='rounded-xl bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply py-2 shadow-featured max-md:py-1.5'>
           {Array.from({ length: 4 }, (_, i) => (
             <StoryRowSkeleton key={i} />

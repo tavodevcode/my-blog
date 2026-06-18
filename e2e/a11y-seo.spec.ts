@@ -34,7 +34,7 @@ test('tras navegar por un Link, el foco queda en el <h1> del destino', async ({ 
   // del destino DEBE quedar enfocado (objetivo a11y de la f28).
   await page.waitForFunction(
     () => document.activeElement?.tagName === 'H1' &&
-      document.activeElement?.textContent === 'Authors'
+      document.activeElement?.textContent === 'Autores'
   )
   await expect(heading).toBeFocused()
 })
@@ -46,22 +46,22 @@ test('el dialog del cover (CoverImagePicker) atrapa el foco con teclado y Escape
   const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'gusblog-dev-2026'
 
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/write')
   // f42: la galería de ilustraciones vive tras "Choose from library"; la
   // dropzone principal ahora sube un archivo propio a Storage.
-  const trigger = page.getByRole('button', { name: 'Choose from library' })
+  const trigger = page.getByRole('button', { name: 'Elegir de la biblioteca' })
   await trigger.click()
 
-  const dialog = page.getByRole('dialog', { name: 'Choose a cover image' })
+  const dialog = page.getByRole('dialog', { name: 'Elige una imagen de portada' })
   await expect(dialog).toHaveAttribute('aria-modal', 'true')
 
   // Al abrir, el foco vive dentro del diálogo (primer "Use cover …").
-  const firstOption = dialog.getByRole('button', { name: /^Use cover/ }).first()
+  const firstOption = dialog.getByRole('button', { name: /^Usar la portada/ }).first()
   await expect(firstOption).toBeFocused()
 
   // El foco no escapa: tabular muchas veces lo mantiene dentro del diálogo.

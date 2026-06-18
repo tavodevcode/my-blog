@@ -1,4 +1,5 @@
 import { Bell, ChevronRight, KeyRound, LogOut, Mail, UserRound, type LucideIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { signOut } from '@/lib/actions/auth'
 import type { SettingsSection } from '@/lib/settings-section'
@@ -69,16 +70,17 @@ function PresentationalItem ({ label, icon: Icon }: { label: string, icon: Lucid
 }
 
 export function SettingsMenu ({ active }: SettingsMenuProps) {
+  const t = useTranslations('pages.settings')
   return (
-    <nav aria-label='Settings sections' className='flex w-[260px] shrink-0 flex-col gap-1 max-md:w-full'>
-      <SectionLink href='/settings' label='Profile' icon={UserRound} active={active === 'profile'} className='max-md:hidden' />
-      <SectionLink href='/settings?section=account' label='Account' icon={KeyRound} active={active === 'account'} />
-      <PresentationalItem label='Notifications' icon={Bell} />
-      <PresentationalItem label='Newsletter' icon={Mail} />
+    <nav aria-label={t('menuLabel')} className='flex w-[260px] shrink-0 flex-col gap-1 max-md:w-full'>
+      <SectionLink href='/settings' label={t('profile')} icon={UserRound} active={active === 'profile'} className='max-md:hidden' />
+      <SectionLink href='/settings?section=account' label={t('account')} icon={KeyRound} active={active === 'account'} />
+      <PresentationalItem label={t('notifications')} icon={Bell} />
+      <PresentationalItem label={t('newsletter')} icon={Mail} />
       <form action={signOut}>
         <button type='submit' className={`${ITEM_CLASSES} w-full text-left`}>
           <LogOut aria-hidden='true' className='h-[17px] w-[17px] text-text-muted' />
-          <span className='font-body text-[15px] text-text-secondary'>Sign out</span>
+          <span className='font-body text-[15px] text-text-secondary'>{t('signOut')}</span>
           <RowChevron />
         </button>
       </form>

@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { PostCardPost } from './post-card'
+import { renderWithIntl } from '@/test/render-intl'
 import { AuthorStoriesGrid } from './author-stories-grid'
 
 // El BookmarkButton de cada card (f11) importa las Server Actions: mock.
@@ -26,7 +27,7 @@ function makePosts (count: number): PostCardPost[] {
 
 describe('AuthorStoriesGrid', () => {
   it('muestra como máximo 4 posts inicialmente en grid de 2 columnas', () => {
-    const { container } = render(<AuthorStoriesGrid posts={makePosts(6)} />)
+    const { container } = renderWithIntl(<AuthorStoriesGrid posts={makePosts(6)} />)
     expect(screen.getAllByRole('article')).toHaveLength(4)
     expect(screen.queryByRole('heading', { name: 'Post 5' })).toBeNull()
     expect(container.querySelector('.grid')).toHaveClass('grid-cols-2')
@@ -34,32 +35,32 @@ describe('AuthorStoriesGrid', () => {
 
   it('"Show all N stories" lleva el total real, expande y desaparece', async () => {
     const user = userEvent.setup()
-    render(<AuthorStoriesGrid posts={makePosts(6)} />)
+    renderWithIntl(<AuthorStoriesGrid posts={makePosts(6)} />)
 
-    await user.click(screen.getByRole('button', { name: 'Show all 6 stories' }))
+    await user.click(screen.getByRole('button', { name: 'Ver las 6 historias' }))
 
     expect(screen.getAllByRole('article')).toHaveLength(6)
     expect(screen.getByRole('heading', { name: 'Post 6' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Show all/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Ver las/ })).toBeNull()
   })
 
   it('no renderiza el botón con 4 posts o menos', () => {
-    render(<AuthorStoriesGrid posts={makePosts(4)} />)
+    renderWithIntl(<AuthorStoriesGrid posts={makePosts(4)} />)
     expect(screen.getAllByRole('article')).toHaveLength(4)
-    expect(screen.queryByRole('button', { name: /Show all/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Ver las/ })).toBeNull()
   })
 
   it('sin posts muestra el estado vacío honesto en vez de una columna en blanco', () => {
-    render(<AuthorStoriesGrid posts={[]} />)
-    expect(screen.getByText('No stories yet.')).toHaveClass('text-text-muted')
+    renderWithIntl(<AuthorStoriesGrid posts={[]} />)
+    expect(screen.getByText('Aún no hay historias.')).toHaveClass('text-text-muted')
     expect(screen.queryAllByRole('article')).toHaveLength(0)
   })
 
   it('bookmarkedPostIds marca como guardadas solo las cards correspondientes', () => {
-    render(<AuthorStoriesGrid posts={makePosts(2)} bookmarkedPostIds={['id-post-2']} />)
-    expect(screen.getByRole('button', { name: 'Bookmark Post 2' }))
+    renderWithIntl(<AuthorStoriesGrid posts={makePosts(2)} bookmarkedPostIds={['id-post-2']} />)
+    expect(screen.getByRole('button', { name: 'Guardar Post 2' }))
       .toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Bookmark Post 1' }))
+    expect(screen.getByRole('button', { name: 'Guardar Post 1' }))
       .toHaveAttribute('aria-pressed', 'false')
   })
 })

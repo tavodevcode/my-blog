@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithIntl } from '@/test/render-intl'
 import { ThemeToggle } from './theme-toggle'
 
 describe('ThemeToggle', () => {
@@ -23,14 +24,14 @@ describe('ThemeToggle', () => {
   })
 
   it('renderiza un switch accesible con aria-label', () => {
-    render(<ThemeToggle />)
-    expect(screen.getByRole('switch', { name: 'Toggle dark mode' })).toBeInTheDocument()
+    renderWithIntl(<ThemeToggle />)
+    expect(screen.getByRole('switch', { name: 'Cambiar el modo oscuro' })).toBeInTheDocument()
   })
 
   it('el knob usa la sombra suave del .pen (token), no la crayon dura', () => {
     // Fidelidad f36: el knob del toggle (ViYCa/LWLVD) lleva una sombra suave
     // blur 3 offset (0,1) vía --shadow-toggle-knob, no `shadow-crayon`.
-    const { container } = render(<ThemeToggle />)
+    const { container } = renderWithIntl(<ThemeToggle />)
     const knob = container.querySelector('span.rounded-full')
     expect(knob).not.toBeNull()
     expect(knob).toHaveClass('shadow-(--shadow-toggle-knob)')
@@ -39,7 +40,7 @@ describe('ThemeToggle', () => {
 
   it('al click fija data-theme="dark" en <html>, escribe la cookie y marca aria-checked', async () => {
     const user = userEvent.setup()
-    render(<ThemeToggle />)
+    renderWithIntl(<ThemeToggle />)
     const toggle = screen.getByRole('switch')
     expect(toggle).toHaveAttribute('aria-checked', 'false')
 
@@ -52,7 +53,7 @@ describe('ThemeToggle', () => {
 
   it('un segundo click vuelve a light (data-theme y cookie)', async () => {
     const user = userEvent.setup()
-    render(<ThemeToggle />)
+    renderWithIntl(<ThemeToggle />)
     const toggle = screen.getByRole('switch')
 
     await user.click(toggle)
@@ -65,7 +66,7 @@ describe('ThemeToggle', () => {
 
   it('inicializa desde la cookie existente (dark) sin tocar el sistema', async () => {
     document.cookie = 'theme=dark; path=/'
-    render(<ThemeToggle />)
+    renderWithIntl(<ThemeToggle />)
     const toggle = await screen.findByRole('switch')
     expect(toggle).toHaveAttribute('aria-checked', 'true')
   })
@@ -77,7 +78,7 @@ describe('ThemeToggle', () => {
       addEventListener: () => {},
       removeEventListener: () => {},
     }))
-    render(<ThemeToggle />)
+    renderWithIntl(<ThemeToggle />)
     const toggle = await screen.findByRole('switch')
     expect(toggle).toHaveAttribute('aria-checked', 'true')
   })

@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
+import { getPathname } from '@/i18n/navigation'
 import { getAuthorByUsername } from '@/lib/queries/get-author-by-username'
+import { localizedAlternates } from '@/lib/seo/alternates'
 import { absoluteUrl, SITE_NAME } from '@/lib/site'
 import { createClient } from '@/lib/supabase/server'
 import { AuthorProfileContent } from './profile-content'
@@ -14,23 +16,26 @@ import { AuthorProfileSkeleton } from './profile-skeleton'
 // R13FeO como fallback (f20). El Nav y el Footer los pone el layout (main).
 
 interface AuthorPageProps {
-  params: Promise<{ username: string }>
+  params: Promise<{ username: string, locale: string }>
 }
 
 export async function generateMetadata ({ params }: AuthorPageProps): Promise<Metadata> {
-  const { username } = await params
+  const { username, locale } = await params
   const supabase = await createClient()
   const author = await getAuthorByUsername(supabase, username)
   if (!author) return { title: { absolute: SITE_NAME } }
 
   const title = `${author.name} — ${SITE_NAME}`
   const description = author.bio ?? `Essays and field notes by ${author.name}.`
-  const url = absoluteUrl(`/author/${author.username}`)
+  // canonical localizado (/es/author/...) + hreflang es/en, igual que post/[slug]
+  // y el home — via el helper localizedAlternates (feature 57).
+  const href = `/author/${author.username}`
+  const url = absoluteUrl(getPathname({ locale, href }))
 
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: url },
+    alternates: localizedAlternates(locale, href),
     openGraph: {
       type: 'profile',
       title: author.name,

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import type { FeedTab } from '@/lib/feed-tab'
 import { TransitionLink } from '@/components/ui/transition-link'
 
@@ -8,10 +9,10 @@ import { TransitionLink } from '@/components/ui/transition-link'
 // los <span> inertes de la f6. La pestaña "Audio" del frame se elimina (no hay
 // modelo de audio). El activo lleva aria-current='page' para a11y.
 
-const TABS: ReadonlyArray<{ tab: FeedTab, href: string, label: string }> = [
-  { tab: 'latest', href: '/', label: 'Latest' },
-  { tab: 'popular', href: '/?feed=popular', label: 'Popular' },
-  { tab: 'following', href: '/?feed=following', label: 'Following' },
+const TABS: ReadonlyArray<{ tab: FeedTab, href: string, labelKey: 'feedLatest' | 'feedPopular' | 'feedFollowing' }> = [
+  { tab: 'latest', href: '/', labelKey: 'feedLatest' },
+  { tab: 'popular', href: '/?feed=popular', labelKey: 'feedPopular' },
+  { tab: 'following', href: '/?feed=following', labelKey: 'feedFollowing' },
 ]
 
 interface TabLinkProps {
@@ -49,10 +50,11 @@ function TabLink ({ href, label, active }: TabLinkProps) {
 }
 
 export function FeedTabs ({ active }: { active: FeedTab }) {
+  const t = useTranslations('tabs')
   return (
-    <nav aria-label='Feed tabs' className='flex items-end'>
-      {TABS.map(({ tab, href, label }) => (
-        <TabLink key={tab} href={href} label={label} active={active === tab} />
+    <nav aria-label={t('feedLabel')} className='flex items-end'>
+      {TABS.map(({ tab, href, labelKey }) => (
+        <TabLink key={tab} href={href} label={t(labelKey)} active={active === tab} />
       ))}
       <div className='mb-px flex-1 border-b border-border-subtle' />
     </nav>

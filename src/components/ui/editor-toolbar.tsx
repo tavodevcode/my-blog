@@ -1,4 +1,5 @@
 import { Bold, Code, CodeXml, Image, Italic, Link, List, Quote } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import type { ComponentType } from 'react'
 import type { MarkdownCommand } from '@/lib/editor/markdown-insert'
 
@@ -6,7 +7,8 @@ import type { MarkdownCommand } from '@/lib/editor/markdown-insert'
 // radius-full, padding [10,20], gap 18, sombra featured; 8 iconos 18
 // text-secondary con 2 separadores 1×18 border-subtle. Desde la f39 es
 // FUNCIONAL: cada icono es un <button type="button"> con aria-label que inserta
-// markdown en el cuerpo vía onCommand. La forma del pill no cambia.
+// markdown en el cuerpo vía onCommand. La forma del pill no cambia. i18n (f57):
+// los aria-label/title salen de forms.write.format* por locale.
 //
 // DECISIÓN Underline (f39): markdown no tiene subrayado y react-markdown no
 // interpreta HTML crudo (un <u> quedaría como texto literal, no subrayado), así
@@ -16,24 +18,25 @@ import type { MarkdownCommand } from '@/lib/editor/markdown-insert'
 
 interface ToolbarButtonSpec {
   command: MarkdownCommand
-  label: string
+  /** Clave de forms.write.* con el aria-label del botón. */
+  labelKey: string
   Icon: ComponentType<{ className?: string }>
 }
 
 const GROUPS: ToolbarButtonSpec[][] = [
   [
-    { command: 'bold', label: 'Bold', Icon: Bold },
-    { command: 'italic', label: 'Italic', Icon: Italic },
-    { command: 'codeInline', label: 'Inline code', Icon: Code },
+    { command: 'bold', labelKey: 'formatBold', Icon: Bold },
+    { command: 'italic', labelKey: 'formatItalic', Icon: Italic },
+    { command: 'codeInline', labelKey: 'formatInlineCode', Icon: Code },
   ],
   [
-    { command: 'link', label: 'Insert link', Icon: Link },
-    { command: 'quote', label: 'Quote', Icon: Quote },
-    { command: 'list', label: 'Bulleted list', Icon: List },
+    { command: 'link', labelKey: 'formatLink', Icon: Link },
+    { command: 'quote', labelKey: 'formatQuote', Icon: Quote },
+    { command: 'list', labelKey: 'formatList', Icon: List },
   ],
   [
-    { command: 'image', label: 'Insert image', Icon: Image },
-    { command: 'codeBlock', label: 'Code block', Icon: CodeXml },
+    { command: 'image', labelKey: 'formatImage', Icon: Image },
+    { command: 'codeBlock', labelKey: 'formatCodeBlock', Icon: CodeXml },
   ],
 ]
 
@@ -45,28 +48,32 @@ export interface EditorToolbarProps {
 }
 
 export function EditorToolbar ({ onCommand, className = '' }: EditorToolbarProps) {
+  const t = useTranslations('forms.write')
   return (
     <div
       role='toolbar'
-      aria-label='Formatting'
+      aria-label={t('formatting')}
       className={`flex items-center gap-[18px] self-start rounded-full bg-surface-card px-5 py-2.5 shadow-featured ${className}`.trim()}
     >
       {GROUPS.map((group, groupIndex) => (
         // El grupo es estático: el índice es una key estable.
         <div key={groupIndex} className='flex items-center gap-[18px]'>
           {groupIndex > 0 && <span aria-hidden='true' className='h-[18px] w-px bg-border-subtle' />}
-          {group.map(({ command, label, Icon }) => (
-            <button
-              key={command}
-              type='button'
-              aria-label={label}
-              title={label}
-              onClick={() => onCommand(command)}
-              className='text-text-secondary transition-colors hover:text-text-primary'
-            >
-              <Icon className='h-[18px] w-[18px]' />
-            </button>
-          ))}
+          {group.map(({ command, labelKey, Icon }) => {
+            const label = t(labelKey)
+            return (
+              <button
+                key={command}
+                type='button'
+                aria-label={label}
+                title={label}
+                onClick={() => onCommand(command)}
+                className='text-text-secondary transition-colors hover:text-text-primary'
+              >
+                <Icon className='h-[18px] w-[18px]' />
+              </button>
+            )
+          })}
         </div>
       ))}
     </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { PostCardPost } from '@/components/ui/post-card'
@@ -21,6 +22,7 @@ export interface AuthorStoriesGridProps {
 }
 
 export function AuthorStoriesGrid ({ posts, bookmarkedPostIds = [] }: AuthorStoriesGridProps) {
+  const t = useTranslations('author')
   const [expanded, setExpanded] = useState(false)
   const visiblePosts = expanded ? posts : posts.slice(0, INITIAL_VISIBLE)
   const bookmarked = new Set(bookmarkedPostIds)
@@ -29,7 +31,7 @@ export function AuthorStoriesGrid ({ posts, bookmarkedPostIds = [] }: AuthorStor
     // El diseño no contempla el perfil vacío (los autores del seed tienen
     // posts), pero los usuarios nuevos también tienen perfil público:
     // estado vacío honesto mínimo en vez de una columna en blanco.
-    return <p className='font-body text-sm text-text-muted'>No stories yet.</p>
+    return <p className='font-body text-sm text-text-muted'>{t('noStories')}</p>
   }
 
   return (
@@ -42,7 +44,7 @@ export function AuthorStoriesGrid ({ posts, bookmarkedPostIds = [] }: AuthorStor
       {!expanded && posts.length > INITIAL_VISIBLE && (
         <div className='flex justify-center pt-2'>
           <Button variant='secondary' onClick={() => setExpanded(true)}>
-            Show all {posts.length} stories
+            {t('showAllStories', { count: posts.length })}
           </Button>
         </div>
       )}

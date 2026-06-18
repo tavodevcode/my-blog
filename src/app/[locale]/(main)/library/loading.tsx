@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { PostCardSkeleton } from '@/components/ui/post-card-skeleton'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -10,9 +11,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 // bookmarks. El TopNav y el Footer los pone el layout del grupo (main).
 
 export default function LibraryLoading () {
+  const t = useTranslations('states.loading')
   return (
     <main id='main' tabIndex={-1} aria-busy='true'>
-      <p role='status' className='sr-only'>Loading your library…</p>
+      <p role='status' className='sr-only'>{t('library')}</p>
 
       <header className='flex flex-col gap-3 px-[120px] pb-8 pt-[52px] max-md:gap-1.5 max-md:px-4 max-md:pb-4 max-md:pt-6'>
         <Skeleton className='h-[50px] w-[280px] rounded-md max-md:h-9' />
@@ -24,7 +26,7 @@ export default function LibraryLoading () {
         <Skeleton className='h-7 w-[120px] rounded-full' />
       </div>
 
-      <section aria-label='Saved stories' className='px-[120px] pb-[72px] pt-9 max-md:px-4 max-md:pb-7 max-md:pt-5'>
+      <section aria-label={t('savedStories')} className='px-[120px] pb-[72px] pt-9 max-md:px-4 max-md:pb-7 max-md:pt-5'>
         <div className='grid grid-cols-3 gap-x-10 gap-y-12 max-md:grid-cols-1 max-md:gap-y-8'>
           {Array.from({ length: 6 }, (_, i) => (
             <PostCardSkeleton key={i} />

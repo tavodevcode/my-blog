@@ -16,7 +16,7 @@ test('el nav About lleva a /about con el hero y los CTAs del diseño', async ({ 
 
   await expect(page).toHaveURL('/es/about')
   await expect(
-    page.getByRole('heading', { level: 1, name: 'A quiet corner of the internet' })
+    page.getByRole('heading', { level: 1, name: 'Un rincón tranquilo de internet' })
   ).toBeVisible()
 
   // About queda marcado activo: squiggle por aria-current en el TopNav;
@@ -29,13 +29,13 @@ test('el nav About lleva a /about con el hero y los CTAs del diseño', async ({ 
     await expect(nav.getByRole('link', { name: 'Acerca de' })).toHaveAttribute('aria-current', 'page')
   }
 
-  const cta = page.getByRole('region', { name: 'Pull up a chair' })
-  await expect(cta.getByRole('link', { name: 'Start writing' })).toHaveAttribute('href', '/es/write')
+  const cta = page.getByRole('region', { name: 'Acércate una silla' })
+  await expect(cta.getByRole('link', { name: 'Empezar a escribir' })).toHaveAttribute('href', '/es/write')
   // Read stories es solo-desktop desde la f22 (el frame E4IT27 lo recorta):
   // en mobile se asserta oculto sobre el DOM.
   if (isMobile) {
     await expect(cta.locator('a[href="/es"]')).toBeHidden()
   } else {
-    await expect(cta.getByRole('link', { name: 'Read stories' })).toHaveAttribute('href', '/es')
+    await expect(cta.getByRole('link', { name: 'Leer historias' })).toHaveAttribute('href', '/es')
   }
 })

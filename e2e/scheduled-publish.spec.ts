@@ -15,17 +15,17 @@ const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'gusblog-dev-2026'
 // (existe en todo mes), luego confirma con "Set date". La hora queda en el
 // default 09:00 del componente.
 async function scheduleFutureDate (page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Publish date' }).click()
+  await page.getByRole('button', { name: 'Fecha de publicación' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
   for (let i = 0; i < 12; i++) {
-    await dialog.getByRole('button', { name: 'Next month' }).click()
+    await dialog.getByRole('button', { name: 'Mes siguiente' }).click()
   }
-  await dialog.getByRole('grid').getByRole('button', { name: /\b15,/ }).click()
-  await dialog.getByRole('button', { name: 'Set date' }).click()
+  await dialog.getByRole('grid').getByRole('button', { name: /^15 / }).click()
+  await dialog.getByRole('button', { name: 'Fijar fecha' }).click()
   // Confirmado: el popover se cierra y el trigger pasa a "Scheduled for later".
   await expect(dialog).toBeHidden()
-  await expect(page.getByText('Scheduled for later')).toBeVisible()
+  await expect(page.getByText('Programada para más tarde')).toBeVisible()
 }
 
 test('programar con fecha futura → NO aparece en el home (anon)', async ({ page, isMobile }) => {
@@ -42,22 +42,22 @@ test('programar con fecha futura → NO aparece en el home (anon)', async ({ pag
   ].join('\n\n')
 
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/write')
-  await page.getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('textbox', { name: 'Story' }).fill(body)
-  await page.getByRole('button', { name: 'Add tag' }).click()
+  await page.getByRole('textbox', { name: 'Título' }).fill(title)
+  await page.getByRole('textbox', { name: 'Historia' }).fill(body)
+  await page.getByRole('button', { name: 'Añadir etiqueta' }).click()
   await page.getByRole('menuitem', { name: 'Craft' }).click()
 
   // Programar una fecha futura con el date picker custom (f45).
   await scheduleFutureDate(page)
 
   // Publish → redirige a /post/[slug]; el DUEÑO sí ve su programado por slug.
-  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/${slug}$`), { timeout: 15000 })
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
 
@@ -79,19 +79,19 @@ test('"Publish now" (sin fecha) → SÍ aparece en el home de inmediato', async 
   ].join('\n\n')
 
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill(SEED_EMAIL)
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill(SEED_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   await page.goto('/es/write')
-  await page.getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('textbox', { name: 'Story' }).fill(body)
-  await page.getByRole('button', { name: 'Add tag' }).click()
+  await page.getByRole('textbox', { name: 'Título' }).fill(title)
+  await page.getByRole('textbox', { name: 'Historia' }).fill(body)
+  await page.getByRole('button', { name: 'Añadir etiqueta' }).click()
   await page.getByRole('menuitem', { name: 'Craft' }).click()
 
   // No se toca "Publish date" → publica ya.
-  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/e2e-instant-beacon-${runId}$`), { timeout: 15000 })
 
   await page.goto('/es')

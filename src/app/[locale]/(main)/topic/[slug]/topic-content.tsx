@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { FeaturedStoryCard } from '@/components/ui/featured-story-card'
 import { FeedGrid } from '@/components/ui/feed-grid'
@@ -18,6 +19,7 @@ import { countTopicStats, selectRelatedTopics, splitTopicSpotlight } from '@/lib
 // composición justificada, cero queries extra.
 
 export async function TopicContent ({ slug }: { slug: string }) {
+  const t = await getTranslations('topic')
   const supabase = await createClient()
   const topic = await getTopicWithPosts(supabase, slug)
   // La page ya validó la existencia; este guard solo cubre la carrera de un
@@ -46,14 +48,14 @@ export async function TopicContent ({ slug }: { slug: string }) {
           las pills y va directo al feed 1 col — featured y tabs son
           solo-desktop (CSS, no desmontaje: los asserts de DOM siguen vivos). */}
       {featured !== null && (
-        <section aria-label='Featured story' className='px-[120px] pb-14 pt-5 max-md:hidden'>
+        <section aria-label={t('featuredStory')} className='px-[120px] pb-14 pt-5 max-md:hidden'>
           <FeaturedStoryCard post={featured} />
         </section>
       )}
 
       {trending.length > 0 && (
         <section
-          aria-label={`Stories in ${topic.name}`}
+          aria-label={t('storiesIn', { name: topic.name })}
           className='flex flex-col gap-9 px-[120px] pb-[72px] pt-9 max-md:gap-8 max-md:px-4 max-md:pb-7 max-md:pt-4'
         >
           <div className='max-md:hidden'>

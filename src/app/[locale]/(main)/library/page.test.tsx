@@ -1,9 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getLibraryBookmarks } from '@/lib/queries/get-library-bookmarks'
 import type { LibraryBookmark } from '@/lib/queries/get-library-bookmarks'
 import { getSessionProfile } from '@/lib/queries/get-session-profile'
 import type { SessionProfile } from '@/lib/queries/get-session-profile'
+import { renderWithIntl } from '@/test/render-intl'
 import LibraryPage, { generateMetadata } from './page'
 
 // La page es un Server Component: se mockea la capa de datos (patrón del
@@ -66,7 +67,9 @@ const BOOKMARKS = [
 ]
 
 async function renderLibraryPage () {
-  render(await LibraryPage())
+  // La page es Server Component pero monta PostCard (que usa useTranslations/
+  // useLocale): se envuelve con el provider de mensajes (es) para el render RTL.
+  renderWithIntl(await LibraryPage())
 }
 
 describe('Your Library (/library)', () => {
@@ -81,28 +84,28 @@ describe('Your Library (/library)', () => {
     await expect(renderLibraryPage()).rejects.toThrow('NEXT_REDIRECT')
   })
 
-  it('renderiza el header del diseño: "Your library" Playfair + subtítulo', async () => {
+  it('renderiza el header del diseño: "Tu biblioteca" Playfair + subtítulo', async () => {
     await renderLibraryPage()
-    const heading = screen.getByRole('heading', { level: 1, name: 'Your library' })
+    const heading = screen.getByRole('heading', { level: 1, name: 'Tu biblioteca' })
     expect(heading).toHaveClass('font-heading', 'text-[44px]', 'font-bold')
     expect(
-      screen.getByText('Stories you bookmarked to read slowly, later, with tea.')
+      screen.getByText('Historias que guardaste para leer despacio, más tarde, con un té.')
     ).toHaveClass('font-body', 'text-text-secondary')
   })
 
-  it('los tabs son presentacionales con "Saved stories" activo, sin botones falsos', async () => {
+  it('los tabs son presentacionales con "Historias guardadas" activo, sin botones falsos', async () => {
     await renderLibraryPage()
-    expect(screen.getByText('Saved stories')).toHaveClass('font-semibold')
-    for (const label of ['Reading history', 'Highlights']) {
+    expect(screen.getByText('Historias guardadas')).toHaveClass('font-semibold')
+    for (const label of ['Historial de lectura', 'Destacados']) {
       expect(screen.getByText(label)).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: label })).toBeNull()
     }
   })
 
-  it('el count real suma los tiempos de lectura: "2 stories saved · about 6 minutes of reading"', async () => {
+  it('el count real suma los tiempos de lectura: "2 historias guardadas · alrededor de 6 minutos de lectura"', async () => {
     await renderLibraryPage()
     // El count se renderiza dos veces (header mobile + section desktop), ambas con las mismas clases.
-    const allCounts = screen.getAllByText('2 stories saved · about 6 minutes of reading')
+    const allCounts = screen.getAllByText('2 historias guardadas · alrededor de 6 minutos de lectura')
     expect(allCounts.length).toBeGreaterThanOrEqual(1)
     expect(allCounts[0]).toHaveClass('font-caption', 'text-text-muted')
   })
@@ -111,23 +114,23 @@ describe('Your Library (/library)', () => {
     vi.mocked(getLibraryBookmarks).mockResolvedValue([BOOKMARKS[0]])
     await renderLibraryPage()
     expect(
-      screen.getAllByText('1 story saved · about 2 minutes of reading')[0]
+      screen.getAllByText('1 historia guardada · alrededor de 2 minutos de lectura')[0]
     ).toBeInTheDocument()
   })
 
-  it('el grid muestra las cards guardadas con meta "Saved …" y bookmark activo', async () => {
+  it('el grid muestra las cards guardadas con meta "Guardado …" y bookmark activo', async () => {
     await renderLibraryPage()
-    const grid = screen.getByRole('region', { name: 'Saved stories' })
+    const grid = screen.getByRole('region', { name: 'Historias guardadas' })
     const headings = within(grid).getAllByRole('heading', { level: 3 })
     expect(headings.map((heading) => heading.textContent)).toEqual([
       'Historia guardada 1', 'Historia guardada 2',
     ])
-    expect(within(grid).getByText('Saved May 28')).toHaveClass('text-text-muted')
-    expect(within(grid).getByText('Saved May 20')).toBeInTheDocument()
+    expect(within(grid).getByText('Guardado 28 may')).toHaveClass('text-text-muted')
+    expect(within(grid).getByText('Guardado 20 may')).toBeInTheDocument()
     // La meta de fecha de publicación NO aparece en estas cards.
-    expect(within(grid).queryByText(/May 1 ·/)).toBeNull()
+    expect(within(grid).queryByText(/1 may ·/)).toBeNull()
     expect(
-      within(grid).getByRole('button', { name: 'Bookmark Historia guardada 1' })
+      within(grid).getByRole('button', { name: 'Guardar Historia guardada 1' })
     ).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -138,21 +141,21 @@ describe('Your Library (/library)', () => {
     ).toBeInTheDocument()
   })
 
-  it('sin bookmarks muestra el estado vacío: "No stories saved yet" + hint, sin count ni cards', async () => {
+  it('sin bookmarks muestra el estado vacío: "Aún no has guardado historias" + hint, sin count ni cards', async () => {
     vi.mocked(getLibraryBookmarks).mockResolvedValue([])
     await renderLibraryPage()
-    expect(screen.getByText('No stories saved yet')).toHaveClass('text-text-muted')
+    expect(screen.getByText('Aún no has guardado historias')).toHaveClass('text-text-muted')
     expect(
       screen.getByText('Tap the bookmark on any story to add it here.')
     ).toBeInTheDocument()
-    expect(screen.queryByText(/stories saved ·/)).toBeNull()
+    expect(screen.queryByText(/historias guardadas ·/)).toBeNull()
     expect(screen.queryByRole('heading', { level: 3 })).toBeNull()
   })
 
-  it('generateMetadata anuncia la biblioteca', () => {
-    expect(generateMetadata()).toEqual({
-      title: 'Your library — gusblog',
-      description: 'Stories you bookmarked to read slowly, later, with tea.',
-    })
+  it('generateMetadata anuncia la biblioteca + hreflang/canonical', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ locale: 'es' }) })
+    expect(meta.title).toBe('Tu biblioteca')
+    expect(meta.description).toBe('Historias que guardaste para leer despacio, más tarde, con un té.')
+    expect(meta.alternates?.languages).toEqual({ es: '/es/library', en: '/en/library' })
   })
 })

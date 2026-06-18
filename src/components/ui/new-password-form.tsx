@@ -1,6 +1,7 @@
 'use client'
 
 import { LockKeyhole, Sparkles } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useActionState } from 'react'
 import { AuthPasswordField } from '@/components/ui/auth-password-field'
 import { Button } from '@/components/ui/button'
@@ -14,10 +15,11 @@ import { updatePassword, type AuthFormState } from '@/lib/actions/auth'
 const INITIAL_STATE: AuthFormState = { error: null }
 
 export function NewPasswordForm () {
+  const t = useTranslations('forms.auth')
   const [state, formAction, pending] = useActionState(updatePassword, INITIAL_STATE)
 
   return (
-    <form action={formAction} aria-label='Choose a new password' className='flex flex-col items-center gap-5 max-md:w-full'>
+    <form action={formAction} aria-label={t('newPasswordFormLabel')} className='flex flex-col items-center gap-5 max-md:w-full'>
       {state.error !== null && (
         <p
           role='alert'
@@ -30,27 +32,27 @@ export function NewPasswordForm () {
         <AuthPasswordField
           id='new-password'
           name='password'
-          label='New password'
-          placeholder='New password'
+          label={t('newPasswordLabel')}
+          placeholder={t('newPasswordPlaceholder')}
           autoComplete='new-password'
         />
         <AuthPasswordField
           id='repeat-new-password'
           name='repeat'
-          label='Repeat new password'
-          placeholder='Repeat new password'
+          label={t('repeatPasswordLabel')}
+          placeholder={t('repeatPasswordPlaceholder')}
           autoComplete='new-password'
           icon={LockKeyhole}
         />
         <p className='flex w-[360px] items-center gap-1.5 px-1 max-md:w-full'>
           <Sparkles aria-hidden='true' className='h-3 w-3 shrink-0 text-accent-primary' />
           <span className='font-caption text-xs text-text-muted'>
-            At least 8 characters, and different from the last one
+            {t('passwordHintNew')}
           </span>
         </p>
       </div>
       <Button type='submit' disabled={pending} className='h-[42px] w-[360px] max-md:w-full'>
-        Save new password
+        {t('saveNewPassword')}
       </Button>
     </form>
   )

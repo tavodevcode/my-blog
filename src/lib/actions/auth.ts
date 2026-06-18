@@ -1,6 +1,6 @@
 'use server'
 
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -16,7 +16,11 @@ import { createClient } from '@/lib/supabase/server'
 // i18n (feature 56): con rutas [locale] los redirects deben prefijarse. Resolvemos
 // el locale del request (getLocale()) y redirigimos con el `redirect` NATIVO de Next
 // sobre el path prefijado (localizedPath); el redirect nativo es `never`, así que
-// corta el flujo limpiamente. (Los mensajes de error se traducen en la f57.)
+// corta el flujo limpiamente.
+// i18n (feature 57): los mensajes de error visibles salen del namespace
+// `errors.auth` vía getTranslations (resuelve el locale del request — la action
+// es un POST a /<locale>/...). El fallback `error.message` de Supabase (caso
+// inesperado, no parte del flujo modelado) se deja tal cual (inglés).
 
 export interface AuthFormState {
   error: string | null
@@ -29,11 +33,12 @@ export async function signIn (
   _prevState: AuthFormState,
   formData: FormData
 ): Promise<AuthFormState> {
+  const t = await getTranslations('errors.auth')
   const email = String(formData.get('email') ?? '').trim()
   const password = String(formData.get('password') ?? '')
 
   if (email === '' || password === '') {
-    return { error: 'Both email and password are required.' }
+    return { error: t('missingCredentials') }
   }
 
   const supabase = await createClient()
@@ -41,7 +46,7 @@ export async function signIn (
 
   if (error !== null) {
     // Mensaje único para credenciales malas: no filtrar si el email existe.
-    return { error: 'That email and password don\'t match our records. Check them and try again.' }
+    return { error: t('badCredentials') }
   }
 
   revalidatePath('/', 'layout')
@@ -52,18 +57,19 @@ export async function signUp (
   _prevState: AuthFormState,
   formData: FormData
 ): Promise<AuthFormState> {
+  const t = await getTranslations('errors.auth')
   const name = String(formData.get('name') ?? '').trim()
   const email = String(formData.get('email') ?? '').trim()
   const password = String(formData.get('password') ?? '')
 
   if (name === '') {
-    return { error: 'Tell us what we should call you.' }
+    return { error: t('missingName') }
   }
   if (email === '') {
-    return { error: 'An email address is required.' }
+    return { error: t('missingEmail') }
   }
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return { error: 'Your password needs at least 8 characters.' }
+    return { error: t('passwordTooShort') }
   }
 
   const supabase = await createClient()
@@ -77,7 +83,7 @@ export async function signUp (
 
   if (error !== null) {
     if (error.code === 'user_already_exists') {
-      return { error: 'That email already has an account — try signing in instead.' }
+      return { error: t('emailTaken') }
     }
     return { error: error.message }
   }
@@ -97,10 +103,11 @@ export async function requestPasswordReset (
   _prevState: AuthFormState,
   formData: FormData
 ): Promise<AuthFormState> {
+  const t = await getTranslations('errors.auth')
   const email = String(formData.get('email') ?? '').trim()
 
   if (email === '') {
-    return { error: 'Enter the email address you signed up with.' }
+    return { error: t('resetEmailRequired') }
   }
 
   const locale = await getLocale()
@@ -116,9 +123,9 @@ export async function requestPasswordReset (
   if (error !== null) {
     // Único error esperable aquí: el rate limit de envío (max_frequency).
     if (error.code === 'over_email_send_rate_limit') {
-      return { error: 'We just sent you an email — give it a minute before asking for another.' }
+      return { error: t('resetRateLimit') }
     }
-    return { error: 'We couldn\'t send the email right now. Try again in a moment.' }
+    return { error: t('resetFailed') }
   }
 
   redirect(localizedPath(locale, `/check-email?email=${encodeURIComponent(email)}`))
@@ -131,14 +138,15 @@ export async function updatePassword (
   _prevState: AuthFormState,
   formData: FormData
 ): Promise<AuthFormState> {
+  const t = await getTranslations('errors.auth')
   const password = String(formData.get('password') ?? '')
   const repeat = String(formData.get('repeat') ?? '')
 
   if (password.length < MIN_PASSWORD_LENGTH) {
-    return { error: 'Your password needs at least 8 characters.' }
+    return { error: t('passwordTooShort') }
   }
   if (password !== repeat) {
-    return { error: 'Those passwords don\'t match — type the same one twice.' }
+    return { error: t('passwordsDontMatch') }
   }
 
   const supabase = await createClient()
@@ -146,11 +154,11 @@ export async function updatePassword (
 
   if (error !== null) {
     if (error.code === 'same_password') {
-      return { error: 'Choose a password different from the last one.' }
+      return { error: t('samePassword') }
     }
     // Sin sesión de recovery (link caducado o ya usado) updateUser falla:
     // mensaje honesto que apunta de vuelta al inicio del flujo.
-    return { error: 'Your reset link expired or was already used. Request a new one from the reset page.' }
+    return { error: t('resetLinkExpired') }
   }
 
   revalidatePath('/', 'layout')

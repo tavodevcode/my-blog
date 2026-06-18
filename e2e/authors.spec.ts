@@ -15,13 +15,13 @@ test('el nav Authors lleva a /authors y cada card navega al perfil', async ({ pa
   }
 
   await expect(page).toHaveURL('/es/authors')
-  await expect(page.getByRole('heading', { level: 1, name: 'Authors' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Autores' })).toBeVisible()
 
   // Stats reales del header (el dot es un span decorativo, el párrafo
   // concatena ambos labels). El regex completo evita el match con el copy
   // estático del CTA ("Join 38 writers…"). El frame mobile xUDZJ (f22) no
   // dibuja la línea de stats: oculta con CSS, sigue en el DOM.
-  const headerStats = page.getByText(/^\d+ writers\d+ stor(y|ies)$/)
+  const headerStats = page.getByText(/^\d+ autor(es)?\d+ histor(ia|ias)$/)
   if (isMobile) {
     await expect(headerStats).toBeHidden()
   } else {
@@ -29,13 +29,13 @@ test('el nav Authors lleva a /authors y cada card navega al perfil', async ({ pa
   }
 
   // Grid con una card por profile: ≥6 del seed (más los usuarios e2e).
-  const grid = page.getByRole('region', { name: 'All authors' })
+  const grid = page.getByRole('region', { name: 'Todos los autores' })
   expect(await grid.locator('article').count()).toBeGreaterThanOrEqual(6)
 
   // Follow real (f52): FollowButton cableado, no un disabled honesto. Anónimo
   // → la action redirige a /signin. Solo-desktop (f22: la fila mobile usa el
   // chevron, el botón va con max-md:hidden en su wrapper).
-  const anyFollow = grid.getByRole('button', { name: /^Follow / }).first()
+  const anyFollow = grid.getByRole('button', { name: /^Seguir / }).first()
   if (isMobile) {
     await expect(anyFollow).toBeHidden()
   } else {
@@ -52,11 +52,11 @@ test('el nav Authors lleva a /authors y cada card navega al perfil', async ({ pa
 test('el directorio muestra el Writers CTA con su acción a /signup', async ({ page }) => {
   await page.goto('/es/authors')
 
-  const cta = page.getByRole('region', { name: 'Become a writer' })
+  const cta = page.getByRole('region', { name: 'Hazte autor' })
   await expect(
-    cta.getByRole('heading', { name: 'Writing looks good on you' })
+    cta.getByRole('heading', { name: 'Escribir te queda bien' })
   ).toBeVisible()
-  await expect(cta.getByRole('link', { name: 'Become a writer' })).toHaveAttribute(
+  await expect(cta.getByRole('link', { name: 'Hazte autor' })).toHaveAttribute(
     'href', '/es/signup'
   )
 })

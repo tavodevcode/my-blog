@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { Avatar } from '@/components/ui/avatar'
 import { FollowButton } from '@/components/ui/follow-button'
 import { TransitionLink } from '@/components/ui/transition-link'
@@ -40,11 +41,9 @@ export interface AuthorDirectoryCardProps {
 
 const AVATAR_SIZE = 76
 
-function countLabel (count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`
-}
-
 export function AuthorDirectoryCard ({ author, viewerId, isFollowing }: AuthorDirectoryCardProps) {
+  const t = useTranslations('cards')
+  const tAuthor = useTranslations('author')
   // Guarda defensiva (f33): sin username no construimos /author/ ni
   // /author/undefined (enlace roto que da 404). El filtro de >=1 post de
   // getAuthorsDirectory ya excluye las cuentas fantasma, pero el nombre se
@@ -94,7 +93,10 @@ export function AuthorDirectoryCard ({ author, viewerId, isFollowing }: AuthorDi
         )}
 
         <p className='font-caption text-xs text-text-muted'>
-          {countLabel(author.stories, 'story', 'stories')} · {countLabel(author.claps, 'clap', 'claps')}
+          {tAuthor('storiesAndClaps', {
+            stories: t('stories', { count: author.stories }),
+            claps: t('claps', { count: author.claps }),
+          })}
         </p>
       </div>
 

@@ -1,10 +1,14 @@
 import { ArrowRight } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { getLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { JsonLd } from '@/components/seo/json-ld'
 import { PostArticle } from '@/components/ui/post-article'
 import { PostCard } from '@/components/ui/post-card'
 import { TransitionLink } from '@/components/ui/transition-link'
+import { getPathname } from '@/i18n/navigation'
+import { routing } from '@/i18n/routing'
 import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
 import { getFeedPosts } from '@/lib/queries/get-feed-posts'
 import { isFollowing } from '@/lib/queries/get-following'
@@ -20,21 +24,24 @@ import type { PostCardPost } from '@/components/ui/post-card'
 // Article Reader fiel al frame b7LwnQ: Article Wrap (PostArticle, ui pura)
 // + More Stories full-bleed sobre surface-card. El Nav y el Footer los pone
 // el layout del grupo (main) (f3). Estructura y decisiones en
-// progress/explore_article_reader.md.
+// progress/explore_article_reader.md. i18n (f57): copy de More Stories +
+// metadata localizada (hreflang es/en de ESTE post + canonical del locale) +
+// JSON-LD inLanguage.
 
 interface PostPageProps {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string, locale: string }>
 }
 
 export async function generateMetadata ({ params }: PostPageProps): Promise<Metadata> {
-  const { slug } = await params
+  const { slug, locale } = await params
   const supabase = await createClient()
   const post = await getPostBySlug(supabase, slug)
   if (!post) return { title: { absolute: SITE_NAME } }
 
   const title = `${post.title} — ${SITE_NAME}`
   const description = post.excerpt ?? undefined
-  const url = absoluteUrl(`/post/${post.slug}`)
+  const href = `/post/${post.slug}`
+  const url = absoluteUrl(getPathname({ locale, href }))
   const images = post.cover_image !== null
     ? [{ url: absoluteUrl(post.cover_image), alt: post.title }]
     : undefined
@@ -42,7 +49,12 @@ export async function generateMetadata ({ params }: PostPageProps): Promise<Meta
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: Object.fromEntries(
+        routing.locales.map((l) => [l, absoluteUrl(getPathname({ locale: l, href }))])
+      ),
+    },
     openGraph: {
       type: 'article',
       title: post.title,
@@ -72,20 +84,21 @@ function MoreStories ({ posts, bookmarkedPostIds, topic }: {
   /** Primer topic del post: destino real de "Browse all" desde la f13. */
   topic: { name: string, slug: string } | null
 }) {
-  // Copy del diseño ("Browse all essays" = "Browse all " + topic en
-  // minúscula); sin topic, fallback honesto al feed de la Home.
+  const t = useTranslations('reader')
+  // Copy del diseño ("Ver todo en {topic}" = topic con su capitalización);
+  // sin topic, fallback honesto al feed de la Home.
   const browse = topic === null
-    ? { href: '/#latest', label: 'Browse all stories' }
-    : { href: `/topic/${topic.slug}`, label: `Browse all ${topic.name.toLowerCase()}` }
+    ? { href: '/#latest', label: t('browseAllStories') }
+    : { href: `/topic/${topic.slug}`, label: t('browseAll', { topic: topic.name }) }
 
   return (
     <section
-      aria-label='More stories like this'
+      aria-label={t('moreStories')}
       className='flex flex-col gap-8 bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply px-[120px] pb-24 pt-10 max-md:gap-6 max-md:px-4 max-md:pb-12 max-md:pt-8'
     >
       <div className='flex items-center justify-between max-md:flex-col max-md:items-start max-md:gap-2'>
         <h2 className='font-heading text-[30px] font-bold text-text-primary max-md:text-2xl'>
-          More stories like this
+          {t('moreStories')}
         </h2>
         <TransitionLink
           href={browse.href}
@@ -146,6 +159,7 @@ export default async function PostPage ({ params }: PostPageProps) {
     coverImage: post.cover_image,
     publishedAt: post.published_at,
     author: { name: post.author.name, username: post.author.username },
+    locale: await getLocale(),
   })
 
   return (

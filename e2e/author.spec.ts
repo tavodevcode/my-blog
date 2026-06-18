@@ -18,23 +18,23 @@ test('desde un artículo, click en el autor del byline lleva a su perfil', async
 
   // Stats reales desde la DB (f48): "N stories · N followers" (el dot es un
   // span decorativo, así que el texto del párrafo va sin separador).
-  const stats = page.getByText(/\d+ followers?/)
+  const stats = page.getByText(/\d+ seguidor(es)?/)
   await expect(stats).toBeVisible()
-  await expect(stats).toContainText(/\d+ stor(y|ies)/)
+  await expect(stats).toContainText(/\d+ histor(ia|ias)/)
   expect(await page.locator('article').count()).toBeGreaterThanOrEqual(1)
 
   // About card con Joined real — solo-desktop desde la f22: el frame mobile
   // tC60Z cierra el perfil en el feed (la card se oculta con CSS).
   if (isMobile) {
-    await expect(page.locator('aside[aria-label="About Maya Linde"]')).toBeHidden()
+    await expect(page.locator('aside[aria-label="Acerca de Maya Linde"]')).toBeHidden()
   } else {
-    await expect(page.getByRole('heading', { level: 2, name: 'About Maya Linde' })).toBeVisible()
-    await expect(page.getByText(/^Joined [A-Z][a-z]+ \d{4}$/)).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Acerca de Maya Linde' })).toBeVisible()
+    await expect(page.getByText(/^Se unió en [a-zé]+ de \d{4}$/)).toBeVisible()
   }
 
   // Follow real (f48): el botón está cableado (no disabled) y el botón Message
   // se quitó (no hay backend de mensajería).
-  await expect(page.getByRole('button', { name: 'Follow Maya Linde' })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Seguir a Maya Linde' })).toBeEnabled()
   await expect(page.getByRole('button', { name: /Message/ })).toHaveCount(0)
 })
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -30,6 +31,7 @@ export function FollowButton ({
   authorName,
   initialFollowing,
 }: FollowButtonProps) {
+  const t = useTranslations('reader')
   const [following, setFollowing] = useState(initialFollowing)
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -59,9 +61,11 @@ export function FollowButton ({
         onClick={handleToggle}
         disabled={pending}
         aria-pressed={following}
-        aria-label={following ? `Following ${authorName}` : `Follow ${authorName}`}
+        aria-label={following
+          ? t('followingAuthor', { name: authorName })
+          : t('followAuthor', { name: authorName })}
       >
-        {following ? 'Following' : 'Follow'}
+        {following ? t('following') : t('follow')}
       </Button>
       {error !== null && <span role='alert' className='sr-only'>{error}</span>}
     </span>

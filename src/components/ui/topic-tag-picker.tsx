@@ -1,6 +1,7 @@
 'use client'
 
 import { Plus, X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { TagPill } from '@/components/ui/tag-pill'
 import type { Topic } from '@/lib/queries/get-topics'
@@ -21,6 +22,7 @@ export interface TopicTagPickerProps {
 }
 
 export function TopicTagPicker ({ topics, selected, onAdd, onRemove }: TopicTagPickerProps) {
+  const t = useTranslations('forms.write')
   const [open, setOpen] = useState(false)
   const selectedIds = new Set(selected.map((topic) => topic.id))
   const available = topics.filter((topic) => !selectedIds.has(topic.id))
@@ -31,7 +33,7 @@ export function TopicTagPicker ({ topics, selected, onAdd, onRemove }: TopicTagP
         <button
           key={topic.id}
           type='button'
-          aria-label={`Remove tag ${topic.name}`}
+          aria-label={t('removeTag', { name: topic.name })}
           onClick={() => onRemove(topic.id)}
           className='rounded-full'
         >
@@ -51,14 +53,14 @@ export function TopicTagPicker ({ topics, selected, onAdd, onRemove }: TopicTagP
           className='flex items-center gap-1 rounded-full border border-border-subtle px-3.5 py-[5px] font-caption text-xs text-text-muted'
         >
           <Plus aria-hidden='true' className='h-3 w-3' />
-          Add tag
+          {t('addTag')}
         </button>
       )}
 
       {open && available.length > 0 && (
         <div
           role='menu'
-          aria-label='Available tags'
+          aria-label={t('availableTags')}
           className='absolute left-0 top-[calc(100%+8px)] z-10 flex max-h-56 w-full flex-col overflow-y-auto rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-featured'
         >
           {available.map((topic) => (

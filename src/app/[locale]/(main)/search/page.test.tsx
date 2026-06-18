@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getFollowingAuthorIds } from '@/lib/queries/get-following'
 import { getTopTopics } from '@/lib/queries/get-top-topics'
@@ -7,6 +7,7 @@ import { searchPosts } from '@/lib/queries/search-posts'
 import { searchTopics } from '@/lib/queries/search-topics'
 import type { SearchAuthor } from '@/lib/queries/search-authors'
 import type { SearchPost } from '@/lib/queries/search-posts'
+import { renderWithIntl } from '@/test/render-intl'
 import SearchPage, { generateMetadata } from './page'
 
 // La page es un Server Component: se mockea la capa de datos (patrón del
@@ -76,7 +77,7 @@ const SUGGESTIONS = [
 ]
 
 async function renderSearchPage (q?: string) {
-  render(await SearchPage({ searchParams: Promise.resolve({ q }) }))
+  renderWithIntl(await SearchPage({ searchParams: Promise.resolve({ q }) }))
 }
 
 describe('Search (/search)', () => {
@@ -92,10 +93,10 @@ describe('Search (/search)', () => {
   it('sin query: invita a buscar, sin secciones, sin empty state y sin queries', async () => {
     await renderSearchPage()
     expect(
-      screen.getByText('Search stories, authors and topics across gusblog.')
+      screen.getByText('Busca historias, autores y temas en gusblog.')
     ).toBeInTheDocument()
-    expect(screen.queryByText('STORIES')).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'We looked everywhere' })).toBeNull()
+    expect(screen.queryByText('HISTORIAS')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Buscamos por todas partes' })).toBeNull()
     expect(searchPosts).not.toHaveBeenCalled()
     expect(searchAuthors).not.toHaveBeenCalled()
     expect(searchTopics).not.toHaveBeenCalled()
@@ -105,7 +106,7 @@ describe('Search (/search)', () => {
     vi.mocked(searchPosts).mockResolvedValue([makePost(1)])
     await renderSearchPage('historia')
     expect(
-      screen.getByRole('textbox', { name: 'Search stories, authors and topics' })
+      screen.getByRole('textbox', { name: 'Buscar historias, autores y temas' })
     ).toHaveValue('historia')
   })
 
@@ -116,25 +117,25 @@ describe('Search (/search)', () => {
     await renderSearchPage('essays')
 
     expect(
-      screen.getByText('2 stories · 1 author · 1 topic match “essays”')
+      screen.getByText('2 historias · 1 autor · 1 tema coinciden con «essays»')
     ).toBeInTheDocument()
 
-    const stories = screen.getByRole('region', { name: 'Stories matching your search' })
-    expect(within(stories).getByText('STORIES')).toBeInTheDocument()
+    const stories = screen.getByRole('region', { name: 'Historias que coinciden con tu búsqueda' })
+    expect(within(stories).getByText('HISTORIAS')).toBeInTheDocument()
     expect(
       within(stories).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     ).toEqual(['Historia 1', 'Historia 2'])
 
-    const authors = screen.getByRole('region', { name: 'Authors matching your search' })
+    const authors = screen.getByRole('region', { name: 'Autores que coinciden con tu búsqueda' })
     expect(within(authors).getByRole('link', { name: 'Maya Linde' })).toHaveAttribute(
       'href', '/author/mayalinde'
     )
-    expect(within(authors).getByText('Wrote 4 stories')).toBeInTheDocument()
+    expect(within(authors).getByText('Escribió 4 historias')).toBeInTheDocument()
     // f52: el Follow de la card está cableado al FollowButton real (label
     // "Follow {autor}", habilitado), ya no es un <button disabled>.
-    expect(within(authors).getByRole('button', { name: 'Follow Maya Linde' })).toBeEnabled()
+    expect(within(authors).getByRole('button', { name: 'Seguir a Maya Linde' })).toBeEnabled()
 
-    const topics = screen.getByRole('region', { name: 'Topics matching your search' })
+    const topics = screen.getByRole('region', { name: 'Temas que coinciden con tu búsqueda' })
     expect(within(topics).getByRole('link', { name: 'Essays' })).toHaveAttribute(
       'href', '/topic/essays'
     )
@@ -144,8 +145,8 @@ describe('Search (/search)', () => {
     vi.mocked(searchAuthors).mockResolvedValue([AUTHOR])
     vi.mocked(getFollowingAuthorIds).mockResolvedValue([AUTHOR.id])
     await renderSearchPage('maya')
-    const authors = screen.getByRole('region', { name: 'Authors matching your search' })
-    expect(within(authors).getByRole('button', { name: 'Following Maya Linde' }))
+    const authors = screen.getByRole('region', { name: 'Autores que coinciden con tu búsqueda' })
+    expect(within(authors).getByRole('button', { name: 'Siguiendo a Maya Linde' }))
       .toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -153,11 +154,11 @@ describe('Search (/search)', () => {
     vi.mocked(searchPosts).mockResolvedValue([makePost(1)])
     await renderSearchPage('historia')
 
-    expect(screen.getByText('1 story matches “historia”')).toBeInTheDocument()
-    expect(screen.getByText('STORIES')).toBeInTheDocument()
-    expect(screen.queryByText('AUTHORS')).toBeNull()
-    expect(screen.queryByText('TOPICS')).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'We looked everywhere' })).toBeNull()
+    expect(screen.getByText('1 historia coincide con «historia»')).toBeInTheDocument()
+    expect(screen.getByText('HISTORIAS')).toBeInTheDocument()
+    expect(screen.queryByText('AUTORES')).toBeNull()
+    expect(screen.queryByText('TEMAS')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Buscamos por todas partes' })).toBeNull()
   })
 
   it('sin resultados en nada: count "Nothing matches" y empty state completo', async () => {
@@ -165,32 +166,38 @@ describe('Search (/search)', () => {
     await renderSearchPage('porcupines in love')
 
     expect(
-      screen.getByText('Nothing matches “porcupines in love” — yet')
+      screen.getByText('Nada coincide con «porcupines in love» — todavía')
     ).toBeInTheDocument()
 
-    const empty = screen.getByRole('region', { name: 'No results' })
+    const empty = screen.getByRole('region', { name: 'Sin resultados' })
     expect(
-      within(empty).getByRole('heading', { name: 'We looked everywhere' })
+      within(empty).getByRole('heading', { name: 'Buscamos por todas partes' })
     ).toBeInTheDocument()
     expect(within(empty).getByRole('link', { name: 'Essays' })).toHaveAttribute(
       'href', '/topic/essays'
     )
-    expect(within(empty).getByRole('link', { name: 'Write it yourself' })).toHaveAttribute(
+    expect(within(empty).getByRole('link', { name: 'Escríbela tú' })).toHaveAttribute(
       'href', '/write'
     )
-    expect(within(empty).getByRole('link', { name: 'Browse topics' })).toHaveAttribute(
+    expect(within(empty).getByRole('link', { name: 'Explorar temas' })).toHaveAttribute(
       'href', '/topics'
     )
     expect(getTopTopics).toHaveBeenCalledWith(expect.anything(), 3)
-    expect(screen.queryByText('STORIES')).toBeNull()
+    expect(screen.queryByText('HISTORIAS')).toBeNull()
   })
 
-  it('generateMetadata refleja la query (o el title base sin ella)', async () => {
-    await expect(
-      generateMetadata({ searchParams: Promise.resolve({ q: 'mapas' }) })
-    ).resolves.toEqual({ title: 'Search: mapas — gusblog' })
-    await expect(
-      generateMetadata({ searchParams: Promise.resolve({}) })
-    ).resolves.toEqual({ title: 'Search — gusblog' })
+  it('generateMetadata refleja la query (o el title base sin ella) + hreflang/canonical', async () => {
+    const withQuery = await generateMetadata({
+      params: Promise.resolve({ locale: 'es' }),
+      searchParams: Promise.resolve({ q: 'mapas' }),
+    })
+    expect(withQuery.title).toBe('Buscar: mapas')
+    expect(withQuery.alternates?.languages).toEqual({ es: '/es/search', en: '/en/search' })
+
+    const base = await generateMetadata({
+      params: Promise.resolve({ locale: 'es' }),
+      searchParams: Promise.resolve({}),
+    })
+    expect(base.title).toBe('Buscar')
   })
 })

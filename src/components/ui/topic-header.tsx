@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { TagPill } from '@/components/ui/tag-pill'
@@ -25,15 +26,13 @@ export interface TopicHeaderProps {
   crestSrc: string
 }
 
-function countLabel (count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`
-}
-
 // <768px (M Topic Header de i0dk9h, f22): padding [28,16,20,16], gap 12,
 // crest 72 rotado −2°, kicker 11/ls1.5, nombre 38, descripción 14/1.55 a
 // 320w, stats 12 y solo el botón Follow topic (135×42); el frame recorta
 // Share y el label RELATED (quedan solo las pills).
 export function TopicHeader ({ topic, stats, related, crestSrc }: TopicHeaderProps) {
+  const t = useTranslations('cards')
+  const tTopic = useTranslations('topic')
   return (
     <header className='flex flex-col items-center gap-4 px-[120px] pb-9 pt-[52px] max-md:gap-3 max-md:px-4 max-md:pb-5 max-md:pt-7'>
       {/* Topic Crest: 92×92 radius-xl, rotación 2°, stroke crayon 1.5 + sombra
@@ -48,7 +47,7 @@ export function TopicHeader ({ topic, stats, related, crestSrc }: TopicHeaderPro
       </div>
 
       <span className='font-caption text-xs font-medium tracking-[1.5px] text-text-muted max-md:text-[11px]'>
-        TOPIC
+        {tTopic('kicker')}
       </span>
 
       <h1
@@ -65,9 +64,9 @@ export function TopicHeader ({ topic, stats, related, crestSrc }: TopicHeaderPro
       )}
 
       <p className='flex items-center gap-2.5 font-caption text-[13px] font-medium text-text-primary max-md:text-xs'>
-        {countLabel(stats.stories, 'story', 'stories')}
+        {t('stories', { count: stats.stories })}
         <span aria-hidden='true' className='h-[3px] w-[3px] rounded-full bg-text-muted' />
-        {countLabel(stats.writers, 'writer', 'writers')}
+        {t('writers', { count: stats.writers })}
       </p>
 
       {/* Follow topic/Share visuales: deshabilitados honestos (sin backend),
@@ -75,25 +74,25 @@ export function TopicHeader ({ topic, stats, related, crestSrc }: TopicHeaderPro
       <div className='flex items-center gap-3.5 pt-1'>
         <Button
           disabled
-          title='Following topics is not available yet'
+          title={tTopic('followTopicUnavailable')}
           className='max-md:h-[42px] max-md:w-[135px]'
         >
-          Follow topic
+          {tTopic('followTopic')}
         </Button>
         <Button
           variant='secondary'
           disabled
-          title='Sharing is not available yet'
+          title={tTopic('shareUnavailable')}
           className='max-md:hidden'
         >
-          Share
+          {tTopic('share')}
         </Button>
       </div>
 
       {related.length > 0 && (
         <div className='flex items-center gap-2.5 pt-2.5 max-md:flex-wrap max-md:justify-center max-md:gap-2 max-md:pt-1.5'>
           <span className='font-caption text-xs font-medium tracking-[1px] text-text-muted max-md:hidden'>
-            RELATED
+            {tTopic('related')}
           </span>
           {related.map((relatedTopic) => (
             <TagPill key={relatedTopic.slug} href={`/topic/${relatedTopic.slug}`}>

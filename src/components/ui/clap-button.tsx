@@ -1,6 +1,7 @@
 'use client'
 
 import { HandHeart } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState, useTransition } from 'react'
 import { clapPost } from '@/lib/actions/engagement'
 
@@ -22,6 +23,7 @@ export interface ClapButtonProps {
 }
 
 export function ClapButton ({ postId, totalClaps, userClaps }: ClapButtonProps) {
+  const t = useTranslations('reader')
   const [totals, setTotals] = useState({ totalClaps, userClaps })
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -48,7 +50,7 @@ export function ClapButton ({ postId, totalClaps, userClaps }: ClapButtonProps) 
         onClick={handleClap}
         disabled={pending}
         aria-pressed={clapped}
-        aria-label={`Clap for this story (${totals.totalClaps} claps, ${totals.userClaps} yours)`}
+        aria-label={t('clapAria', { total: totals.totalClaps, yours: totals.userClaps })}
         className={clapped ? 'text-accent-text' : 'text-text-secondary'}
       >
         <HandHeart aria-hidden='true' className='h-5 w-5' />

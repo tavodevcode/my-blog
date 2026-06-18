@@ -57,24 +57,25 @@ describe('validateProfileFields', () => {
     expect(validateProfileFields(makeFields({ bio: null, avatar: null }))).toEqual({})
   })
 
-  it('name vacío produce error de name', () => {
+  // i18n (feature 57): el núcleo es puro y devuelve CÓDIGOS de error estables
+  // (la Server Action los traduce vía `errors.settings`). Se asertan los códigos.
+  it('name vacío produce el código de name vacío', () => {
     const errors = validateProfileFields(makeFields({ name: '' }))
-    expect(errors.name).toMatch(/display name/i)
+    expect(errors.name).toBe('nameEmpty')
   })
 
-  it('username vacío, corto o demasiado largo produce error de username', () => {
-    expect(validateProfileFields(makeFields({ username: '' })).username).toMatch(/username/i)
-    expect(validateProfileFields(makeFields({ username: 'ab' })).username)
-      .toBe('Usernames need between 3 and 39 characters.')
+  it('username vacío, corto o demasiado largo produce su código de username', () => {
+    expect(validateProfileFields(makeFields({ username: '' })).username).toBe('usernameEmpty')
+    expect(validateProfileFields(makeFields({ username: 'ab' })).username).toBe('usernameLength')
     expect(validateProfileFields(makeFields({ username: 'a'.repeat(40) })).username)
-      .toBe('Usernames need between 3 and 39 characters.')
+      .toBe('usernameLength')
   })
 
-  it('caracteres fuera de [a-z0-9-] producen error de formato', () => {
+  it('caracteres fuera de [a-z0-9-] producen el código de formato', () => {
     expect(validateProfileFields(makeFields({ username: 'june okafor' })).username)
-      .toMatch(/lowercase letters, numbers and hyphens/)
+      .toBe('usernameFormat')
     expect(validateProfileFields(makeFields({ username: 'june_okafor' })).username)
-      .toMatch(/lowercase letters, numbers and hyphens/)
+      .toBe('usernameFormat')
   })
 
   it('los bordes del CHECK de la DB (3 y 39) son válidos', () => {

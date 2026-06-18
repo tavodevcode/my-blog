@@ -1,7 +1,9 @@
 import { CalendarDays } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { TagPill } from '@/components/ui/tag-pill'
 import { formatMonthYear } from '@/lib/format-date'
+import type { Locale } from '@/i18n/routing'
 
 // About Card del Profile Content (c1hDLc, frame n48PY): surface-card con
 // grain, stroke crayon 1.5 + sombra, padding 24, gap 20. Decisiones en
@@ -20,16 +22,18 @@ export interface AuthorAboutCardProps {
 }
 
 export function AuthorAboutCard ({ name, joinedAt, topics }: AuthorAboutCardProps) {
+  const t = useTranslations('author')
+  const locale = useLocale() as Locale
   return (
     <aside
-      aria-label={`About ${name}`}
+      aria-label={t('aboutLabel', { name })}
       className='flex w-[332px] shrink-0 flex-col gap-5 self-start rounded-xl border-[1.5px] border-crayon bg-surface-card bg-[url(/images/paper-grain.png)] bg-blend-multiply p-6 shadow-crayon max-md:hidden'
     >
-      <h2 className='font-heading text-xl font-bold text-text-primary'>About {name}</h2>
+      <h2 className='font-heading text-xl font-bold text-text-primary'>{t('about', { name })}</h2>
 
       <p className='flex items-center gap-2.5 font-caption text-[13px] text-text-secondary'>
         <CalendarDays aria-hidden='true' className='h-[15px] w-[15px] text-accent-primary' />
-        Joined {formatMonthYear(joinedAt)}
+        {t('joined', { date: formatMonthYear(joinedAt, locale) })}
       </p>
 
       <hr className='w-full border-t border-border-subtle' />
@@ -37,7 +41,7 @@ export function AuthorAboutCard ({ name, joinedAt, topics }: AuthorAboutCardProp
       {topics.length > 0 && (
         <div className='flex flex-col gap-2.5'>
           <span className='font-caption text-xs font-medium tracking-[1px] text-text-muted'>
-            WRITES ABOUT
+            {t('writesAbout')}
           </span>
           <div className='flex flex-wrap gap-2'>
             {topics.map((topic) => (
@@ -60,7 +64,7 @@ export function AuthorAboutCard ({ name, joinedAt, topics }: AuthorAboutCardProp
           />
         </div>
         <figcaption className='font-caption text-[11px] text-text-muted'>
-          Postcard from this month&apos;s field trip
+          {t('postcardCaption')}
         </figcaption>
       </figure>
     </aside>

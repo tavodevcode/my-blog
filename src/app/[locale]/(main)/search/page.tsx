@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server'
 import type { Metadata } from 'next'
 import { AuthorResultCard } from '@/components/ui/author-result-card'
 import { FeedGrid } from '@/components/ui/feed-grid'
@@ -11,6 +12,7 @@ import { searchAuthors } from '@/lib/queries/search-authors'
 import { searchPosts } from '@/lib/queries/search-posts'
 import { searchTopics } from '@/lib/queries/search-topics'
 import { searchSummaryLine } from '@/lib/search-summary'
+import { localizedAlternates } from '@/lib/seo/alternates'
 import { createClient } from '@/lib/supabase/server'
 
 // Búsqueda fiel a LA8cn (resultados) y FKUgJ (empty). Server Component: lee
@@ -33,10 +35,15 @@ async function readQuery (searchParams: SearchPageProps['searchParams']): Promis
   return raw.trim()
 }
 
-export async function generateMetadata ({ searchParams }: SearchPageProps): Promise<Metadata> {
+export async function generateMetadata (
+  { params, searchParams }: SearchPageProps & { params: Promise<{ locale: string }> }
+): Promise<Metadata> {
+  const { locale } = await params
   const query = await readQuery(searchParams)
+  const t = await getTranslations({ locale, namespace: 'metadata.search' })
   return {
-    title: query === '' ? 'Search — gusblog' : `Search: ${query} — gusblog`,
+    title: query === '' ? t('title') : t('titleWithQuery', { query }),
+    alternates: localizedAlternates(locale, '/search'),
   }
 }
 
@@ -51,6 +58,8 @@ function SectionLabel ({ children }: { children: string }) {
 }
 
 export default async function SearchPage ({ searchParams }: SearchPageProps) {
+  const t = await getTranslations('states.search')
+  const tCards = await getTranslations('cards')
   const query = await readQuery(searchParams)
   const supabase = await createClient()
 
@@ -85,7 +94,7 @@ export default async function SearchPage ({ searchParams }: SearchPageProps) {
   return (
     <main id='main' tabIndex={-1} className='max-md:flex max-md:min-h-full max-md:flex-col'>
       <section
-        aria-label='Search'
+        aria-label={t('searchLabel')}
         className='flex flex-col items-center gap-3.5 px-[120px] pb-9 pt-12 max-md:gap-2.5 max-md:px-4 max-md:pb-4 max-md:pt-3'
       >
         <SearchField initialQuery={query} />
@@ -94,13 +103,13 @@ export default async function SearchPage ({ searchParams }: SearchPageProps) {
             stories: posts.length,
             authors: authors.length,
             topics: topics.length,
-          })}
+          }, t, tCards)}
         </p>
       </section>
 
       {nothingMatches && (
         <section
-          aria-label='No results'
+          aria-label={t('noResultsLabel')}
           className='px-[120px] pb-[72px] pt-4 max-md:flex max-md:flex-1 max-md:flex-col max-md:justify-center max-md:px-4 max-md:pb-7 max-md:pt-0'
         >
           <SearchEmptyState suggestions={suggestions} />
@@ -110,15 +119,15 @@ export default async function SearchPage ({ searchParams }: SearchPageProps) {
       {(posts.length > 0 || authors.length > 0 || topics.length > 0) && (
         <div className='flex flex-col gap-9 px-[120px] pb-[72px] pt-4 max-md:gap-6 max-md:px-4 max-md:pb-7 max-md:pt-2'>
           {posts.length > 0 && (
-            <section aria-label='Stories matching your search' className='flex flex-col gap-5'>
-              <SectionLabel>STORIES</SectionLabel>
+            <section aria-label={t('storiesMatching')} className='flex flex-col gap-5'>
+              <SectionLabel>{t('storiesSection')}</SectionLabel>
               <FeedGrid posts={posts} bookmarkedPostIds={bookmarkedPostIds} />
             </section>
           )}
 
           {authors.length > 0 && (
-            <section aria-label='Authors matching your search' className='flex flex-col gap-5'>
-              <SectionLabel>AUTHORS</SectionLabel>
+            <section aria-label={t('authorsMatching')} className='flex flex-col gap-5'>
+              <SectionLabel>{t('authorsSection')}</SectionLabel>
               <div className='flex flex-col gap-4'>
                 {authors.map((author) => (
                   <AuthorResultCard
@@ -133,8 +142,8 @@ export default async function SearchPage ({ searchParams }: SearchPageProps) {
           )}
 
           {topics.length > 0 && (
-            <section aria-label='Topics matching your search' className='flex flex-col gap-5'>
-              <SectionLabel>TOPICS</SectionLabel>
+            <section aria-label={t('topicsMatching')} className='flex flex-col gap-5'>
+              <SectionLabel>{t('topicsSection')}</SectionLabel>
               <div className='flex flex-wrap gap-2.5'>
                 {topics.map((topic) => (
                   <TagPill key={topic.slug} href={`/topic/${topic.slug}`}>

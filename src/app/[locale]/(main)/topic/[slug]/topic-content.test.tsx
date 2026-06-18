@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getTopicWithPosts } from '@/lib/queries/get-topic-with-posts'
 import type { TopicWithPosts } from '@/lib/queries/get-topic-with-posts'
+import { renderWithIntl } from '@/test/render-intl'
 import { TopicContent } from './topic-content'
 
 // TopicContent es el Server Component pesado que la page streamea dentro de
@@ -62,7 +63,7 @@ const TOPIC: TopicWithPosts = {
 } as TopicWithPosts
 
 async function renderTopicContent (slug = 'poetry') {
-  render(await TopicContent({ slug }))
+  renderWithIntl(await TopicContent({ slug }))
 }
 
 describe('TopicContent (/topic/[slug])', () => {
@@ -73,36 +74,36 @@ describe('TopicContent (/topic/[slug])', () => {
 
   it('renderiza el header del topic: kicker, h1, descripción y stats reales', async () => {
     await renderTopicContent()
-    expect(screen.getByText('TOPIC')).toBeInTheDocument()
+    expect(screen.getByText('TEMA')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1, name: 'Poetry' })).toBeInTheDocument()
     expect(screen.getByText('Versos, ritmo y la palabra exacta.')).toBeInTheDocument()
     // 3 posts del mismo autor → "3 stories · 1 writer", de los datos reales.
-    expect(screen.getByText(/3 stories/)).toHaveTextContent('1 writer')
-    expect(screen.getByRole('button', { name: 'Follow topic' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Share' })).toBeDisabled()
+    expect(screen.getByText(/3 historias/)).toHaveTextContent('1 autor')
+    expect(screen.getByRole('button', { name: 'Seguir tema' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Compartir' })).toBeDisabled()
   })
 
   it('RELATED enlaza los topics co-ocurrentes (Craft comparte los 3 posts)', async () => {
     await renderTopicContent()
-    expect(screen.getByText('RELATED')).toBeInTheDocument()
+    expect(screen.getByText('RELACIONADOS')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Craft' })).toHaveAttribute('href', '/topic/craft')
   })
 
   it('el featured es el post con más claps del topic, con su CTA al post', async () => {
     await renderTopicContent()
-    const featured = screen.getByRole('region', { name: 'Featured story' })
-    expect(within(featured).getByText('Featured')).toHaveClass('bg-accent-primary')
+    const featured = screen.getByRole('region', { name: 'Historia destacada' })
+    expect(within(featured).getByText('Destacada')).toHaveClass('bg-accent-primary')
     expect(
       within(featured).getByRole('heading', { level: 2, name: 'Historia 2' })
     ).toBeInTheDocument()
-    expect(within(featured).getByRole('link', { name: 'Read the story' })).toHaveAttribute(
+    expect(within(featured).getByRole('link', { name: 'Leer la historia' })).toHaveAttribute(
       'href', '/post/historia-2'
     )
   })
 
   it('el grid Trending ordena por claps desc y excluye el featured', async () => {
     await renderTopicContent()
-    const grid = screen.getByRole('region', { name: 'Stories in Poetry' })
+    const grid = screen.getByRole('region', { name: 'Historias en Poetry' })
     const headings = within(grid).getAllByRole('heading', { level: 3 })
     expect(headings.map((heading) => heading.textContent)).toEqual([
       'Historia 3', 'Historia 1',
@@ -112,9 +113,9 @@ describe('TopicContent (/topic/[slug])', () => {
 
   it('los tabs son presentacionales con "Trending" activo, sin botones falsos', async () => {
     await renderTopicContent()
-    const grid = screen.getByRole('region', { name: 'Stories in Poetry' })
-    expect(within(grid).getByText('Trending')).toHaveClass('font-semibold')
-    for (const label of ['Latest', 'Best of the month']) {
+    const grid = screen.getByRole('region', { name: 'Historias en Poetry' })
+    expect(within(grid).getByText('En tendencia')).toHaveClass('font-semibold')
+    for (const label of ['Recientes', 'Lo mejor del mes']) {
       expect(within(grid).getByText(label)).toBeInTheDocument()
       expect(within(grid).queryByRole('button', { name: label })).toBeNull()
     }
@@ -123,9 +124,9 @@ describe('TopicContent (/topic/[slug])', () => {
   it('un topic sin posts no rompe: header con ceros, sin featured ni grid', async () => {
     vi.mocked(getTopicWithPosts).mockResolvedValue({ ...TOPIC, posts: [] })
     await renderTopicContent()
-    expect(screen.getByText(/0 stories/)).toHaveTextContent('0 writers')
-    expect(screen.queryByRole('region', { name: 'Featured story' })).toBeNull()
-    expect(screen.queryByRole('region', { name: 'Stories in Poetry' })).toBeNull()
+    expect(screen.getByText(/0 historias/)).toHaveTextContent('0 autores')
+    expect(screen.queryByRole('region', { name: 'Historia destacada' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Historias en Poetry' })).toBeNull()
   })
 
   it('responde notFound() si el topic desaparece entre la page y el contenido', async () => {

@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { ArticleMoreMenu } from '@/components/ui/article-more-menu'
 import { Avatar } from '@/components/ui/avatar'
@@ -11,7 +12,8 @@ import { TagPill } from '@/components/ui/tag-pill'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { formatPostDate } from '@/lib/format-date'
 import { sharedElementStyle } from '@/lib/motion/view-transition-name'
-import { readingTimeLabel } from '@/lib/reading-time'
+import { readingTimeMinutes } from '@/lib/reading-time'
+import type { Locale } from '@/i18n/routing'
 
 // Article Wrap ZVcG1 del frame Article Reader (b7LwnQ): header 720 centrado,
 // hero 860×460 con --shadow-featured, body 720 (Inter 17/1.7) y foot con
@@ -70,15 +72,17 @@ export interface PostArticleProps {
 }
 
 export function PostArticle ({ post, engagement, viewerId, viewerFollowing }: PostArticleProps) {
+  const t = useTranslations('cards')
+  const locale = useLocale() as Locale
   // El botón Follow de la bio no se muestra en el propio artículo del viewer
   // (mismo criterio que author-profile-header, f48).
   const isOwnPost = viewerId !== null && viewerId === post.author.id
   const topic = post.topics[0]
-  const reading = readingTimeLabel(post.content)
+  const reading = t('readingTime', { count: readingTimeMinutes(post.content) })
   // Byline con año ("Jun 8, 2026"), a diferencia de las cards ("Jun 8").
   const meta = post.published_at === null
     ? reading
-    : `${formatPostDate(post.published_at, { withYear: true })} · ${reading}`
+    : `${formatPostDate(post.published_at, locale, { withYear: true })} · ${reading}`
 
   return (
     <article className='flex flex-col items-center gap-10 pb-14 pt-14 max-md:gap-[18px] max-md:pb-8 max-md:pt-3'>

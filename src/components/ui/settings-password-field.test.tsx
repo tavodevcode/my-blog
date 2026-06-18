@@ -1,11 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { renderWithIntl } from '@/test/render-intl'
 import { SettingsPasswordField } from './settings-password-field'
 
 describe('SettingsPasswordField', () => {
   it('expone el campo password con label visible y name para el FormData', () => {
-    render(
+    renderWithIntl(
       <SettingsPasswordField
         id='f-pass'
         name='password'
@@ -21,7 +22,7 @@ describe('SettingsPasswordField', () => {
 
   it('el eye toggle muestra y oculta la password con aria-pressed', async () => {
     const user = userEvent.setup()
-    render(
+    renderWithIntl(
       <SettingsPasswordField
         id='f-pass'
         name='password'
@@ -30,7 +31,7 @@ describe('SettingsPasswordField', () => {
       />
     )
     const input = screen.getByLabelText('New password')
-    const toggle = screen.getByRole('button', { name: 'Show password' })
+    const toggle = screen.getByRole('button', { name: 'Mostrar contraseña' })
 
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
     await user.click(toggle)
@@ -41,7 +42,7 @@ describe('SettingsPasswordField', () => {
   })
 
   it('muestra el error de la action inline', () => {
-    render(
+    renderWithIntl(
       <SettingsPasswordField
         id='f-pass'
         name='password'

@@ -10,6 +10,7 @@ const base = {
   coverImage: '/images/cover.png',
   publishedAt: '2026-01-02T08:00:00.000Z',
   author: { name: 'Ada Wren', username: 'ada' },
+  locale: 'es',
 }
 
 describe('buildArticleJsonLd', () => {
@@ -21,6 +22,11 @@ describe('buildArticleJsonLd', () => {
     expect(jsonLd.headline).toBe('On Quiet Mornings')
     expect(jsonLd.description).toBe('A short meditation on slow starts.')
     expect(jsonLd.datePublished).toBe('2026-01-02T08:00:00.000Z')
+  })
+
+  it('incluye inLanguage con el locale activo (i18n f57)', () => {
+    expect(buildArticleJsonLd(base).inLanguage).toBe('es')
+    expect(buildArticleJsonLd({ ...base, locale: 'en' }).inLanguage).toBe('en')
   })
 
   it('hace absolutas la imagen y la URL del autor', () => {

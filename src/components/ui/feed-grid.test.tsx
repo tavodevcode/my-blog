@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { PostCardPost } from './post-card'
+import { renderWithIntl } from '@/test/render-intl'
 import { FeedGrid } from './feed-grid'
 
 // El BookmarkButton de cada card (f11) importa las Server Actions: mock.
@@ -26,7 +27,7 @@ function makePosts (count: number): PostCardPost[] {
 
 describe('FeedGrid', () => {
   it('muestra como máximo 6 posts inicialmente (2 filas del diseño)', () => {
-    render(<FeedGrid posts={makePosts(8)} />)
+    renderWithIntl(<FeedGrid posts={makePosts(8)} />)
     expect(screen.getAllByRole('article')).toHaveLength(6)
     expect(screen.getByRole('heading', { name: 'Post 6' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Post 7' })).toBeNull()
@@ -34,37 +35,37 @@ describe('FeedGrid', () => {
 
   it('"Show more stories" expande los posts ya cargados y desaparece al agotarlos', async () => {
     const user = userEvent.setup()
-    render(<FeedGrid posts={makePosts(8)} />)
+    renderWithIntl(<FeedGrid posts={makePosts(8)} />)
 
-    await user.click(screen.getByRole('button', { name: 'Show more stories' }))
+    await user.click(screen.getByRole('button', { name: 'Ver más historias' }))
 
     expect(screen.getAllByRole('article')).toHaveLength(8)
     expect(screen.getByRole('heading', { name: 'Post 8' })).toBeInTheDocument()
     // Honestidad: sin más posts que mostrar, el botón no se renderiza.
-    expect(screen.queryByRole('button', { name: 'Show more stories' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Ver más historias' })).toBeNull()
   })
 
   it('no renderiza el botón cuando no hay más de 6 posts', () => {
-    render(<FeedGrid posts={makePosts(3)} />)
+    renderWithIntl(<FeedGrid posts={makePosts(3)} />)
     expect(screen.getAllByRole('article')).toHaveLength(3)
-    expect(screen.queryByRole('button', { name: 'Show more stories' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Ver más historias' })).toBeNull()
   })
 
   it('el grid es de 3 columnas desktop y 1 columna <768px (M Feed rqTYe, f21)', () => {
-    const { container } = render(<FeedGrid posts={makePosts(3)} />)
+    const { container } = renderWithIntl(<FeedGrid posts={makePosts(3)} />)
     expect(container.querySelector('.grid')).toHaveClass(
       'grid-cols-3', 'max-md:grid-cols-1', 'max-md:gap-y-8'
     )
   })
 
   it('bookmarkedPostIds marca como guardadas solo las cards correspondientes', () => {
-    render(<FeedGrid posts={makePosts(3)} bookmarkedPostIds={['id-post-2']} />)
+    renderWithIntl(<FeedGrid posts={makePosts(3)} bookmarkedPostIds={['id-post-2']} />)
 
-    expect(screen.getByRole('button', { name: 'Bookmark Post 2' }))
+    expect(screen.getByRole('button', { name: 'Guardar Post 2' }))
       .toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Bookmark Post 1' }))
+    expect(screen.getByRole('button', { name: 'Guardar Post 1' }))
       .toHaveAttribute('aria-pressed', 'false')
-    expect(screen.getByRole('button', { name: 'Bookmark Post 3' }))
+    expect(screen.getByRole('button', { name: 'Guardar Post 3' }))
       .toHaveAttribute('aria-pressed', 'false')
   })
 })

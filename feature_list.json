@@ -775,7 +775,7 @@
         "about/help/privacy/terms con contenido en ambos idiomas",
         "./init.sh --full verde; cero hex fuera de globals.css; sin strings sin traducir"
       ],
-      "status": "pending"
+      "status": "done"
     }
   ]
 }

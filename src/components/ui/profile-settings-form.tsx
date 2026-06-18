@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useActionState, useState } from 'react'
 import { AvatarPicker } from '@/components/ui/avatar-picker'
 import { Button } from '@/components/ui/button'
@@ -23,6 +24,7 @@ export interface ProfileSettingsFormProps {
 }
 
 export function ProfileSettingsForm ({ profile, avatarOptions }: ProfileSettingsFormProps) {
+  const t = useTranslations('forms.settings')
   const [state, formAction, pending] = useActionState(updateProfile, INITIAL_STATE)
   const [name, setName] = useState(profile.name)
   const [username, setUsername] = useState(profile.username)
@@ -30,10 +32,10 @@ export function ProfileSettingsForm ({ profile, avatarOptions }: ProfileSettings
   const [avatar, setAvatar] = useState(profile.avatar_url)
 
   return (
-    <form action={formAction} aria-label='Public profile' className='flex flex-col gap-6 max-md:gap-[18px]'>
+    <form action={formAction} aria-label={t('profileLabel')} className='flex flex-col gap-6 max-md:gap-[18px]'>
       {/* La card mobile (tjxYs) arranca directa en el avatar row: el título
           de sección es solo desktop. */}
-      <h2 className='font-heading text-2xl font-bold text-text-primary max-md:hidden'>Public profile</h2>
+      <h2 className='font-heading text-2xl font-bold text-text-primary max-md:hidden'>{t('profileHeading')}</h2>
 
       {state.error !== null && (
         <p
@@ -50,7 +52,7 @@ export function ProfileSettingsForm ({ profile, avatarOptions }: ProfileSettings
       <SettingsTextField
         id='settings-name'
         name='name'
-        label='Display name'
+        label={t('nameLabel')}
         value={name}
         onChange={setName}
         autoComplete='name'
@@ -59,17 +61,17 @@ export function ProfileSettingsForm ({ profile, avatarOptions }: ProfileSettings
       <SettingsTextField
         id='settings-username'
         name='username'
-        label='Username'
+        label={t('usernameLabel')}
         value={username}
         onChange={setUsername}
         autoComplete='username'
         error={state.fieldErrors.username}
-        hint={`Your public address: gusblog.dev/author/${username === '' ? 'username' : username}`}
+        hint={t('usernameHint', { username: username === '' ? t('usernamePlaceholderToken') : username })}
       />
       <SettingsTextField
         id='settings-bio'
         name='bio'
-        label='Bio'
+        label={t('bioLabel')}
         value={bio}
         onChange={setBio}
         multiline
@@ -77,19 +79,19 @@ export function ProfileSettingsForm ({ profile, avatarOptions }: ProfileSettings
       <SettingsTextField
         id='settings-email'
         name='email'
-        label='Email'
+        label={t('emailLabel')}
         value={profile.email}
         disabled
-        hint='Changing your email needs a confirmation message, so it can’t be edited here yet.'
+        hint={t('emailHint')}
       />
 
       <div className='flex items-center gap-3.5 pt-2'>
         <Button type='submit' disabled={pending} className='h-[42px] w-[145px] px-0'>
-          Save changes
+          {t('save')}
         </Button>
         {state.savedAt !== null && (
           <p role='status' className='font-caption text-xs text-text-muted'>
-            Last saved just now
+            {t('savedJustNow')}
           </p>
         )}
       </div>

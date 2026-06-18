@@ -1,4 +1,5 @@
 import { ChevronRight } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { Avatar } from '@/components/ui/avatar'
 import { FollowButton } from '@/components/ui/follow-button'
 import { TransitionLink } from '@/components/ui/transition-link'
@@ -37,7 +38,8 @@ export interface AuthorResultCardProps {
 const AVATAR_SIZE = 48
 
 export function AuthorResultCard ({ author, viewerId, isFollowing }: AuthorResultCardProps) {
-  const tagline = `Wrote ${author.stories} ${author.stories === 1 ? 'story' : 'stories'}`
+  const t = useTranslations('author')
+  const tagline = t('wroteStories', { count: author.stories })
   // Guarda defensiva (f33): sin username no construimos /author/undefined.
   // searchAuthors ya excluye autores sin posts published; el nombre se
   // degrada a texto plano si faltara el username.

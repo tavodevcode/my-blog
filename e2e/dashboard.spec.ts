@@ -24,82 +24,84 @@ test('draft desde /write → aparece en Drafts → Edit draft reabre el editor �
 
   // ── Usuario nuevo por run (signup ya cubierto a fondo por auth.spec) ──
   await page.goto('/es/signup')
-  await page.getByLabel('Name', { exact: true }).fill('E2E Writer')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
-  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Nombre', { exact: true }).fill('E2E Writer')
+  await page.getByLabel('Correo', { exact: true }).fill(email)
+  await page.getByLabel('Contraseña', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
   await expect(page).toHaveURL('/es')
 
   // ── Dashboard recién creado: todo a cero y honesto ──
   await page.goto('/es/dashboard')
-  await expect(page.getByRole('heading', { level: 1, name: 'Your stories' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Tus historias' })).toBeVisible()
   await expect(
-    page.getByText('Hello E2E — your words have 0 claps and counting.')
+    page.getByText('Hola E2E — tus palabras suman 0 aplausos y sumando.')
   ).toBeVisible()
-  await expect(page.getByText('stories published')).toBeVisible()
-  await expect(page.getByText('claps received')).toBeVisible()
-  await expect(page.getByText('bookmarks received')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Published (0)' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Drafts (0)' })).toBeVisible()
-  await expect(page.getByText('No published stories yet.')).toBeVisible()
+  await expect(page.getByText('historias publicadas', { exact: true })).toBeVisible()
+  await expect(page.getByText('aplausos recibidos', { exact: true })).toBeVisible()
+  await expect(page.getByText('guardados recibidos', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Publicadas (0)' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Borradores (0)' })).toBeVisible()
+  await expect(page.getByText('Aún no hay historias publicadas.')).toBeVisible()
 
   // ── Crear un draft vía /write (CTA real del header) ──
-  await page.getByRole('link', { name: 'Write a new story' }).click()
+  // El TabBar móvil expone el mismo aria-label "Escribir una historia"; se acota
+  // al <main> para el CTA del header (i18n f57: ya no es el único "Write a new story").
+  await page.getByRole('main').getByRole('link', { name: 'Escribir una historia' }).click()
   await expect(page).toHaveURL('/es/write')
-  await page.getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('textbox', { name: 'Story' }).fill(body)
-  await page.getByRole('button', { name: 'Save draft' }).click()
-  await expect(page.getByText(/Draft saved/)).toBeVisible()
+  await page.getByRole('textbox', { name: 'Título' }).fill(title)
+  await page.getByRole('textbox', { name: 'Historia' }).fill(body)
+  await page.getByRole('button', { name: 'Guardar borrador' }).click()
+  await expect(page.getByText(/Borrador guardado/)).toBeVisible()
 
   // ── El draft aparece en el tab Drafts con count y meta reales ──
   await page.goto('/es/dashboard')
-  await page.getByRole('link', { name: 'Drafts (1)' }).click()
+  await page.getByRole('link', { name: 'Borradores (1)' }).click()
   await expect(page).toHaveURL('/es/dashboard?tab=drafts')
   await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible()
   // Acotar al contenedor desktop para evitar strict-mode violation con el doble render desktop/mobile.
-  const draftsSection = page.getByLabel('Draft stories')
-  await expect(draftsSection.getByText(/^Draft · edited today · 12 words · ~1 min read$/)).toBeVisible()
+  const draftsSection = page.getByLabel('Borradores')
+  await expect(draftsSection.getByText(/^Borrador · editado hoy · 12 palabras · ~1 min de lectura$/)).toBeVisible()
   // "1 draft in progress" vive en la stat card (Your stats), que no está duplicada — no requiere scoping.
-  await expect(page.getByText('1 draft in progress')).toBeVisible()
+  await expect(page.getByText('1 borrador en marcha')).toBeVisible()
 
   // ── Edit draft reabre /write con el contenido guardado ──
-  await draftsSection.getByRole('button', { name: `Actions for ${title}` }).click()
-  await page.getByRole('menuitem', { name: 'Edit draft' }).click()
+  await draftsSection.getByRole('button', { name: `Acciones para ${title}` }).click()
+  await page.getByRole('menuitem', { name: 'Editar borrador' }).click()
   await expect(page).toHaveURL(/\/write\?draft=[0-9a-f-]{36}$/)
-  await expect(page.getByRole('textbox', { name: 'Title' })).toHaveValue(title)
-  await expect(page.getByRole('textbox', { name: 'Story' })).toHaveValue(body)
+  await expect(page.getByRole('textbox', { name: 'Título' })).toHaveValue(title)
+  await expect(page.getByRole('textbox', { name: 'Historia' })).toHaveValue(body)
 
   // Guardar un cambio actualiza el MISMO draft (el count no sube).
-  await page.getByRole('textbox', { name: 'Story' }).fill(`${body} trece`)
-  await page.getByRole('button', { name: 'Save draft' }).click()
-  await expect(page.getByText(/Draft saved/)).toBeVisible()
+  await page.getByRole('textbox', { name: 'Historia' }).fill(`${body} trece`)
+  await page.getByRole('button', { name: 'Guardar borrador' }).click()
+  await expect(page.getByText(/Borrador guardado/)).toBeVisible()
 
   await page.goto('/es/dashboard?tab=drafts')
-  await expect(page.getByRole('link', { name: 'Drafts (1)' })).toBeVisible()
-  await expect(draftsSection.getByText(/^Draft · edited today · 13 words · ~1 min read$/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Borradores (1)' })).toBeVisible()
+  await expect(draftsSection.getByText(/^Borrador · editado hoy · 13 palabras · ~1 min de lectura$/)).toBeVisible()
 
   // ── Delete draft: Cancel no borra; Delete confirmado sí ──
-  await draftsSection.getByRole('button', { name: `Actions for ${title}` }).click()
-  await page.getByRole('menuitem', { name: 'Delete draft' }).click()
-  const dialog = page.getByRole('alertdialog', { name: `Delete draft ${title}` })
-  await expect(dialog).toContainText('Delete this draft?')
-  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await draftsSection.getByRole('button', { name: `Acciones para ${title}` }).click()
+  await page.getByRole('menuitem', { name: 'Borrar borrador' }).click()
+  const dialog = page.getByRole('alertdialog', { name: `Borrar el borrador ${title}` })
+  await expect(dialog).toContainText('¿Borrar este borrador?')
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('heading', { level: 3, name: title })).toBeVisible()
 
-  await draftsSection.getByRole('button', { name: `Actions for ${title}` }).click()
-  await page.getByRole('menuitem', { name: 'Delete draft' }).click()
-  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await draftsSection.getByRole('button', { name: `Acciones para ${title}` }).click()
+  await page.getByRole('menuitem', { name: 'Borrar borrador' }).click()
+  await dialog.getByRole('button', { name: 'Borrar' }).click()
 
   // El revalidate del server saca la fila y baja el count.
   await expect(page.getByRole('heading', { level: 3, name: title })).toBeHidden()
-  await expect(page.getByText('No drafts yet.')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Drafts (0)' })).toBeVisible()
-  await expect(page.getByText('0 drafts in progress')).toBeVisible()
+  await expect(page.getByText('Aún no hay borradores.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Borradores (0)' })).toBeVisible()
+  await expect(page.getByText('0 borradores en marcha')).toBeVisible()
 
   // Recarga: el borrado persiste (DB, no estado de cliente).
   await page.reload()
-  await expect(page.getByText('No drafts yet.')).toBeVisible()
+  await expect(page.getByText('Aún no hay borradores.')).toBeVisible()
 })
 
 test('Archive desde el kebab mueve la story a Archived y la saca del feed; Unarchive la devuelve (f46)', async ({ page, isMobile }) => {
@@ -117,34 +119,34 @@ test('Archive desde el kebab mueve la story a Archived y la saca del feed; Unarc
 
   // ── Usuario nuevo por run ──
   await page.goto('/es/signup')
-  await page.getByLabel('Name', { exact: true }).fill('E2E Archivist')
-  await page.getByLabel('Email', { exact: true }).fill(email)
-  await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD)
-  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByLabel('Nombre', { exact: true }).fill('E2E Archivist')
+  await page.getByLabel('Correo', { exact: true }).fill(email)
+  await page.getByLabel('Contraseña', { exact: true }).fill(E2E_PASSWORD)
+  await page.getByRole('button', { name: 'Crear cuenta' }).click()
   await expect(page).toHaveURL('/es')
 
   // ── Publicar una story (público, default) ──
   await page.goto('/es/write')
-  await page.getByRole('textbox', { name: 'Title' }).fill(title)
-  await page.getByRole('textbox', { name: 'Story' }).fill(body)
-  await page.getByRole('button', { name: 'Add tag' }).click()
+  await page.getByRole('textbox', { name: 'Título' }).fill(title)
+  await page.getByRole('textbox', { name: 'Historia' }).fill(body)
+  await page.getByRole('button', { name: 'Añadir etiqueta' }).click()
   await page.getByRole('menuitem', { name: 'Craft' }).click()
-  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page).toHaveURL(new RegExp(`/post/${slug}$`), { timeout: 15000 })
 
   // ── Aparece en Published del dashboard ──
   await page.goto('/es/dashboard')
-  await expect(page.getByRole('link', { name: 'Published (1)' })).toBeVisible()
-  const publishedSection = page.getByLabel('Published stories')
+  await expect(page.getByRole('link', { name: 'Publicadas (1)' })).toBeVisible()
+  const publishedSection = page.getByLabel('Historias publicadas')
   await expect(publishedSection.getByRole('heading', { level: 3, name: title })).toBeVisible()
 
   // ── Archive desde el kebab (reversible, sin diálogo de confirmación) ──
-  await publishedSection.getByRole('button', { name: `Actions for ${title}` }).click()
-  await page.getByRole('menuitem', { name: 'Archive' }).click()
+  await publishedSection.getByRole('button', { name: `Acciones para ${title}` }).click()
+  await page.getByRole('menuitem', { name: 'Archivar' }).click()
 
   // El revalidate saca la fila de Published y baja su count; sube Archived.
-  await expect(page.getByRole('link', { name: 'Published (0)' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Archived (1)' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Publicadas (0)' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Archivadas (1)' })).toBeVisible()
   await expect(publishedSection.getByRole('heading', { level: 3, name: title })).toBeHidden()
 
   // ── La story archivada NO aparece en el feed público (home) ──
@@ -153,14 +155,14 @@ test('Archive desde el kebab mueve la story a Archived y la saca del feed; Unarc
 
   // ── Está en el tab Archived ──
   await page.goto('/es/dashboard?tab=archived')
-  const archivedSection = page.getByLabel('Archived stories')
+  const archivedSection = page.getByLabel('Historias archivadas')
   await expect(archivedSection.getByRole('heading', { level: 3, name: title })).toBeVisible()
 
   // ── Unarchive la devuelve a Published ──
-  await archivedSection.getByRole('button', { name: `Actions for ${title}` }).click()
-  await page.getByRole('menuitem', { name: 'Unarchive' }).click()
-  await expect(page.getByRole('link', { name: 'Archived (0)' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Published (1)' })).toBeVisible()
+  await archivedSection.getByRole('button', { name: `Acciones para ${title}` }).click()
+  await page.getByRole('menuitem', { name: 'Desarchivar' }).click()
+  await expect(page.getByRole('link', { name: 'Archivadas (0)' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Publicadas (1)' })).toBeVisible()
 
   // Y reaparece en el feed público.
   await page.goto('/es')
@@ -175,9 +177,9 @@ test('un draft ajeno no se puede abrir por URL (/write?draft= ajeno → 404)', a
   // junokade tiene el único draft del seed; mayalinde NO debe poder abrirlo.
   const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'gusblog-dev-2026'
   await page.goto('/es/signin')
-  await page.getByLabel('Email', { exact: true }).fill('maya.linde@gusblog.dev')
-  await page.getByLabel('Password', { exact: true }).fill(SEED_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('Correo', { exact: true }).fill('maya.linde@gusblog.dev')
+  await page.getByLabel('Contraseña', { exact: true }).fill(SEED_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL('/es')
 
   // Un uuid válido pero inexistente también cae al 404 honesto.

@@ -1,6 +1,7 @@
 'use client'
 
 import { ImagePlus, Loader2, X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useRef, useState } from 'react'
 import { useDialogFocusTrap } from '@/lib/a11y/use-dialog-focus-trap'
@@ -33,6 +34,7 @@ function coverLabel (src: string): string {
 }
 
 export function CoverImagePicker ({ options, value, onChange, uid }: CoverImagePickerProps) {
+  const t = useTranslations('forms.write.coverPicker')
   const [open, setOpen] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -49,7 +51,9 @@ export function CoverImagePicker ({ options, value, onChange, uid }: CoverImageP
     setError(null)
     const valid = validateCoverFile(file)
     if (!valid.ok) {
-      setError(valid.error)
+      // valid.error/result.error son CLAVES i18n (cover-upload.ts es puro):
+      // se traducen aquí con el namespace forms.write.coverPicker.
+      setError(t(valid.error))
       return
     }
     setUploading(true)
@@ -58,14 +62,14 @@ export function CoverImagePicker ({ options, value, onChange, uid }: CoverImageP
       .then((result) => {
         setUploading(false)
         if (!result.ok) {
-          setError(result.error)
+          setError(t(result.error))
           return
         }
         onChange(result.publicUrl)
       })
       .catch(() => {
         setUploading(false)
-        setError('We couldn\'t upload that image right now. Try again in a moment.')
+        setError(t('errorUploadFailed'))
       })
   }
 
@@ -87,10 +91,10 @@ export function CoverImagePicker ({ options, value, onChange, uid }: CoverImageP
   if (value !== null) {
     return (
       <div className='relative h-[180px] overflow-hidden rounded-xl border-[1.5px] border-border-subtle max-md:h-[120px]'>
-        <Image src={value} alt='Cover image' fill sizes='760px' className='object-cover' />
+        <Image src={value} alt={t('coverAlt')} fill sizes='760px' className='object-cover' />
         <button
           type='button'
-          aria-label='Remove cover image'
+          aria-label={t('removeCover')}
           onClick={() => onChange(null)}
           className='absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-surface-card text-text-primary shadow-featured'
         >
@@ -106,7 +110,7 @@ export function CoverImagePicker ({ options, value, onChange, uid }: CoverImageP
         ref={fileInputRef}
         type='file'
         accept={COVER_ACCEPT_ATTR}
-        aria-label='Upload a cover image'
+        aria-label={t('uploadLabel')}
         onChange={onInputChange}
         className='sr-only'
       />
@@ -117,7 +121,7 @@ export function CoverImagePicker ({ options, value, onChange, uid }: CoverImageP
         role='button'
         tabIndex={0}
         aria-disabled={uploading}
-        aria-label='Add a cover image — drag and drop or browse'
+        aria-label={t('dropzoneLabel')}
         onClick={() => { if (!uploading) fileInputRef.current?.click() }}
         onKeyDown={(event) => {
           if ((event.key === 'Enter' || event.key === ' ') && !uploading) {
@@ -134,14 +138,14 @@ export function CoverImagePicker ({ options, value, onChange, uid }: CoverImageP
           ? (
             <>
               <Loader2 aria-hidden='true' className='h-7 w-7 animate-spin text-text-muted' />
-              <span className='font-caption text-[13px] text-text-muted'>Uploading…</span>
+              <span className='font-caption text-[13px] text-text-muted'>{t('uploading')}</span>
             </>
             )
           : (
             <>
               <ImagePlus aria-hidden='true' className='h-7 w-7 text-text-muted' />
               <span className='font-caption text-[13px] text-text-muted'>
-                Add a cover image — drag and drop or browse
+                {t('dropzonePrompt')}
               </span>
             </>
             )}
@@ -160,7 +164,7 @@ export function CoverImagePicker ({ options, value, onChange, uid }: CoverImageP
         onClick={() => setOpen((current) => !current)}
         className='self-start font-caption text-[13px] text-text-muted underline underline-offset-2'
       >
-        Choose from library
+        {t('chooseFromLibrary')}
       </button>
 
       {open && (
@@ -168,18 +172,18 @@ export function CoverImagePicker ({ options, value, onChange, uid }: CoverImageP
           ref={dialogRef}
           role='dialog'
           aria-modal='true'
-          aria-label='Choose a cover image'
+          aria-label={t('dialogLabel')}
           className='absolute inset-x-0 top-[calc(100%+8px)] z-10 flex max-h-80 flex-col gap-3 overflow-y-auto rounded-xl border border-border-subtle bg-surface-card p-4 shadow-featured'
         >
           <p className='font-caption text-xs font-medium tracking-[0.5px] text-text-muted'>
-            ILLUSTRATIONS FROM THE GUSBLOG LIBRARY
+            {t('galleryHeading')}
           </p>
           <div className='grid grid-cols-4 gap-3'>
             {options.map((src) => (
               <button
                 key={src}
                 type='button'
-                aria-label={`Use cover ${coverLabel(src)}`}
+                aria-label={t('useCover', { name: coverLabel(src) })}
                 onClick={() => {
                   onChange(src)
                   setOpen(false)

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { PostCardSkeleton } from '@/components/ui/post-card-skeleton'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -9,9 +10,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 // pudiera responder un 404 honesto (f20).
 
 export function TopicSkeleton () {
+  const t = useTranslations('states.loading')
   return (
     <main id='main' tabIndex={-1} aria-busy='true'>
-      <p role='status' className='sr-only'>Loading topic…</p>
+      <p role='status' className='sr-only'>{t('topic')}</p>
 
       {/* <768px (f22): misma geometría del frame i0dk9h — crest 72, 1 col;
           los anchos fijos pasan a max-w-full. */}

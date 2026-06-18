@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArchivePostResult, DeleteDraftResult } from '@/lib/actions/posts'
 
+import { renderWithIntl } from '@/test/render-intl'
 import { StoryRowMenu } from './story-row-menu'
 
 const { deleteDraftMock, archivePostMock, unarchivePostMock } = vi.hoisted(() => ({
@@ -41,9 +42,9 @@ describe('StoryRowMenu', () => {
   })
 
   it('es un botón ellipsis accesible con menú cerrado por defecto', () => {
-    render(<StoryRowMenu story={DRAFT} />)
+    renderWithIntl(<StoryRowMenu story={DRAFT} />)
     const trigger = screen.getByRole('button', {
-      name: 'Actions for Field notes from the window seat',
+      name: 'Acciones para Field notes from the window seat',
     })
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
@@ -52,55 +53,55 @@ describe('StoryRowMenu', () => {
 
   it('en un draft abre menú con Edit draft (→ /write?draft=), Delete draft y Archive', async () => {
     const user = userEvent.setup()
-    render(<StoryRowMenu story={DRAFT} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
+    renderWithIntl(<StoryRowMenu story={DRAFT} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
 
-    expect(screen.getByRole('button', { name: /Actions for/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Acciones para/ })).toHaveAttribute(
       'aria-expanded', 'true'
     )
-    expect(screen.getByRole('menuitem', { name: 'Edit draft' })).toHaveAttribute(
+    expect(screen.getByRole('menuitem', { name: 'Editar borrador' })).toHaveAttribute(
       'href', `/write?draft=${DRAFT.id}`
     )
-    expect(screen.getByRole('menuitem', { name: 'Delete draft' })).toBeInTheDocument()
-    expect(screen.getByRole('menuitem', { name: 'Archive' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Unarchive' })).toBeNull()
-    expect(screen.queryByRole('menuitem', { name: 'View story' })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: 'Borrar borrador' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Archivar' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Desarchivar' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Ver historia' })).toBeNull()
   })
 
   it('en un published activo ofrece View story y Archive (no Unarchive)', async () => {
     const user = userEvent.setup()
-    render(<StoryRowMenu story={PUBLISHED} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
+    renderWithIntl(<StoryRowMenu story={PUBLISHED} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
 
-    expect(screen.getByRole('menuitem', { name: 'View story' })).toHaveAttribute(
+    expect(screen.getByRole('menuitem', { name: 'Ver historia' })).toHaveAttribute(
       'href', '/post/field-notes'
     )
-    expect(screen.getByRole('menuitem', { name: 'Archive' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Unarchive' })).toBeNull()
-    expect(screen.queryByRole('menuitem', { name: 'Delete draft' })).toBeNull()
-    expect(screen.queryByRole('menuitem', { name: 'Edit draft' })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: 'Archivar' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Desarchivar' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Borrar borrador' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Editar borrador' })).toBeNull()
   })
 
   it('en una story archivada ofrece Unarchive (no Archive)', async () => {
     const user = userEvent.setup()
-    render(<StoryRowMenu story={ARCHIVED} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
+    renderWithIntl(<StoryRowMenu story={ARCHIVED} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
 
-    expect(screen.getByRole('menuitem', { name: 'Unarchive' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: 'Archive' })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: 'Desarchivar' })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Archivar' })).toBeNull()
   })
 
   it('Archive llama a archivePost con el id y cierra el menú (reversible, sin confirm)', async () => {
     archivePostMock.mockResolvedValue({ ok: true })
     const user = userEvent.setup()
-    render(<StoryRowMenu story={PUBLISHED} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
-    await user.click(screen.getByRole('menuitem', { name: 'Archive' }))
+    renderWithIntl(<StoryRowMenu story={PUBLISHED} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
+    await user.click(screen.getByRole('menuitem', { name: 'Archivar' }))
 
     expect(archivePostMock).toHaveBeenCalledWith(PUBLISHED.id)
     // No hay diálogo de confirmación para archivar.
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(screen.getByRole('button', { name: /Actions for/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Acciones para/ })).toHaveAttribute(
       'aria-expanded', 'false'
     )
   })
@@ -108,9 +109,9 @@ describe('StoryRowMenu', () => {
   it('Unarchive llama a unarchivePost con el id', async () => {
     unarchivePostMock.mockResolvedValue({ ok: true })
     const user = userEvent.setup()
-    render(<StoryRowMenu story={ARCHIVED} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
-    await user.click(screen.getByRole('menuitem', { name: 'Unarchive' }))
+    renderWithIntl(<StoryRowMenu story={ARCHIVED} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
+    await user.click(screen.getByRole('menuitem', { name: 'Desarchivar' }))
 
     expect(unarchivePostMock).toHaveBeenCalledWith(ARCHIVED.id)
   })
@@ -118,9 +119,9 @@ describe('StoryRowMenu', () => {
   it('si Archive falla, el error se muestra inline y el menú sigue abierto', async () => {
     archivePostMock.mockResolvedValue({ ok: false, error: 'Only your own stories can be archived.' })
     const user = userEvent.setup()
-    render(<StoryRowMenu story={PUBLISHED} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
-    await user.click(screen.getByRole('menuitem', { name: 'Archive' }))
+    renderWithIntl(<StoryRowMenu story={PUBLISHED} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
+    await user.click(screen.getByRole('menuitem', { name: 'Archivar' }))
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Only your own stories can be archived.')
@@ -129,20 +130,20 @@ describe('StoryRowMenu', () => {
 
   it('Delete draft pide confirmación accesible y Cancel NO borra nada', async () => {
     const user = userEvent.setup()
-    render(<StoryRowMenu story={DRAFT} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
-    await user.click(screen.getByRole('menuitem', { name: 'Delete draft' }))
+    renderWithIntl(<StoryRowMenu story={DRAFT} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
+    await user.click(screen.getByRole('menuitem', { name: 'Borrar borrador' }))
 
     const dialog = screen.getByRole('alertdialog', {
-      name: 'Delete draft Field notes from the window seat',
+      name: 'Borrar el borrador Field notes from the window seat',
     })
-    expect(dialog).toHaveTextContent('Delete this draft?')
+    expect(dialog).toHaveTextContent('¿Borrar este borrador?')
 
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(deleteDraftMock).not.toHaveBeenCalled()
     // Cancel cierra el popover entero: el trigger queda listo para reabrir.
-    expect(screen.getByRole('button', { name: /Actions for/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Acciones para/ })).toHaveAttribute(
       'aria-expanded', 'false'
     )
   })
@@ -150,14 +151,14 @@ describe('StoryRowMenu', () => {
   it('confirmar Delete llama a la action con el id y cierra el menú', async () => {
     deleteDraftMock.mockResolvedValue({ ok: true })
     const user = userEvent.setup()
-    render(<StoryRowMenu story={DRAFT} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
-    await user.click(screen.getByRole('menuitem', { name: 'Delete draft' }))
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    renderWithIntl(<StoryRowMenu story={DRAFT} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
+    await user.click(screen.getByRole('menuitem', { name: 'Borrar borrador' }))
+    await user.click(screen.getByRole('button', { name: 'Borrar' }))
 
     expect(deleteDraftMock).toHaveBeenCalledWith(DRAFT.id)
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(screen.getByRole('button', { name: /Actions for/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /Acciones para/ })).toHaveAttribute(
       'aria-expanded', 'false'
     )
   })
@@ -165,10 +166,10 @@ describe('StoryRowMenu', () => {
   it('si la action falla, el error se muestra inline y el diálogo sigue abierto', async () => {
     deleteDraftMock.mockResolvedValue({ ok: false, error: 'Only your own drafts can be deleted.' })
     const user = userEvent.setup()
-    render(<StoryRowMenu story={DRAFT} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
-    await user.click(screen.getByRole('menuitem', { name: 'Delete draft' }))
-    await user.click(screen.getByRole('button', { name: 'Delete' }))
+    renderWithIntl(<StoryRowMenu story={DRAFT} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
+    await user.click(screen.getByRole('menuitem', { name: 'Borrar borrador' }))
+    await user.click(screen.getByRole('button', { name: 'Borrar' }))
 
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Only your own drafts can be deleted.')
@@ -177,8 +178,8 @@ describe('StoryRowMenu', () => {
 
   it('Escape cierra el menú (patrón UserMenu)', async () => {
     const user = userEvent.setup()
-    render(<StoryRowMenu story={DRAFT} />)
-    await user.click(screen.getByRole('button', { name: /Actions for/ }))
+    renderWithIntl(<StoryRowMenu story={DRAFT} />)
+    await user.click(screen.getByRole('button', { name: /Acciones para/ }))
     expect(screen.getByRole('menu')).toBeInTheDocument()
 
     await user.keyboard('{Escape}')

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import type { PostCardPost } from '@/components/ui/post-card'
@@ -21,6 +22,7 @@ export interface FeedGridProps {
 }
 
 export function FeedGrid ({ posts, bookmarkedPostIds = [] }: FeedGridProps) {
+  const t = useTranslations('feedGrid')
   const [visibleCount, setVisibleCount] = useState(VISIBLE_STEP)
   const visiblePosts = posts.slice(0, visibleCount)
   const hasMore = posts.length > visibleCount
@@ -39,7 +41,7 @@ export function FeedGrid ({ posts, bookmarkedPostIds = [] }: FeedGridProps) {
             variant='secondary'
             onClick={() => setVisibleCount((count) => count + VISIBLE_STEP)}
           >
-            Show more stories
+            {t('showMoreStories')}
           </Button>
         </div>
       )}

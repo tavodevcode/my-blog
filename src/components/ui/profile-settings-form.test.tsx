@@ -1,8 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ProfileFormState } from '@/lib/actions/settings'
 import type { SettingsProfile } from '@/lib/queries/get-settings-profile'
+import { renderWithIntl } from '@/test/render-intl'
 import { ProfileSettingsForm } from './profile-settings-form'
 
 const { updateProfileMock } = vi.hoisted(() => ({
@@ -28,7 +29,7 @@ const AVATAR_OPTIONS = [
 ]
 
 function renderForm (profile: SettingsProfile = PROFILE) {
-  return render(<ProfileSettingsForm profile={profile} avatarOptions={AVATAR_OPTIONS} />)
+  return renderWithIntl(<ProfileSettingsForm profile={profile} avatarOptions={AVATAR_OPTIONS} />)
 }
 
 describe('ProfileSettingsForm', () => {
@@ -39,20 +40,20 @@ describe('ProfileSettingsForm', () => {
   it('precarga los valores actuales del perfil en los campos', () => {
     renderForm()
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Public profile' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Display name')).toHaveValue('June Okafor')
-    expect(screen.getByLabelText('Username')).toHaveValue('june-okafor')
-    expect(screen.getByLabelText('Bio')).toHaveValue('Editor by day, eraser by night.')
+    expect(screen.getByRole('heading', { level: 2, name: 'Perfil público' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Nombre visible')).toHaveValue('June Okafor')
+    expect(screen.getByLabelText('Nombre de usuario')).toHaveValue('june-okafor')
+    expect(screen.getByLabelText('Biografía')).toHaveValue('Editor by day, eraser by night.')
     expect(screen.getByRole('img', { name: 'June Okafor' })).toBeInTheDocument()
   })
 
   it('EMAIL es read-only honesto: disabled, con el valor real y el porqué', () => {
     renderForm()
 
-    const email = screen.getByLabelText('Email')
+    const email = screen.getByLabelText('Correo')
     expect(email).toBeDisabled()
     expect(email).toHaveValue('june@example.com')
-    expect(email).toHaveAccessibleDescription(/can’t be edited here yet/)
+    expect(email).toHaveAccessibleDescription(/aún no se puede editar aquí/)
   })
 
   it('envía a la action los campos editados, incluido el avatar elegido', async () => {
@@ -60,13 +61,13 @@ describe('ProfileSettingsForm', () => {
     const user = userEvent.setup()
     renderForm()
 
-    await user.clear(screen.getByLabelText('Display name'))
-    await user.type(screen.getByLabelText('Display name'), 'June O. Settler')
-    await user.clear(screen.getByLabelText('Bio'))
-    await user.type(screen.getByLabelText('Bio'), 'Nueva bio.')
-    await user.click(screen.getByRole('button', { name: 'Change photo' }))
-    await user.click(screen.getByRole('button', { name: 'Use portrait generated-1781129667390.png' }))
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await user.clear(screen.getByLabelText('Nombre visible'))
+    await user.type(screen.getByLabelText('Nombre visible'), 'June O. Settler')
+    await user.clear(screen.getByLabelText('Biografía'))
+    await user.type(screen.getByLabelText('Biografía'), 'Nueva bio.')
+    await user.click(screen.getByRole('button', { name: 'Cambiar foto' }))
+    await user.click(screen.getByRole('button', { name: 'Usar el retrato generated-1781129667390.png' }))
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
 
     await screen.findByRole('status')
     const formData = updateProfileMock.mock.calls[0]?.[1]
@@ -81,43 +82,43 @@ describe('ProfileSettingsForm', () => {
     const user = userEvent.setup()
     renderForm()
 
-    expect(screen.queryByText(/Last saved/)).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(screen.queryByText(/Guardado/)).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Last saved just now')
+    expect(await screen.findByRole('status')).toHaveTextContent('Guardado ahora mismo')
   })
 
   it('el error de username duplicado se muestra inline sin perder lo tecleado', async () => {
     updateProfileMock.mockResolvedValue({
       error: null,
-      fieldErrors: { username: 'That username is already taken.' },
+      fieldErrors: { username: 'Ese nombre de usuario ya está en uso.' },
       savedAt: null,
     })
     const user = userEvent.setup()
     renderForm()
 
-    const usernameInput = screen.getByLabelText('Username')
+    const usernameInput = screen.getByLabelText('Nombre de usuario')
     await user.clear(usernameInput)
     await user.type(usernameInput, 'mayalinde')
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
 
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('That username is already taken.')
+    expect(alert).toHaveTextContent('Ese nombre de usuario ya está en uso.')
     // Controlado: el valor tecleado sobrevive al reset post-action de React 19.
     expect(usernameInput).toHaveValue('mayalinde')
-    expect(screen.queryByText(/Last saved/)).toBeNull()
+    expect(screen.queryByText(/Guardado/)).toBeNull()
   })
 
   it('el error general de la action se muestra como pill con role alert', async () => {
     updateProfileMock.mockResolvedValue({
-      error: 'We couldn\'t save your profile right now. Try again in a moment.',
+      error: 'No pudimos guardar tu perfil ahora mismo. Inténtalo en un momento.',
       fieldErrors: {},
       savedAt: null,
     })
     const user = userEvent.setup()
     renderForm()
 
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't save your profile/)
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/No pudimos guardar tu perfil/)
   })
 })

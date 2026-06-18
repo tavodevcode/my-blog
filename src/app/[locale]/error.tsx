@@ -1,6 +1,7 @@
 'use client'
 
 import { CircleAlert } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -20,6 +21,8 @@ export default function LocaleError ({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  const t = useTranslations('states.error')
+
   useEffect(() => {
     console.error(error)
   }, [error])
@@ -30,12 +33,12 @@ export default function LocaleError ({
         <EmptyState
           icon={CircleAlert}
           headingLevel='h1'
-          title='Something went sideways'
-          description='An unexpected error interrupted the story. Nothing was lost — try again, or head back to the stories.'
+          title={t('title')}
+          description={t('description')}
         >
           <div className='flex items-center justify-center gap-3.5'>
-            <Button onClick={reset}>Try again</Button>
-            <Button variant='secondary' href='/'>Back home</Button>
+            <Button onClick={reset}>{t('tryAgain')}</Button>
+            <Button variant='secondary' href='/'>{t('backHome')}</Button>
           </div>
         </EmptyState>
       </div>

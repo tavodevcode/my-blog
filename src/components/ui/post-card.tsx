@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { Avatar } from '@/components/ui/avatar'
 import { BookmarkButton } from '@/components/ui/bookmark-button'
@@ -5,7 +6,8 @@ import { TagPill } from '@/components/ui/tag-pill'
 import { TransitionLink } from '@/components/ui/transition-link'
 import { formatPostDate } from '@/lib/format-date'
 import { sharedElementStyle } from '@/lib/motion/view-transition-name'
-import { readingTimeLabel } from '@/lib/reading-time'
+import { readingTimeMinutes } from '@/lib/reading-time'
+import type { Locale } from '@/i18n/routing'
 
 // Fiel a W4saxa del frame Home (ogQAa): cover 220 radius-xl (fallback
 // surface-secondary), TagPill del topic, título Playfair 24/700, excerpt
@@ -43,11 +45,13 @@ export interface PostCardProps {
 }
 
 export function PostCard ({ post, bookmarked = false, meta: metaOverride }: PostCardProps) {
+  const t = useTranslations('cards')
+  const locale = useLocale() as Locale
   const topic = post.topics[0]
-  const reading = readingTimeLabel(post.content)
+  const reading = t('readingTime', { count: readingTimeMinutes(post.content) })
   const meta = metaOverride ?? (post.published_at === null
     ? reading
-    : `${formatPostDate(post.published_at)} · ${reading}`)
+    : `${formatPostDate(post.published_at, locale)} · ${reading}`)
 
   return (
     // La card entera navega a /post/[slug] vía el stretched link del título
@@ -109,7 +113,7 @@ export function PostCard ({ post, bookmarked = false, meta: metaOverride }: Post
           postId={post.id}
           bookmarked={bookmarked}
           size='card'
-          label={`Bookmark ${post.title}`}
+          label={t('bookmarkStory', { title: post.title })}
           className='ml-auto'
         />
       </div>

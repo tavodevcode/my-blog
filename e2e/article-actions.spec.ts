@@ -19,31 +19,31 @@ test('abrir «...» → Copy link muestra la confirmación accesible', async ({ 
 
   // En mobile el menú vive en la M Article Bar (arriba); en desktop, en la fila
   // de iconos del byline. En ambos casos hay un único trigger visible.
-  const moreTrigger = page.getByRole('button', { name: 'More options' })
+  const moreTrigger = page.getByRole('button', { name: 'Más opciones' })
   await expect(moreTrigger).toBeVisible()
   await expect(moreTrigger).toHaveAttribute('aria-expanded', 'false')
 
   await moreTrigger.click()
   await expect(moreTrigger).toHaveAttribute('aria-expanded', 'true')
 
-  const menu = page.getByRole('menu', { name: 'More options' })
+  const menu = page.getByRole('menu', { name: 'Más opciones' })
   await expect(menu).toBeVisible()
-  await expect(menu.getByRole('menuitem', { name: 'Copy link' })).toBeVisible()
-  await expect(menu.getByRole('menuitem', { name: 'Share on X' })).toBeVisible()
-  await expect(menu.getByRole('menuitem', { name: 'Share via email' })).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: 'Copiar enlace' })).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: 'Compartir en X' })).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: 'Compartir por correo' })).toBeVisible()
 
-  await menu.getByRole('menuitem', { name: 'Copy link' }).click()
+  await menu.getByRole('menuitem', { name: 'Copiar enlace' }).click()
 
   // Confirmación accesible transitoria (role=status). El menú se cierra.
-  await expect(page.getByRole('status').filter({ hasText: 'Link copied' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Enlace copiado' })).toBeVisible()
   await expect(menu).toBeHidden()
 })
 
 test('«Share on X» abre la intent con título y URL canónica codificados, en pestaña nueva y rel seguro', async ({ page }) => {
   await page.goto(ARTICLE_PATH)
 
-  await page.getByRole('button', { name: 'More options' }).click()
-  const x = page.getByRole('menuitem', { name: 'Share on X' })
+  await page.getByRole('button', { name: 'Más opciones' }).click()
+  const x = page.getByRole('menuitem', { name: 'Compartir en X' })
 
   const href = await x.getAttribute('href')
   expect(href).toContain('https://twitter.com/intent/tweet')

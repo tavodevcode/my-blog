@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAuthorsDirectory } from '@/lib/queries/get-authors-directory'
 import { getFollowingAuthorIds } from '@/lib/queries/get-following'
 import type { DirectoryAuthor } from '@/lib/queries/get-authors-directory'
+import { renderWithIntl } from '@/test/render-intl'
 import AuthorsPage, { generateMetadata } from './page'
 
 // La page es un Server Component: se mockea la capa de datos (patrón del
@@ -62,7 +63,7 @@ const AUTHORS: DirectoryAuthor[] = [
 ]
 
 async function renderAuthorsPage () {
-  render(await AuthorsPage())
+  renderWithIntl(await AuthorsPage())
 }
 
 describe('Authors Directory (/authors)', () => {
@@ -74,21 +75,21 @@ describe('Authors Directory (/authors)', () => {
 
   it('renderiza el header: kicker, h1, descripción del diseño y stats reales', async () => {
     await renderAuthorsPage()
-    expect(screen.getByText('THE PEOPLE')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: 'Authors' })).toBeInTheDocument()
+    expect(screen.getByText('LA GENTE')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Autores' })).toBeInTheDocument()
     expect(
       screen.getByText(
-        'The writers behind the stories — people who notice things slowly and write them down carefully.'
+        'Quienes escriben tras las historias: personas que se fijan en las cosas con calma y las anotan con cuidado.'
       )
     ).toBeInTheDocument()
-    // 3 autores con 4+4+3 posts published → "3 writers · 11 stories" reales
+    // 3 autores con 4+4+3 posts published → "3 autores · 11 historias" reales
     // (el dot es un span decorativo: el párrafo concatena ambos labels).
-    expect(screen.getByText(/3 writers/)).toHaveTextContent('11 stories')
+    expect(screen.getByText(/3 autores/)).toHaveTextContent('11 historias')
   })
 
   it('el grid lista una card por autor en el orden de la query', async () => {
     await renderAuthorsPage()
-    const grid = screen.getByRole('region', { name: 'All authors' })
+    const grid = screen.getByRole('region', { name: 'Todos los autores' })
     const headings = within(grid).getAllByRole('heading', { level: 2 })
     expect(headings.map((heading) => heading.textContent)).toEqual([
       'Maya Linde', 'Juno Kade', 'Sara Lowe',
@@ -97,24 +98,24 @@ describe('Authors Directory (/authors)', () => {
 
   it('cada card enlaza a /author/[username] con sus stats reales', async () => {
     await renderAuthorsPage()
-    const grid = screen.getByRole('region', { name: 'All authors' })
+    const grid = screen.getByRole('region', { name: 'Todos los autores' })
     expect(within(grid).getByRole('link', { name: 'Maya Linde' })).toHaveAttribute(
       'href', '/author/mayalinde'
     )
     expect(within(grid).getByRole('link', { name: 'Sara Lowe' })).toHaveAttribute(
       'href', '/author/saralowe'
     )
-    expect(within(grid).getByText('4 stories · 31 claps')).toBeInTheDocument()
-    expect(within(grid).getByText('3 stories · 5 claps')).toBeInTheDocument()
+    expect(within(grid).getByText('4 historias · 31 aplausos')).toBeInTheDocument()
+    expect(within(grid).getByText('3 historias · 5 aplausos')).toBeInTheDocument()
   })
 
-  it('cada card cablea el FollowButton real (f48/f52): "Follow {autor}" habilitado', async () => {
+  it('cada card cablea el FollowButton real (f48/f52): "Seguir a {autor}" habilitado', async () => {
     await renderAuthorsPage()
-    const grid = screen.getByRole('region', { name: 'All authors' })
+    const grid = screen.getByRole('region', { name: 'Todos los autores' })
     // Una card por autor, cada una con su FollowButton nombrado (ya no un
     // <button disabled> genérico). Anónimo → la action redirige a /signin.
     for (const author of AUTHORS) {
-      const follow = within(grid).getByRole('button', { name: `Follow ${author.name}` })
+      const follow = within(grid).getByRole('button', { name: `Seguir a ${author.name}` })
       expect(follow).toBeEnabled()
       expect(follow).toHaveAttribute('aria-pressed', 'false')
     }
@@ -125,10 +126,10 @@ describe('Authors Directory (/authors)', () => {
     // Following; las demás siguen en Follow. Un solo batch, sin N+1.
     vi.mocked(getFollowingAuthorIds).mockResolvedValue([AUTHORS[0].id])
     await renderAuthorsPage()
-    const grid = screen.getByRole('region', { name: 'All authors' })
-    expect(within(grid).getByRole('button', { name: 'Following Maya Linde' }))
+    const grid = screen.getByRole('region', { name: 'Todos los autores' })
+    expect(within(grid).getByRole('button', { name: 'Siguiendo a Maya Linde' }))
       .toHaveAttribute('aria-pressed', 'true')
-    expect(within(grid).getByRole('button', { name: 'Follow Juno Kade' }))
+    expect(within(grid).getByRole('button', { name: 'Seguir a Juno Kade' }))
       .toHaveAttribute('aria-pressed', 'false')
   })
 
@@ -143,24 +144,24 @@ describe('Authors Directory (/authors)', () => {
     vi.mocked(createClient).mockResolvedValueOnce(ownViewerClient)
 
     await renderAuthorsPage()
-    const grid = screen.getByRole('region', { name: 'All authors' })
+    const grid = screen.getByRole('region', { name: 'Todos los autores' })
     expect(within(grid).queryByRole('button', { name: /Maya Linde/ })).toBeNull()
     // Las cards de los demás autores sí muestran su Follow.
-    expect(within(grid).getByRole('button', { name: 'Follow Juno Kade' })).toBeInTheDocument()
+    expect(within(grid).getByRole('button', { name: 'Seguir a Juno Kade' })).toBeInTheDocument()
     // La navegación al perfil propio sigue intacta.
     expect(within(grid).getByRole('link', { name: 'Maya Linde' })).toBeInTheDocument()
   })
 
   it('el Writers CTA invita a escribir con el copy del diseño y CTA a /signup', async () => {
     await renderAuthorsPage()
-    const cta = screen.getByRole('region', { name: 'Become a writer' })
+    const cta = screen.getByRole('region', { name: 'Hazte autor' })
     expect(
-      within(cta).getByRole('heading', { level: 2, name: 'Writing looks good on you' })
+      within(cta).getByRole('heading', { level: 2, name: 'Escribir te queda bien' })
     ).toBeInTheDocument()
     expect(
-      within(cta).getByText('Join 38 writers telling slow stories to 18,000 readers.')
+      within(cta).getByText('Únete a 38 autores que cuentan historias sin prisa a 18.000 lectores.')
     ).toBeInTheDocument()
-    expect(within(cta).getByRole('link', { name: 'Become a writer' })).toHaveAttribute(
+    expect(within(cta).getByRole('link', { name: 'Hazte autor' })).toHaveAttribute(
       'href', '/signup'
     )
   })
@@ -168,16 +169,17 @@ describe('Authors Directory (/authors)', () => {
   it('sin autores no rompe: header con ceros y grid vacío', async () => {
     vi.mocked(getAuthorsDirectory).mockResolvedValue([])
     await renderAuthorsPage()
-    expect(screen.getByText(/0 writers/)).toHaveTextContent('0 stories')
-    const grid = screen.getByRole('region', { name: 'All authors' })
+    expect(screen.getByText(/0 autores/)).toHaveTextContent('0 historias')
+    const grid = screen.getByRole('region', { name: 'Todos los autores' })
     expect(within(grid).queryAllByRole('heading', { level: 2 })).toHaveLength(0)
   })
 
-  it('generateMetadata usa el título y la descripción de la página', () => {
-    expect(generateMetadata()).toEqual({
-      title: 'Authors — gusblog',
-      description:
-        'The writers behind the stories — people who notice things slowly and write them down carefully.',
-    })
+  it('generateMetadata usa el título y la descripción de la página + hreflang/canonical', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ locale: 'es' }) })
+    expect(meta.title).toBe('Autores')
+    expect(meta.description).toBe(
+      'Conoce a quienes escriben en gusblog: ensayistas, cronistas y narradores que se toman su tiempo.'
+    )
+    expect(meta.alternates?.languages).toEqual({ es: '/es/authors', en: '/en/authors' })
   })
 })

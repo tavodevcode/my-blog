@@ -1,4 +1,6 @@
 import { Feather, Mail, Sparkle, Sparkles, UserPlus, Users } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import type { Metadata } from 'next'
 import { Button } from '@/components/ui/button'
@@ -8,6 +10,7 @@ import { FeedGrid } from '@/components/ui/feed-grid'
 import { FeedTabs } from '@/components/ui/feed-tabs'
 import { NewsletterForm } from '@/components/ui/newsletter-form'
 import { parseFeedTab } from '@/lib/feed-tab'
+import { localizedAlternates } from '@/lib/seo/alternates'
 import { getBookmarkedPostIds } from '@/lib/queries/get-bookmarked-post-ids'
 import { getFeaturedPosts } from '@/lib/queries/get-featured-posts'
 import { getFeedPosts } from '@/lib/queries/get-feed-posts'
@@ -22,10 +25,16 @@ import type { PostCardPost } from '@/components/ui/post-card'
 // layout del grupo (main) (f3). Estructura exacta del diseño en
 // progress/explore_home_feed.md.
 
-export const metadata: Metadata = {
-  title: 'gusblog — Stories worth slowing down for',
-  description:
-    'A quiet corner of the internet where writers share essays, field notes and small wonders.',
+export async function generateMetadata (
+  { params }: { params: Promise<{ locale: string }> }
+): Promise<Metadata> {
+  const { locale } = await params
+  const t = await getTranslations({ locale, namespace: 'metadata.home' })
+  return {
+    title: t('title'),
+    description: t('description'),
+    alternates: localizedAlternates(locale, '/'),
+  }
 }
 
 // Illustration Left/Right del Hero: 220×260, rotación ±2°, radius-xl y
@@ -44,9 +53,10 @@ function HeroIllustration ({ src, rotationClass }: { src: string, rotationClass:
 // Mobile (M Hero de rqTYe): 1 columna centrada, padding [32,16,28,16],
 // gap 16, título 34/1.15 y sub 14/1.6 a 300 de ancho.
 function Hero () {
+  const t = useTranslations('home')
   return (
     <section
-      aria-label='Welcome'
+      aria-label={t('welcome')}
       className='flex items-center justify-center gap-6 px-16 pb-12 pt-[72px] max-md:px-4 max-md:pb-7 max-md:pt-8'
     >
       <HeroIllustration src='/images/generated-1781130702708.png' rotationClass='-rotate-2' />
@@ -55,29 +65,28 @@ function Hero () {
         <span className='inline-flex items-center gap-2 rounded-full bg-accent-secondary px-4 py-1.5'>
           <Sparkles aria-hidden='true' className='h-3.5 w-3.5 text-text-primary' />
           <span className='font-caption text-xs font-medium text-text-primary'>
-            New stories every morning
+            {t('newStoriesBadge')}
           </span>
         </span>
 
         <h1 className='font-heading text-[58px] font-bold leading-[1.12] text-text-primary max-md:text-[34px] max-md:leading-[1.15]'>
-          Stories worth slowing down for
+          {t('heroTitle')}
         </h1>
 
         <p className='w-[480px] font-body text-[17px] leading-[1.6] text-text-secondary max-md:w-full max-md:max-w-[300px] max-md:text-sm'>
-          A quiet corner of the internet where writers share essays, field notes and small
-          wonders.
+          {t('heroSubtitle')}
         </p>
 
         <div className='flex items-center gap-3.5 max-md:gap-3'>
           {/* Ancla honesta al feed (#latest): "leer" empieza en las stories */}
-          <Button href='#latest'>Start reading</Button>
-          <Button variant='secondary' href='/signup'>Become a writer</Button>
+          <Button href='#latest'>{t('startReading')}</Button>
+          <Button variant='secondary' href='/signup'>{t('becomeWriter')}</Button>
         </div>
 
         {/* El frame mobile cierra el hero en las acciones: caption solo desktop */}
         <p className='flex items-center gap-2 font-caption text-[13px] text-text-muted max-md:hidden'>
           <Feather aria-hidden='true' className='h-3.5 w-3.5 text-accent-primary' />
-          2,400 writers · 18k weekly readers
+          {t('heroStats')}
         </p>
       </div>
 
@@ -89,8 +98,9 @@ function Hero () {
 // La card vive en FeaturedStoryCard (extraída en la f13 para compartirla
 // con /topic/[slug]); aquí solo queda la section wrapper del frame Home.
 function FeaturedSection ({ post }: { post: FeaturedPost }) {
+  const t = useTranslations('home')
   return (
-    <section aria-label='Featured story' className='px-[120px] pb-16 pt-6 max-md:px-4 max-md:pb-7 max-md:pt-0'>
+    <section aria-label={t('featuredStory')} className='px-[120px] pb-16 pt-6 max-md:px-4 max-md:pb-7 max-md:pt-0'>
       <FeaturedStoryCard post={post} priority />
     </section>
   )
@@ -117,8 +127,9 @@ function MailPlate ({ src, rotationClass }: { src: string, rotationClass: string
 // El frame mobile (rqTYe) cierra la Home en el feed + TabBar: la newsletter
 // es solo desktop (max-md:hidden), igual que el footer.
 function NewsletterSection () {
+  const t = useTranslations('newsletter')
   return (
-    <section aria-label='Newsletter' className='px-[120px] pb-20 max-md:hidden'>
+    <section aria-label={t('label')} className='px-[120px] pb-20 max-md:hidden'>
       <div className='relative flex items-center gap-11 rounded-xl border-[1.5px] border-crayon bg-accent-secondary bg-[url(/images/paper-grain.png)] bg-blend-multiply px-14 py-11 shadow-crayon'>
         {SPARKLE_MARKS.map((positionClass) => (
           <Sparkle
@@ -134,23 +145,22 @@ function NewsletterSection () {
           <span className='inline-flex items-center gap-2 rounded-full bg-surface-card px-4 py-1.5'>
             <Mail aria-hidden='true' className='h-[13px] w-[13px] text-accent-primary' />
             <span className='font-caption text-[11px] font-semibold tracking-[1.2px] text-text-primary'>
-              THE SUNDAY LETTER
+              {t('kicker')}
             </span>
           </span>
 
           <h2 className='font-heading text-[32px] font-bold text-text-primary'>
-            One good story, every Sunday
+            {t('title')}
           </h2>
 
           <p className='w-[460px] font-body text-[15px] leading-[1.6] text-text-secondary'>
-            Our editors pick the week&apos;s most quietly brilliant piece and send it with
-            their notes. No noise, ever.
+            {t('description')}
           </p>
 
           <NewsletterForm />
 
           <p className='font-caption text-xs text-text-muted'>
-            Join 18,000 readers · one email a week · unsubscribe anytime
+            {t('footnote')}
           </p>
         </div>
 
@@ -187,24 +197,25 @@ async function resolveFeed (
 // States (R13FeO, reusa EmptyState): anon invita a iniciar sesión, el logueado
 // sin follows a descubrir autores. Copy distinto, mismo lenguaje visual.
 function FollowingEmptyState ({ variant }: { variant: 'anon' | 'no-follows' }) {
+  const t = useTranslations('home')
   if (variant === 'anon') {
     return (
       <EmptyState
         icon={Users}
-        title='Stories from authors you follow'
-        description='Sign in to see the latest stories from the writers you follow, gathered in one quiet place.'
+        title={t('followingAnonTitle')}
+        description={t('followingAnonDescription')}
       >
-        <Button href='/signin'>Sign in</Button>
+        <Button href='/signin'>{t('signIn')}</Button>
       </EmptyState>
     )
   }
   return (
     <EmptyState
       icon={UserPlus}
-      title='Nobody here yet'
-      description='Follow a few writers and their new stories will gather here, quietly.'
+      title={t('followingEmptyTitle')}
+      description={t('followingEmptyDescription')}
     >
-      <Button variant='secondary' href='/authors'>Find writers</Button>
+      <Button variant='secondary' href='/authors'>{t('findWriters')}</Button>
     </EmptyState>
   )
 }
@@ -214,6 +225,7 @@ interface HomePageProps {
 }
 
 export default async function HomePage ({ searchParams }: HomePageProps) {
+  const t = await getTranslations('home')
   const supabase = await createClient()
   const { feed } = await searchParams
   const activeTab = parseFeedTab(feed)
@@ -243,7 +255,7 @@ export default async function HomePage ({ searchParams }: HomePageProps) {
     <main id='main' tabIndex={-1}>
       <Hero />
       {featured !== undefined && <FeaturedSection post={featured} />}
-      <section id='latest' aria-label='Stories' className='flex flex-col gap-9 px-[120px] pb-[72px] max-md:gap-6 max-md:px-4 max-md:pb-7'>
+      <section id='latest' aria-label={t('stories')} className='flex flex-col gap-9 px-[120px] pb-[72px] max-md:gap-6 max-md:px-4 max-md:pb-7'>
         <FeedTabs active={activeTab} />
         {feedResult.emptyState === undefined
           ? <FeedGrid posts={feedPosts} bookmarkedPostIds={bookmarkedPostIds} />

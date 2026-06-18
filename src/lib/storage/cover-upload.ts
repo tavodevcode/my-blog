@@ -25,25 +25,35 @@ export const MAX_COVER_BYTES = 5 * 1024 * 1024 // 5 MB
 // legibles derivadas de los MIME aceptados.
 export const COVER_ACCEPT_ATTR = ACCEPTED_COVER_TYPES.join(',')
 
+// Clave de error i18n (feature 57): la validación/subida del cover es PURA y
+// locale-agnóstica — devuelve una clave (no un string traducido) que el
+// CoverImagePicker resuelve con useTranslations('forms.write.coverPicker'). Así
+// el mensaje vive en messages/{es,en}.json (cero copy hardcodeado en el lib).
+export type CoverErrorKey =
+  | 'errorInvalidType'
+  | 'errorTooLarge'
+  | 'errorEmpty'
+  | 'errorUploadFailed'
+
 export type CoverValidation =
   | { ok: true }
-  | { ok: false, error: string }
+  | { ok: false, error: CoverErrorKey }
 
 function isAcceptedType (type: string): type is AcceptedCoverType {
   return (ACCEPTED_COVER_TYPES as readonly string[]).includes(type)
 }
 
-// Valida un archivo elegido (drag o browse) ANTES de subirlo. Mensajes pensados
-// para mostrarse inline en el editor, no stack traces.
+// Valida un archivo elegido (drag o browse) ANTES de subirlo. Devuelve una clave
+// de error i18n (el componente la traduce inline), no un stack trace.
 export function validateCoverFile (file: { type: string, size: number }): CoverValidation {
   if (!isAcceptedType(file.type)) {
-    return { ok: false, error: 'Use a PNG, JPEG or WebP image for the cover.' }
+    return { ok: false, error: 'errorInvalidType' }
   }
   if (file.size > MAX_COVER_BYTES) {
-    return { ok: false, error: 'That image is too large — keep the cover under 5 MB.' }
+    return { ok: false, error: 'errorTooLarge' }
   }
   if (file.size === 0) {
-    return { ok: false, error: 'That file looks empty. Try another image.' }
+    return { ok: false, error: 'errorEmpty' }
   }
   return { ok: true }
 }
@@ -71,7 +81,7 @@ export function buildCoverPath (
 
 export type CoverUploadResult =
   | { ok: true, publicUrl: string }
-  | { ok: false, error: string }
+  | { ok: false, error: CoverErrorKey }
 
 // Sube el archivo al bucket y devuelve su URL pública. La validación se hace
 // aquí también (defensa: la firma acepta cualquier File) para no subir basura.
@@ -88,7 +98,7 @@ export async function uploadCover (
     .from(COVERS_BUCKET)
     .upload(path, file, { cacheControl: '3600', contentType: file.type, upsert: false })
   if (error !== null) {
-    return { ok: false, error: 'We couldn\'t upload that image right now. Try again in a moment.' }
+    return { ok: false, error: 'errorUploadFailed' }
   }
 
   const { data } = supabase.storage.from(COVERS_BUCKET).getPublicUrl(path)

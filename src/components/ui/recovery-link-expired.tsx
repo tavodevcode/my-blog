@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 
 // Estado honesto de /new-password cuando no hay sesión de recovery (visita
@@ -7,14 +8,14 @@ import { Button } from '@/components/ui/button'
 // progress/impl_auth_reset_password.md).
 
 export function RecoveryLinkExpired () {
+  const t = useTranslations('pages.auth')
   return (
     <div className='flex w-[360px] flex-col items-center gap-5 text-center max-md:w-full'>
       <p className='font-body text-sm text-text-secondary'>
-        This reset link has expired or was already used. Request a fresh one
-        and we&apos;ll email it right away.
+        {t('recoveryExpiredBody')}
       </p>
       <Button href='/reset-password' className='h-[42px] w-[360px] max-md:w-full'>
-        Request a new link
+        {t('recoveryRequestNew')}
       </Button>
     </div>
   )

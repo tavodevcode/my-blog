@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { ArticleEngagement, ArticlePost } from './post-article'
+import { renderWithIntl } from '@/test/render-intl'
 import { PostArticle } from './post-article'
 
 // Los botones de engagement (f11) son client islands que importan las
@@ -76,7 +77,7 @@ function renderArticle (
   engagementOverrides: Partial<ArticleEngagement> = {},
   { viewerId = null, viewerFollowing = false }: RenderOptions = {}
 ) {
-  return render(
+  return renderWithIntl(
     <PostArticle
       post={makePost(postOverrides)}
       engagement={makeEngagement(engagementOverrides)}
@@ -105,7 +106,7 @@ describe('PostArticle', () => {
     expect(hero?.getAttribute('style')).toContain('view-transition-name: post-cover-unique-article-slug')
   })
 
-  it('muestra el byline con fecha CON año ("Jun 8, 2026 · 1 min read") y avatar 44', () => {
+  it('muestra el byline con fecha CON año ("8 jun 2026 · 1 min de lectura") y avatar 44', () => {
     const { container } = renderArticle()
     // El nombre aparece dos veces (byline + bio card): el del byline es el
     // link Geist; el de la bio card vive dentro del h2 Playfair.
@@ -113,7 +114,7 @@ describe('PostArticle', () => {
       .getAllByRole('link', { name: 'Marta Ellison' })
       .find((element) => element.classList.contains('font-caption'))
     expect(bylineName).toBeDefined()
-    expect(screen.getByText('Jun 8, 2026 · 1 min read')).toHaveClass('text-text-muted')
+    expect(screen.getByText('8 jun 2026 · 1 min de lectura')).toHaveClass('text-text-muted')
     expect(container.querySelector('img[width="44"]')).not.toBeNull()
   })
 
@@ -209,42 +210,42 @@ describe('PostArticle', () => {
 
     // El Follow ya no es un disabled honesto: es el FollowButton de la f48
     // (label "Follow {autor}", habilitado; anónimo → la action redirige a /signin).
-    const follow = screen.getByRole('button', { name: 'Follow Marta Ellison' })
+    const follow = screen.getByRole('button', { name: 'Seguir a Marta Ellison' })
     expect(follow).toBeEnabled()
     expect(follow).toHaveAttribute('aria-pressed', 'false')
 
     expect(
-      screen.getByRole('button', { name: 'Clap for this story (17 claps, 0 yours)' })
+      screen.getByRole('button', { name: 'Aplaude esta historia (17 aplausos, 0 tuyos)' })
     ).toBeEnabled()
-    for (const bookmark of screen.getAllByRole('button', { name: 'Bookmark this story' })) {
+    for (const bookmark of screen.getAllByRole('button', { name: 'Guardar esta historia' })) {
       expect(bookmark).toBeEnabled()
     }
-    expect(screen.getByRole('button', { name: 'Go back' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Volver' })).toBeEnabled()
   })
 
   it('la bio refleja el estado Following cuando el viewer ya sigue al autor (f52)', () => {
     renderArticle({}, {}, { viewerId: 'viewer-1', viewerFollowing: true })
-    const follow = screen.getByRole('button', { name: 'Following Marta Ellison' })
-    expect(follow).toHaveTextContent('Following')
+    const follow = screen.getByRole('button', { name: 'Siguiendo a Marta Ellison' })
+    expect(follow).toHaveTextContent('Siguiendo')
     expect(follow).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('en el propio artículo del viewer la bio NO muestra el botón Follow (f52)', () => {
     // viewer === autor: no te sigues a ti mismo (mismo criterio que el perfil).
     renderArticle({}, {}, { viewerId: 'author-marta' })
-    expect(screen.queryByRole('button', { name: /^Follow(ing)? Marta Ellison$/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^(Seguir a|Siguiendo a) Marta Ellison$/ })).toBeNull()
   })
 
   it('el byline refleja el engagement: contador de claps y estados pressed', () => {
     renderArticle({}, { totalClaps: 21, userClaps: 4, bookmarked: true })
 
-    const clap = screen.getByRole('button', { name: 'Clap for this story (21 claps, 4 yours)' })
+    const clap = screen.getByRole('button', { name: 'Aplaude esta historia (21 aplausos, 4 tuyos)' })
     expect(clap).toHaveAttribute('aria-pressed', 'true')
     expect(clap).toHaveClass('text-accent-text')
     expect(screen.getByText('21')).toHaveClass('font-caption', 'text-[13px]')
 
     // El estado guardado se refleja en ambos bookmarks (byline + barra mobile).
-    const bookmarks = screen.getAllByRole('button', { name: 'Bookmark this story' })
+    const bookmarks = screen.getAllByRole('button', { name: 'Guardar esta historia' })
     expect(bookmarks).toHaveLength(2)
     for (const bookmark of bookmarks) {
       expect(bookmark).toHaveAttribute('aria-pressed', 'true')
@@ -253,7 +254,7 @@ describe('PostArticle', () => {
 
   it('la M Article Bar mobile (f21) lleva back + bookmark + share/ellipsis accesibles y es solo-mobile (md:hidden)', () => {
     renderArticle()
-    const back = screen.getByRole('button', { name: 'Go back' })
+    const back = screen.getByRole('button', { name: 'Volver' })
     const bar = back.parentElement
     expect(bar).toHaveClass('md:hidden')
     // back + bookmark + share (ShareButton) + more (ArticleMoreMenu trigger):
@@ -263,7 +264,7 @@ describe('PostArticle', () => {
 
   it('la fila de iconos del byline es solo-desktop (max-md:hidden, k2AKJQ)', () => {
     renderArticle()
-    const clap = screen.getByRole('button', { name: 'Clap for this story (17 claps, 0 yours)' })
+    const clap = screen.getByRole('button', { name: 'Aplaude esta historia (17 aplausos, 0 tuyos)' })
     expect(clap.closest('div.flex.items-center')).toHaveClass('max-md:hidden')
   })
 
@@ -271,11 +272,11 @@ describe('PostArticle', () => {
     renderArticle()
     // Ahora son ShareButton y ArticleMoreMenu reales, cada uno presente dos
     // veces (byline desktop + M Article Bar mobile) y habilitados.
-    const shareButtons = screen.getAllByRole('button', { name: 'Share this story' })
+    const shareButtons = screen.getAllByRole('button', { name: 'Compartir esta historia' })
     expect(shareButtons).toHaveLength(2)
     for (const button of shareButtons) expect(button).toBeEnabled()
     // El trigger del menú "..." anuncia su popover (aria-haspopup/expanded).
-    const moreButtons = screen.getAllByRole('button', { name: 'More options' })
+    const moreButtons = screen.getAllByRole('button', { name: 'Más opciones' })
     expect(moreButtons).toHaveLength(2)
     for (const button of moreButtons) {
       expect(button).toBeEnabled()
@@ -293,6 +294,6 @@ describe('PostArticle', () => {
 
   it('sin published_at el byline muestra solo el tiempo de lectura', () => {
     renderArticle({ published_at: null })
-    expect(screen.getByText('1 min read')).toBeInTheDocument()
+    expect(screen.getByText('1 min de lectura')).toBeInTheDocument()
   })
 })

@@ -1,4 +1,5 @@
 import { Feather } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { CrayonFieldOutline } from '@/components/ui/crayon-field-outline'
@@ -35,8 +36,6 @@ export interface AuthFormPanelProps {
   children: ReactNode
 }
 
-const DEFAULT_LEGAL = 'By continuing you agree to gusblog\'s quiet terms: be kind, write honestly, no noise.'
-
 // Crayon circle del Logo Mark (misma geometry 32×32 del nav, aquí a 36px;
 // en mobile baja a 30 + Playfair 22, el "logo pequeño" de los frames ksJo2…).
 function AuthLogo () {
@@ -62,16 +61,17 @@ function AuthLogo () {
   )
 }
 
-const TOGGLE_SEGMENTS: ReadonlyArray<{ route: AuthRoute, href: string, label: string }> = [
-  { route: 'signin', href: '/signin', label: 'Sign in' },
-  { route: 'signup', href: '/signup', label: 'Create account' },
+const TOGGLE_SEGMENTS: ReadonlyArray<{ route: AuthRoute, href: string, labelKey: 'toggleSignIn' | 'toggleCreateAccount' }> = [
+  { route: 'signin', href: '/signin', labelKey: 'toggleSignIn' },
+  { route: 'signup', href: '/signup', labelKey: 'toggleCreateAccount' },
 ]
 
 // Auth Toggle 360×44: contenedor surface-card radius-full con outline
 // crayon; los segmentos son navegación real entre /signin y /signup.
 function AuthToggle ({ active }: { active: AuthRoute }) {
+  const t = useTranslations('pages.auth')
   return (
-    <nav aria-label='Authentication' className='relative flex h-11 w-[360px] items-center rounded-full bg-surface-card p-1 max-md:w-full'>
+    <nav aria-label={t('panelLabel')} className='relative flex h-11 w-[360px] items-center rounded-full bg-surface-card p-1 max-md:w-full'>
       <CrayonFieldOutline />
       {TOGGLE_SEGMENTS.map((segment) => {
         const isActive = segment.route === active
@@ -84,7 +84,7 @@ function AuthToggle ({ active }: { active: AuthRoute }) {
               isActive ? 'bg-accent-primary font-semibold text-text-inverse' : 'text-text-muted'
             }`}
           >
-            {segment.label}
+            {t(segment.labelKey)}
           </TransitionLink>
         )
       })}
@@ -93,13 +93,14 @@ function AuthToggle ({ active }: { active: AuthRoute }) {
 }
 
 function AuthDivider ({ onMobile }: { onMobile: boolean }) {
+  const t = useTranslations('pages.auth')
   return (
     <div
       aria-hidden='true'
       className={`flex w-[360px] items-center gap-3 ${onMobile ? 'max-md:w-full' : 'max-md:hidden'}`}
     >
       <span className='h-px flex-1 bg-border-subtle' />
-      <span className='font-caption text-xs text-text-muted'>or</span>
+      <span className='font-caption text-xs text-text-muted'>{t('or')}</span>
       <span className='h-px flex-1 bg-border-subtle' />
     </div>
   )
@@ -123,6 +124,7 @@ export function AuthFormPanel ({
   mobileDivider = true,
   children,
 }: AuthFormPanelProps) {
+  const t = useTranslations('pages.auth')
   // Los frames mobile con toggle (ksJo2/K06an) no muestran subheading; las
   // pantallas de reset sí (sub 14 a 300w).
   const subheadingMobileClass = active !== undefined ? 'max-md:hidden' : 'max-md:max-w-[300px]'
@@ -145,7 +147,7 @@ export function AuthFormPanel ({
           <Button
             variant='secondary'
             disabled
-            title='Google sign-in is not available yet'
+            title={t('googleUnavailable')}
             className='h-[42px] w-[360px] max-md:w-full'
           >
             {googleLabel}
@@ -157,7 +159,7 @@ export function AuthFormPanel ({
           legalOnMobile ? 'max-md:w-full max-md:max-w-[300px]' : 'max-md:hidden'
         }`}
       >
-        {legal ?? DEFAULT_LEGAL}
+        {legal ?? t('defaultLegal')}
       </p>
     </section>
   )

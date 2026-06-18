@@ -15,7 +15,6 @@ export function readingTimeMinutes (content: string): number {
   return Math.max(1, Math.round(wordCount(content) / WORDS_PER_MINUTE))
 }
 
-// Etiqueta tal cual la muestra el diseño: "6 min read".
-export function readingTimeLabel (content: string): string {
-  return `${readingTimeMinutes(content)} min read`
-}
+// La etiqueta ("6 min read" / "6 min de lectura") ya NO vive aquí (i18n, f57):
+// es un mensaje ICU plural (`cards.readingTime`) que los componentes resuelven
+// con useTranslations/getTranslations pasando { count: readingTimeMinutes(...) }.

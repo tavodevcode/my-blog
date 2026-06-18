@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowLeft } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 
 // Back de la M Article Bar (frame Mobile/Article k2AKJQ): flecha 22 que
@@ -12,12 +13,13 @@ export interface BackButtonProps {
   className?: string
 }
 
-export function BackButton ({ label = 'Go back', className = '' }: BackButtonProps) {
+export function BackButton ({ label, className = '' }: BackButtonProps) {
+  const t = useTranslations('reader')
   const router = useRouter()
   return (
     <button
       type='button'
-      aria-label={label}
+      aria-label={label ?? t('backLabel')}
       onClick={() => router.back()}
       className={`flex text-text-primary ${className}`.trim()}
     >

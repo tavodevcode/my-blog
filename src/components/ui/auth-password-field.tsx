@@ -1,6 +1,7 @@
 'use client'
 
 import { Eye, EyeOff, Lock, type LucideIcon } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { AuthTextField } from '@/components/ui/auth-text-field'
 
@@ -27,6 +28,7 @@ export function AuthPasswordField ({
   name = 'password',
   icon = Lock,
 }: AuthPasswordFieldProps) {
+  const t = useTranslations('reader')
   const [visible, setVisible] = useState(false)
   const ToggleIcon = visible ? EyeOff : Eye
 
@@ -43,7 +45,7 @@ export function AuthPasswordField ({
       trailing={
         <button
           type='button'
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? t('hidePassword') : t('showPassword')}
           aria-pressed={visible}
           onClick={() => setVisible((value) => !value)}
           className='relative shrink-0 text-text-muted'
