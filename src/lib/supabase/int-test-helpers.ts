@@ -7,13 +7,24 @@ import type { Database } from './database.types'
 // contra el stack local de Supabase, sin mocks. El código de la app usa los
 // clientes @supabase/ssr de la feature data_access_layer, nunca este archivo.
 //
-// Los fallbacks (aquí y en ./config) son los valores deterministas del stack
-// local documentados en .env.example; el entorno puede sobreescribirlos.
+// El secret NUNCA vive en el código: se lee solo del entorno (.env, que está
+// gitignoreado). El runner de integración lo carga desde .env; en runtime la
+// app usa @supabase/ssr y no toca este archivo.
 
 export { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL }
 
-export const SUPABASE_SECRET_KEY =
-  process.env.SUPABASE_SECRET_KEY ?? 'REDACTED_LOCAL_SUPABASE_SECRET'
+function requireEnv (name: string): string {
+  const value = process.env[name]
+  if (value === undefined || value === '') {
+    throw new Error(
+      `Falta la variable de entorno ${name}. Defínela en .env — ` +
+      'corre `pnpm exec supabase start` para obtener las claves del stack local.'
+    )
+  }
+  return value
+}
+
+export const SUPABASE_SECRET_KEY = requireEnv('SUPABASE_SECRET_KEY')
 
 // Password compartida de los usuarios del seed (ver supabase/seed.sql).
 export const SEED_USER_PASSWORD =
